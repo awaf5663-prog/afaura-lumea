@@ -19,10 +19,10 @@ import type {
   AlertSettings, AlertTestResult, DataSource, OrderDraft, SheinDraft, VisitStats,
 } from './types';
 import type { Grouping, Order, Product, SheinRequest, StoreSettings } from '@/src/types';
-import { fromGrouping, fromProduct, toGrouping, toOrder, toProduct, toShein } from './supabaseAdapter';
+import {
+  fromGrouping, fromProduct, toGrouping, toOrder, toProduct, toSettings, toShein,
+} from './supabaseAdapter';
 import { aggregateVisits, type VisitEntry } from './visitStats';
-import { normalizeSettings } from './settingsShape';
-import { defaultSettings } from './localAdapter';
 
 const env = import.meta.env;
 
@@ -268,14 +268,29 @@ export const cloudflareAdapter: DataSource = {
 
   // ── Réglages ───────────────────────────────────────────────────────
   async getSettings(): Promise<StoreSettings> {
-    /* Une base est nécessaire : elle porte les valeurs du fichier de
-       configuration, que la base de données ne connaît pas. C'est la même
-       qu'en mode local. */
-    return normalizeSettings(await appeler<Ligne>('getSettings'), defaultSettings());
+    /*
+     * LE MÊME CONVERTISSEUR QUE SUPABASE, et c'est tout l'intérêt.
+     *
+     * Ce code appelait normalizeSettings sur la ligne brute du Worker. Mais
+     * normalizeSettings attend des noms déjà traduits — deliveryFees, pas
+     * delivery_fees — et laissait donc TOUS les réglages retomber sur leurs
+     * valeurs par défaut : « à confirmer » au lieu de 1 500 F, et plus un
+     * seul palier SHEIN.
+     *
+     * La règle était pourtant posée pour les fiches et les commandes : un
+     * seul jeu de convertisseurs, deux transports. Elle manquait ici, et
+     * rien ne pouvait le montrer tant que le site ne tournait pas sur
+     * Cloudflare.
+     */
+    return toSettings(await appeler<Ligne>('getSettings'));
   },
   async saveSettings(settings: StoreSettings): Promise<StoreSettings> {
+    /* Même convertisseur qu'à la lecture — voir getSettings. Ici le défaut
+       était plus traître encore : l'administration affiche ce que cette
+       méthode rend. La boutique aurait enregistré ses réglages, puis vu
+       l'écran revenir aux valeurs par défaut, comme si rien n'avait pris. */
     const r = await appeler<Ligne>('saveSettings', { settings: versLignes(settings) });
-    return normalizeSettings(r, defaultSettings());
+    return toSettings(r);
   },
 
   // ── Fréquentation ──────────────────────────────────────────────────

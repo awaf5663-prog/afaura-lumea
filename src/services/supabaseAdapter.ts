@@ -612,6 +612,67 @@ export const fromGrouping = (g: Grouping): Row => ({
 const ORDER_SELECT = '*,order_items(*)';
 const SHEIN_SELECT = '*,shein_items(*)';
 
+/**
+ * Une ligne `settings` de la base vers ce que les écrans attendent.
+ *
+ * SORTIE DE getSettings POUR ÊTRE PARTAGÉE. Elle y était enfermée, et
+ * l'adaptateur Cloudflare passait donc la ligne brute à normalizeSettings —
+ * qui attend des noms en deliveryFees, pas en delivery_fees. Résultat : TOUS
+ * les réglages retombaient sur leurs valeurs par défaut. La boutique
+ * affichait « à confirmer » là où la base disait 1 500 F, et les paliers
+ * SHEIN disparaissaient.
+ *
+ * Le défaut n'a pas pu se voir pendant deux mois : le site ne tournait pas
+ * encore sur Cloudflare. C'est la règle du jeu unique de convertisseurs,
+ * déjà appliquée aux fiches et aux commandes, qui manquait ici.
+ */
+export const toSettings = (r: Row): StoreSettings => {
+  /** La ligne a-t-elle déjà été enregistrée depuis l'admin ? */
+  const configured = Boolean(r.pricing && Object.keys(r.pricing).length);
+  return {
+      /*
+       * Un champ vide en base signifie « pas encore renseigné », pas « aucun
+       * contact ». Sans ce repli, la ligne créée par schema.sql effaçait le
+       * numéro WhatsApp : le site retombait sur « copier puis ouvrir
+       * WhatsApp », et le message ne partait plus tout seul.
+       */
+      whatsappNumber: r.whatsapp_number?.trim() || WHATSAPP_NUMBER,
+      whatsappLink: r.whatsapp_link?.trim() || WHATSAPP_LINK,
+      nextGroupingOpening: r.next_grouping_opening ?? '',
+      nextGroupingDate: r.next_grouping_date ?? '',
+      waveNumber: r.wave_number?.trim() || WAVE_NUMBER,
+      orangeMoneyNumber: r.orange_money_number?.trim() || ORANGE_MONEY_NUMBER,
+      // Aucun repli : un lien de paiement ne s'invente pas. Colonne absente
+      // ou champ vide = le site affiche le numéro à recopier, comme avant.
+      waveLink: r.wave_link?.trim() ?? '',
+      orangeMoneyLink: r.orange_money_link?.trim() ?? '',
+      // Pas de repli ici : le montant de la livraison est appliqué par la
+      // fonction serveur à partir de cette même colonne. Inventer une valeur
+      // côté navigateur ferait afficher des frais que la commande ne compte
+      // pas. Une zone sans tarif reste « à confirmer ».
+      deliveryFees: r.delivery_fees ?? {},
+      announcement: r.announcement ?? '',
+      // Colonne absente = aucune tranche, donc aucun frais. On n'installe pas
+      // de grille par défaut sur une boutique déjà en service : des frais qui
+      // apparaissent tout seuls sur une commande, cela ne se fait pas.
+      // La ligne créée par schema.sql arrive avec `{}` dans ces colonnes :
+      // on les complète champ par champ, sinon l'admin plante à l'affichage.
+      pricing: normalizePricing(r.pricing),
+      alertThresholds: normalizeAlertThresholds(r.alert_thresholds),
+      // Tableau vide : sur une ligne jamais enregistrée depuis l'admin, cela
+      // veut dire « pas encore configuré » → on installe les offres livrées
+      // avec le site. Une fois un enregistrement fait, un tableau vide
+      // signifie vraiment « aucune offre » et on le respecte.
+      promotions:
+        Array.isArray(r.promotions) && (r.promotions.length || configured)
+          ? normalizePromotions(r.promotions)
+          : DEFAULT_PROMOTIONS,
+      // Colonne absente tant que la mise à jour SQL n'est pas passée : la
+      // boutique fonctionne sans, simplement sans avis publiés.
+      reviews: Array.isArray(r.reviews) ? (r.reviews as StoreSettings['reviews']) : [],
+  } satisfies StoreSettings;
+};
+
 export const supabaseAdapter: DataSource = {
   mode: 'supabase',
 
@@ -948,53 +1009,8 @@ export const supabaseAdapter: DataSource = {
 
   async getSettings() {
     const rows = await rest<Row[]>('settings?select=*&id=eq.1');
-    const r = rows[0] ?? {};
-    /** La ligne a-t-elle déjà été enregistrée depuis l'admin ? */
-    const configured = Boolean(r.pricing && Object.keys(r.pricing).length);
-    return {
-      /*
-       * Un champ vide en base signifie « pas encore renseigné », pas « aucun
-       * contact ». Sans ce repli, la ligne créée par schema.sql effaçait le
-       * numéro WhatsApp : le site retombait sur « copier puis ouvrir
-       * WhatsApp », et le message ne partait plus tout seul.
-       */
-      whatsappNumber: r.whatsapp_number?.trim() || WHATSAPP_NUMBER,
-      whatsappLink: r.whatsapp_link?.trim() || WHATSAPP_LINK,
-      nextGroupingOpening: r.next_grouping_opening ?? '',
-      nextGroupingDate: r.next_grouping_date ?? '',
-      waveNumber: r.wave_number?.trim() || WAVE_NUMBER,
-      orangeMoneyNumber: r.orange_money_number?.trim() || ORANGE_MONEY_NUMBER,
-      // Aucun repli : un lien de paiement ne s'invente pas. Colonne absente
-      // ou champ vide = le site affiche le numéro à recopier, comme avant.
-      waveLink: r.wave_link?.trim() ?? '',
-      orangeMoneyLink: r.orange_money_link?.trim() ?? '',
-      // Pas de repli ici : le montant de la livraison est appliqué par la
-      // fonction serveur à partir de cette même colonne. Inventer une valeur
-      // côté navigateur ferait afficher des frais que la commande ne compte
-      // pas. Une zone sans tarif reste « à confirmer ».
-      deliveryFees: r.delivery_fees ?? {},
-      announcement: r.announcement ?? '',
-      // Colonne absente = aucune tranche, donc aucun frais. On n'installe pas
-      // de grille par défaut sur une boutique déjà en service : des frais qui
-      // apparaissent tout seuls sur une commande, cela ne se fait pas.
-      // La ligne créée par schema.sql arrive avec `{}` dans ces colonnes :
-      // on les complète champ par champ, sinon l'admin plante à l'affichage.
-      pricing: normalizePricing(r.pricing),
-      alertThresholds: normalizeAlertThresholds(r.alert_thresholds),
-      // Tableau vide : sur une ligne jamais enregistrée depuis l'admin, cela
-      // veut dire « pas encore configuré » → on installe les offres livrées
-      // avec le site. Une fois un enregistrement fait, un tableau vide
-      // signifie vraiment « aucune offre » et on le respecte.
-      promotions:
-        Array.isArray(r.promotions) && (r.promotions.length || configured)
-          ? normalizePromotions(r.promotions)
-          : DEFAULT_PROMOTIONS,
-      // Colonne absente tant que la mise à jour SQL n'est pas passée : la
-      // boutique fonctionne sans, simplement sans avis publiés.
-      reviews: Array.isArray(r.reviews) ? (r.reviews as StoreSettings['reviews']) : [],
-    } satisfies StoreSettings;
+    return toSettings(rows[0] ?? {});
   },
-
   async saveSettings(settings) {
     const colonnes: Row = {
       id: 1,

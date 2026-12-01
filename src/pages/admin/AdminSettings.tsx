@@ -4,6 +4,7 @@ import { FormRow, Input, Label, Textarea } from '@/src/components/ui/Field';
 import { DELIVERY_ZONES } from '@/src/config/site';
 import { useSettingsDraft } from '@/src/hooks/useSettingsDraft';
 import { DraftStatus } from '@/src/components/admin/DraftStatus';
+import { CarteRepliable } from '@/src/components/admin/CarteRepliable';
 import { useProducts } from '@/src/hooks/useProducts';
 import { useToast } from '@/src/hooks/useToast';
 import { AlertEditor } from '@/src/components/admin/AlertEditor';
@@ -37,6 +38,40 @@ export function AdminSettings() {
     if (await commit(propre)) notify('Réglages enregistrés');
   };
 
+  /*
+   * Ce que chaque section fermée affiche d'elle-même.
+   *
+   * Tout vient du brouillon : une section dit l'état réel de la boutique,
+   * pas une phrase d'exemple. Quand un réglage n'est pas renseigné, elle le
+   * dit aussi — « à confirmer » et « non renseigné » sont des réponses.
+   */
+  const zonesTarifees = DELIVERY_ZONES.filter(
+    (zone) => typeof draft.deliveryFees[zone.id] === 'number',
+  ).length;
+  const moyensPaiement = [
+    draft.waveNumber || draft.waveLink ? 'Wave' : null,
+    draft.orangeMoneyNumber || draft.orangeMoneyLink ? 'Orange Money' : null,
+  ].filter(Boolean);
+  const resume = {
+    contact: draft.whatsappNumber
+      ? `WhatsApp ${draft.whatsappNumber}${draft.announcement ? ' · bandeau affiché' : ''}`
+      : 'Aucun numéro WhatsApp enregistré',
+    groupage:
+      draft.nextGroupingOpening || draft.nextGroupingDate
+        ? 'Dates de repli enregistrées'
+        : 'Aucune date de repli : le site renvoie vers WhatsApp',
+    livraison:
+      zonesTarifees === 0
+        ? `Aucun tarif fixé · ${DELIVERY_ZONES.length} zones « à confirmer »`
+        : `${zonesTarifees} tarif(s) fixé(s) sur ${DELIVERY_ZONES.length} zones`,
+    paiement: moyensPaiement.length
+      ? moyensPaiement.join(' · ')
+      : 'Aucun numéro : les coordonnées partent sur WhatsApp',
+    avis: draft.reviews.length
+      ? `${draft.reviews.length} avis publié(s) sur le site`
+      : 'Aucun avis publié',
+  };
+
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
     void enregistrer();
@@ -55,9 +90,8 @@ export function AdminSettings() {
       />
 
       <div className="mt-6 grid gap-5 xl:grid-cols-2 xl:items-start">
-      <section className="rounded-[--radius-lg] border border-line bg-white p-5">
-        <h3 className="text-[18px]">Contact</h3>
-        <FormRow className="mt-4">
+      <CarteRepliable titre="Contact" resume={resume.contact}>
+        <FormRow>
           <Label htmlFor="s-wa" hint="format international, sans +">
             Numéro WhatsApp
           </Label>
@@ -108,11 +142,10 @@ export function AdminSettings() {
             courte se lit mieux qu'un paragraphe.
           </p>
         </FormRow>
-      </section>
+      </CarteRepliable>
 
-      <section className="rounded-[--radius-lg] border border-line bg-white p-5">
-        <h3 className="text-[18px]">Groupage</h3>
-        <div className="mt-4 grid gap-x-4 sm:grid-cols-2">
+      <CarteRepliable titre="Groupage" resume={resume.groupage}>
+        <div className="grid gap-x-4 sm:grid-cols-2">
           <FormRow>
             <Label htmlFor="s-group-open">Ouverture des inscriptions</Label>
             <Input
@@ -151,14 +184,13 @@ export function AdminSettings() {
           tant qu'une date n'est pas arrêtée : il affichera « date annoncée sur WhatsApp » au lieu
           d'un compte à rebours fictif.
         </p>
-      </section>
+      </CarteRepliable>
 
-      <section className="rounded-[--radius-lg] border border-line bg-white p-5">
-        <h3 className="text-[18px]">Frais de livraison</h3>
+      <CarteRepliable titre="Frais de livraison" resume={resume.livraison}>
         <p className="mt-1 text-[12.5px] text-stone">
           Laissez vide pour afficher « à confirmer » plutôt qu'un montant approximatif.
         </p>
-        <div className="mt-4 space-y-3">
+        <div className="space-y-3">
           {DELIVERY_ZONES.map((zone) => (
             <FormRow key={zone.id} className="mb-0">
               <Label htmlFor={`fee-${zone.id}`}>{zone.label}</Label>
@@ -182,15 +214,14 @@ export function AdminSettings() {
             </FormRow>
           ))}
         </div>
-      </section>
+      </CarteRepliable>
 
-      <section className="rounded-[--radius-lg] border border-line bg-white p-5">
-        <h3 className="text-[18px]">Paiement mobile</h3>
+      <CarteRepliable titre="Paiement mobile" resume={resume.paiement}>
         <p className="mt-1 text-[12.5px] text-stone">
           Ces numéros s'affichent dans les instructions de paiement. Laissez vide et le site indiquera
           que les coordonnées sont envoyées sur WhatsApp.
         </p>
-        <div className="mt-4 grid gap-x-4 sm:grid-cols-2">
+        <div className="grid gap-x-4 sm:grid-cols-2">
           <FormRow>
             <Label htmlFor="s-wave">Numéro Wave</Label>
             <Input
@@ -220,7 +251,7 @@ export function AdminSettings() {
             sur le site. Laissez vide pour revenir au numéro à recopier. Seuls les liens en
             <span className="tabular-nums"> https:// </span> sont acceptés.
           </p>
-          <div className="mt-4 grid gap-x-4 sm:grid-cols-2">
+          <div className="grid gap-x-4 sm:grid-cols-2">
             <FormRow>
               <Label htmlFor="s-wave-lien">Lien de paiement Wave</Label>
               <Input
@@ -253,30 +284,26 @@ export function AdminSettings() {
             </FormRow>
           </div>
         </div>
-      </section>
+      </CarteRepliable>
 
       {/*
         L'alerte s'enregistre dans une autre table, par un autre chemin que
         les réglages : elle a donc son propre bouton, et intercepte la touche
         Entrée pour ne pas déclencher l'enregistrement du formulaire voisin.
       */}
-      <section className="rounded-[--radius-lg] border border-line bg-white p-5">
-        <h3 className="text-[18px]">Alerte nouvelle commande</h3>
-        <div className="mt-4">
-          <AlertEditor />
-        </div>
-      </section>
+      <CarteRepliable titre="Alerte nouvelle commande" resume="Notification sur votre téléphone à chaque commande">
+        <AlertEditor />
+      </CarteRepliable>
 
-      <section className="rounded-[--radius-lg] border border-line bg-white p-5">
-        <h3 className="text-[18px]">Avis clientes</h3>
-        <div className="mt-4">
+      <CarteRepliable titre="Avis clientes" resume={resume.avis}>
+        <div>
           <ReviewEditor
             reviews={draft.reviews}
             products={products}
             onChange={(reviews) => setDraft({ ...draft, reviews })}
           />
         </div>
-      </section>
+      </CarteRepliable>
 
       </div>
 

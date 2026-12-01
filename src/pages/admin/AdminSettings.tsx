@@ -9,8 +9,10 @@ import { useProducts } from '@/src/hooks/useProducts';
 import { useToast } from '@/src/hooks/useToast';
 import { AlertEditor } from '@/src/components/admin/AlertEditor';
 import { ReviewEditor } from '@/src/components/admin/ReviewEditor';
+import { FaqEditor } from '@/src/components/admin/FaqEditor';
 import { normalizePhone } from '@/src/lib/format';
 import { lienSur } from '@/src/lib/paiement';
+import { FAQ_PAR_DEFAUT } from '@/src/config/faq';
 
 /** Convertit une date ISO en valeur pour <input type="datetime-local">. */
 const toLocalInput = (iso: string) => {
@@ -70,6 +72,9 @@ export function AdminSettings() {
     avis: draft.reviews.length
       ? `${draft.reviews.length} avis publié(s) sur le site`
       : 'Aucun avis publié',
+    faq: draft.faq.length
+      ? `${draft.faq.filter((q) => q.active).length} question(s) affichée(s) sur ${draft.faq.length}`
+      : `Les ${FAQ_PAR_DEFAUT.length} questions livrées avec le site`,
   };
 
   const submit = (event: React.FormEvent) => {
@@ -303,6 +308,10 @@ export function AdminSettings() {
             onChange={(reviews) => setDraft({ ...draft, reviews })}
           />
         </div>
+      </CarteRepliable>
+
+      <CarteRepliable titre="Questions fréquentes" resume={resume.faq}>
+        <FaqEditor faq={draft.faq} onChange={(faq) => setDraft({ ...draft, faq })} />
       </CarteRepliable>
 
       </div>

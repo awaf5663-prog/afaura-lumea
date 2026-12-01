@@ -340,6 +340,15 @@ export const cloudflareAdapter: DataSource = {
 };
 
 /** Les réglages, du vocabulaire des écrans vers celui de la base. */
+/**
+ * Les réglages, en colonnes de la base.
+ *
+ * Cette fonction et `toSettings` vont par paire : un champ ajouté à l'une
+ * et oublié dans l'autre ne casse rien — il se perd silencieusement à
+ * l'enregistrement, et la boutique ne s'en aperçoit que longtemps après.
+ * C'est arrivé une fois ; la recette du Worker et l'essai de bout en bout
+ * sont là pour que cela se voie tout de suite.
+ */
 function versLignes(s: StoreSettings): Record<string, unknown> {
   const r = s as unknown as Record<string, unknown>;
   return {
@@ -357,6 +366,7 @@ function versLignes(s: StoreSettings): Record<string, unknown> {
     promotions: r.promotions ?? [],
     alert_thresholds: r.alertThresholds ?? {},
     reviews: r.reviews ?? [],
+    faq: r.faq ?? [],
   };
 }
 

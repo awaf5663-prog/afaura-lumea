@@ -91,14 +91,15 @@ export async function transferRequests(corps: Record<string, unknown>, env: Env)
 
 // ── Réglages ───────────────────────────────────────────────────────────
 
-const CHAMPS_JSON = ['delivery_fees', 'pricing', 'promotions', 'alert_thresholds', 'reviews'] as const;
+const CHAMPS_JSON = ['delivery_fees', 'pricing', 'promotions', 'alert_thresholds', 'reviews', 'faq'] as const;
 
 export async function getSettings(_corps: Record<string, unknown>, env: Env) {
   const ligne = await env.DB.prepare('select * from settings where id = 1').first<Record<string, unknown>>();
   exige(ligne, 'Réglages introuvables.', 500);
   const r: Record<string, unknown> = { ...ligne };
   for (const champ of CHAMPS_JSON) {
-    r[champ] = lireJson(ligne![champ], champ === 'promotions' || champ === 'reviews' ? [] : {});
+    const liste = champ === 'promotions' || champ === 'reviews' || champ === 'faq';
+    r[champ] = lireJson(ligne![champ], liste ? [] : {});
   }
   return r;
 }
@@ -110,7 +111,7 @@ export async function saveSettings(corps: Record<string, unknown>, env: Env) {
     ' next_grouping_opening = ?3, next_grouping_date = ?4,' +
     ' wave_number = ?5, wave_link = ?6, orange_money_number = ?7, orange_money_link = ?8,' +
     ' delivery_fees = ?9, announcement = ?10, pricing = ?11, promotions = ?12,' +
-    ' alert_thresholds = ?13, reviews = ?14 where id = 1',
+    ' alert_thresholds = ?13, reviews = ?14, faq = ?15 where id = 1',
   ).bind(
     texte(s.whatsapp_number, 40), texte(s.whatsapp_link, 300),
     texte(s.next_grouping_opening, 40) || null, texte(s.next_grouping_date, 40) || null,
@@ -119,6 +120,7 @@ export async function saveSettings(corps: Record<string, unknown>, env: Env) {
     JSON.stringify(s.delivery_fees ?? {}), texte(s.announcement, 600),
     JSON.stringify(s.pricing ?? {}), JSON.stringify(s.promotions ?? []),
     JSON.stringify(s.alert_thresholds ?? {}), JSON.stringify(s.reviews ?? []),
+    JSON.stringify(s.faq ?? []),
   ).run();
   return getSettings({}, env);
 }

@@ -454,6 +454,20 @@ export interface AlertThresholds {
   almostFull: number;
 }
 
+/**
+ * Une question de la page FAQ.
+ *
+ * `active` plutôt qu'une suppression : une question retirée du site se
+ * remet en ligne d'un clic, et sa réponse — souvent longue à écrire — ne
+ * se perd pas le jour où on hésite.
+ */
+export interface FaqQuestion {
+  id: string;
+  question: string;
+  answer: string;
+  active: boolean;
+}
+
 export interface StoreSettings {
   whatsappNumber: string;
   /** Lien court WhatsApp Business, utilisé si aucun numéro n'est renseigné. */
@@ -493,6 +507,14 @@ export interface StoreSettings {
   promotions: Promotion[];
   /** Avis recueillis auprès des clientes et publiés par la boutique. */
   reviews: Review[];
+  /**
+   * Les questions de la page FAQ, dans l'ordre d'affichage.
+   *
+   * Vide = jamais modifiée depuis l'administration : le site affiche les
+   * questions livrées avec lui (voir config/faq). Une liste enregistrée
+   * remplace entièrement celle-là.
+   */
+  faq: FaqQuestion[];
   /** Lien d'invitation à la communauté WhatsApp privée / VIP & Grossistes. */
   whatsappGroupLink?: string;
   whatsappGroupTitle?: string;

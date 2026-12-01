@@ -52,6 +52,10 @@ export function defaultSettings(): StoreSettings {
     promotions: DEFAULT_PROMOTIONS,
     // Aucun avis livré avec le site : ils viennent des vraies clientes.
     reviews: [],
+    // Vide = la page FAQ affiche les questions livrées avec le site
+    // (config/faq). La boutique n'a rien à enregistrer pour qu'elles
+    // s'affichent.
+    faq: [],
     whatsappGroupLink: 'https://chat.whatsapp.com/G5JvK1y2yY9K3x6wQzAfaura',
     whatsappGroupTitle: 'Communauté Privée WhatsApp AFAURA',
     whatsappGroupSubtitle:

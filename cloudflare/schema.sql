@@ -205,7 +205,9 @@ create table if not exists settings (
   pricing               text not null default '{}' check (json_valid(pricing)),
   promotions            text not null default '[]' check (json_valid(promotions)),
   alert_thresholds      text not null default '{}' check (json_valid(alert_thresholds)),
-  reviews               text not null default '[]' check (json_valid(reviews))
+  reviews               text not null default '[]' check (json_valid(reviews)),
+  -- Vide = la page FAQ affiche les questions livrées avec le site.
+  faq                   text not null default '[]' check (json_valid(faq))
 );
 insert into settings (id) values (1) on conflict (id) do nothing;
 

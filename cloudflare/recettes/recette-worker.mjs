@@ -236,6 +236,43 @@ console.log('\n── Ce qui ne regarde pas la cliente ne sort pas ──');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+console.log('\n── Les questions fréquentes font l\'aller-retour ──');
+
+{
+  /* La colonne est arrivée après la mise en service : sur une base qui ne
+     l'a pas encore, la boutique doit continuer de fonctionner, et la page
+     FAQ d'afficher les questions livrées avec le site. On vérifie donc
+     d'abord que la lecture répond, puis que l'écriture revient telle
+     qu'elle est partie — un tableau perdu en route se verrait ici et pas
+     sur le site, où personne ne le remarquerait avant une cliente. */
+  const avant = await appeler('getSettings');
+  verifier('la FAQ est lisible publiquement', Array.isArray(avant.resultat?.faq),
+    JSON.stringify(avant.resultat?.faq));
+
+  const reglages = { ...avant.resultat };
+  const liste = [
+    { id: 'recette-1', question: 'Livrez-vous à Louga ?', answer: 'Oui, par transporteur.', active: true },
+    { id: 'recette-2', question: 'Question masquée', answer: 'Réponse masquée.', active: false },
+  ];
+
+  const refus = await appeler('saveSettings', { settings: { ...reglages, faq: liste } });
+  verifier('une visiteuse ne peut PAS changer la FAQ', refus.statut === 401, `reçu ${refus.statut}`);
+
+  const ecrit = await boutique('saveSettings', { settings: { ...reglages, faq: liste } });
+  verifier('la boutique enregistre sa FAQ', ecrit.statut === 200);
+  verifier('les deux questions reviennent dans l\'ordre',
+    JSON.stringify(ecrit.resultat?.faq) === JSON.stringify(liste),
+    JSON.stringify(ecrit.resultat?.faq));
+
+  const relu = await appeler('getSettings');
+  verifier('une visiteuse relit la FAQ enregistrée',
+    JSON.stringify(relu.resultat?.faq) === JSON.stringify(liste));
+
+  // On remet la base comme on l'a trouvée.
+  await boutique('saveSettings', { settings: { ...reglages, faq: avant.resultat?.faq ?? [] } });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 console.log('\n── Les alertes portent des secrets ──');
 
 {

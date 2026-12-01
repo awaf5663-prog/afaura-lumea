@@ -145,15 +145,13 @@ jobs:
           npx --yes wrangler@latest d1 execute afaura-lumea --remote \
             --file cloudflare/schema.sql
 
-      # Le catalogue vit dans le code du site (src/data/seed.ts) et le
-      # fichier ci-dessous en sort — voir scripts/generate-seed.mjs. Sans
-      # cette étape la base serait en place mais vide, et la boutique
-      # s'ouvrirait sans un seul article.
-      #
-      # Les articles déjà présents sont mis à jour, jamais dupliqués : on
-      # peut le rejouer. Les photos téléversées depuis l'administration ne
-      # sont pas touchées — la colonne images n'est pas dans la liste des
-      # champs remis à jour.
+      - name: Ajouter les colonnes arrivées après coup
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 70d1b4a84fbb48c3532402cd9e405fb9
+        working-directory: cloudflare
+        run: bash colonnes-manquantes.sh --remote
+
       - name: Verser le catalogue
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

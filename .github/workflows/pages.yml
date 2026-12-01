@@ -52,7 +52,19 @@ jobs:
       # Le réglage vit ICI et non dans la base : on met le site en pause
       # précisément les jours où la base ne répond pas.
       #
-      # POUR ROUVRIR LA BOUTIQUE : remettre « non » et republier.
+      # IL SE PILOTE MAINTENANT DEPUIS UNE VARIABLE, et c'est le but :
+      # écrit en dur dans ce fichier, rouvrir demandait une modification
+      # de code, donc quelqu'un qui sache en faire une. La boutique est
+      # restée fermée à ses clientes du 23 septembre au 1er décembre pour
+      # cette seule raison — pendant que tout le reste marchait.
+      #
+      # POUR METTRE EN PAUSE : créer la variable BOUTIQUE_EN_PAUSE avec
+      # la valeur « oui » (Settings → Secrets and variables → Actions →
+      # onglet Variables), puis republier.
+      #
+      # POUR ROUVRIR : effacer cette variable, ou lui mettre « non », puis
+      # republier. Absente, la boutique est OUVERTE : le défaut est l'état
+      # normal, et un oubli laisse la boutique vendre.
       #
       # ── OÙ LE SITE PREND SES DONNÉES ──
       #
@@ -67,17 +79,23 @@ jobs:
       # elle part de toute façon dans le JavaScript du site. Ce qui protège
       # les données, c'est que le Worker exige le mot de passe pour tout ce
       # qui est réservé (voir cloudflare/src/acces.ts).
-      - name: Dire d'où viendront les données
+      - name: Dire ce qui part en ligne
         run: |
           if [ -n "${{ vars.WORKER_URL }}" ]; then
             echo "Source : le Worker Cloudflare (${{ vars.WORKER_URL }})."
           else
             echo "Source : Supabase. La variable WORKER_URL n'est pas renseignée."
           fi
+          # Dire l'état de la boutique à chaque publication : une boutique
+          # fermée ne se voit pas depuis l'administration, qui reste ouverte.
+          case "$(echo "${{ vars.BOUTIQUE_EN_PAUSE }}" | tr 'A-Z' 'a-z')" in
+            oui) echo "Boutique : EN PAUSE — les visiteuses voient l'écran d'attente." ;;
+            *)   echo "Boutique : OUVERTE aux visiteuses." ;;
+          esac
 
       - name: Construire le site
         env:
-          VITE_BOUTIQUE_EN_PAUSE: oui
+          VITE_BOUTIQUE_EN_PAUSE: ${{ vars.BOUTIQUE_EN_PAUSE }}
           VITE_BASE_PATH: /
           VITE_SITE_URL: https://afauralumea.shop
           VITE_WORKER_URL: ${{ vars.WORKER_URL }}

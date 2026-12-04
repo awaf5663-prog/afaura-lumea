@@ -310,6 +310,10 @@ export const cloudflareAdapter: DataSource = {
   },
 
   // ── Alertes ────────────────────────────────────────────────────────
+  async updateProductVariants(id: string, variants: Product['variants']): Promise<void> {
+    await appeler('updateProductVariants', { id, variants });
+  },
+
   async getSiteImage(cle: string): Promise<string | null> {
     const r = await appeler<{ image: string | null }>('getSiteImage', { cle });
     return r?.image ?? null;

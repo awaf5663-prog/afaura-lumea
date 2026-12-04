@@ -88,6 +88,29 @@ export async function saveProduct(corps: Record<string, unknown>, env: Env) {
   return versFiche(ligne!);
 }
 
+/**
+ * Change les variantes d'une fiche, et RIEN d'autre.
+ *
+ * `saveProduct` réécrit la ligne entière, photos comprises. L'écran des
+ * nuanciers travaille sur la liste du catalogue, qui ne porte pas les
+ * photos — s'en servir pour enregistrer les effacerait toutes. D'où cette
+ * écriture étroite : elle ne touche qu'une colonne, et il n'y a donc rien
+ * à perdre par omission.
+ */
+export async function updateProductVariants(corps: Record<string, unknown>, env: Env) {
+  const id = texte(corps.id, 80);
+  exige(id, 'Fiche sans identifiant.', 400);
+  const variantes = Array.isArray(corps.variants) ? corps.variants : [];
+  /* La table des fiches ne porte pas d'`updated_at` — seulement un
+     `created_at`. On ne touche donc qu'à la colonne des variantes. */
+  const r = await env.DB
+    .prepare('update products set variants = ?2 where id = ?1')
+    .bind(id, JSON.stringify(variantes))
+    .run();
+  exige((r.meta.changes ?? 0) > 0, 'Fiche introuvable.', 404);
+  return { enregistre: true };
+}
+
 export async function deleteProduct(corps: Record<string, unknown>, env: Env) {
   const id = texte(corps.id, 80);
   exige(id, 'Article non désigné.');

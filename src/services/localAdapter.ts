@@ -526,6 +526,12 @@ export const localAdapter: DataSource = {
    * dit franchement au moment du test plutôt que d'afficher un succès qui
    * n'aurait rien envoyé.
    */
+  async updateProductVariants(id: string, variants: Product['variants']) {
+    const products = loadProducts().map((p) => (p.id === id ? { ...p, variants } : p));
+    writeJson(STORAGE_KEYS.products, products);
+    await delay(undefined);
+  },
+
   /*
    * Sans serveur, les images de décor restent dans ce navigateur. C'est
    * la même règle que pour le reste du mode local : rien n'est partagé

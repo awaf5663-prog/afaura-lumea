@@ -325,6 +325,52 @@ console.log('\n── Les questions fréquentes font l\'aller-retour ──');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+console.log('\n── Les disponibilités se changent sans toucher aux photos ──');
+
+{
+  /* L'écran des nuanciers travaille sur la liste du catalogue, qui ne
+     porte pas les photos. Passer par `saveProduct` depuis cette liste
+     les effacerait toutes — d'où une écriture qui ne touche qu'une
+     colonne. Ce que vérifie ce bloc : les variantes changent, et les
+     photos sont toujours là après. */
+  const catalogue = await appeler('listProducts');
+  const fiche = catalogue.resultat.find((p) => (p.variants ?? []).length > 0);
+  verifier('une fiche à variantes pour l\'essai', Boolean(fiche));
+
+  const photosAvant = await appeler('getProductImages', { productId: fiche.id });
+  const nbPhotos = (photosAvant.resultat ?? []).length;
+
+  const refus = await appeler('updateProductVariants', { id: fiche.id, variants: [] });
+  verifier('une visiteuse ne change PAS les disponibilités', refus.statut === 401,
+    `reçu ${refus.statut}`);
+
+  const groupe = fiche.variants[0];
+  const modifiees = fiche.variants.map((g, i) =>
+    i === 0 ? { ...g, soldOutOptions: [g.options[0]] } : g);
+  const ecrit = await boutique('updateProductVariants', { id: fiche.id, variants: modifiees });
+  verifier('la boutique marque une teinte épuisée', ecrit.statut === 200, `reçu ${ecrit.statut}`);
+
+  const relu = await appeler('listProducts');
+  const apres = relu.resultat.find((p) => p.id === fiche.id);
+  verifier('la teinte revient bien épuisée',
+    (apres.variants[0].soldOutOptions ?? []).includes(groupe.options[0]),
+    JSON.stringify(apres.variants[0].soldOutOptions));
+  verifier('et les autres options sont intactes',
+    apres.variants[0].options.join('|') === groupe.options.join('|'));
+
+  const photosApres = await appeler('getProductImages', { productId: fiche.id });
+  verifier('LES PHOTOS SONT TOUJOURS LÀ',
+    (photosApres.resultat ?? []).length === nbPhotos,
+    `${nbPhotos} avant, ${(photosApres.resultat ?? []).length} après`);
+
+  const inconnue = await boutique('updateProductVariants', { id: 'fiche-qui-n-existe-pas', variants: [] });
+  verifier('une fiche inconnue est refusée', inconnue.statut === 404, `reçu ${inconnue.statut}`);
+
+  // On remet la fiche comme on l'a trouvée.
+  await boutique('updateProductVariants', { id: fiche.id, variants: fiche.variants });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 console.log('\n── Les images de décor ──');
 
 {

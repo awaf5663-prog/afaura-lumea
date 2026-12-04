@@ -1,6 +1,6 @@
 import {
   BarChart3, Calendar, LayoutGrid, LogOut, Package, RefreshCw, Settings2,
-  ShieldAlert, ShoppingBag, Tag, TrendingUp, Wallet,
+  Palette, ShieldAlert, ShoppingBag, Tag, TrendingUp, Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -18,6 +18,7 @@ import { isWhatsappConfigured } from '@/src/lib/whatsapp';
 import { countSince, lastSeen, markSeen } from '@/src/lib/adminSeen';
 import type { Grouping, Order, Product, SheinRequest } from '@/src/types';
 import { AdminGroupings, computeGroupingStats } from './AdminGroupings';
+import { AdminNuanciers } from './AdminNuanciers';
 import { AdminLogin } from './AdminLogin';
 import { ServeurStatus } from '@/src/components/admin/ServeurStatus';
 import { AdminPricing } from './AdminPricing';
@@ -42,6 +43,7 @@ const TABS = [
   { id: 'groupages', label: 'Groupages', icone: Calendar, compte: 'groupages' },
   { id: 'tarification', label: 'Tarification', icone: LayoutGrid, compte: null },
   { id: 'produits', label: 'Catalogue', icone: Package, compte: 'produits' },
+  { id: 'nuanciers', label: 'Nuanciers', icone: Palette, compte: 'epuisees' },
   { id: 'visites', label: 'Visites', icone: BarChart3, compte: null },
   { id: 'reglages', label: 'Réglages', icone: Settings2, compte: null },
 ] as const;
@@ -151,6 +153,17 @@ export function AdminPage() {
     shein: requestsActives.length,
     groupages: groupings.filter((g) => g.status === 'open').length,
     produits: products.filter((p) => p.status === 'active').length,
+    /* Ce qui appelle une décision, ce sont les teintes parties : une
+       pastille « 12 » dit « douze choses ne sont plus commandables ». */
+    epuisees: products.reduce(
+      (n, p) =>
+        n +
+        p.variants.reduce(
+          (m, g) => m + (g.soldOutOptions ?? []).filter((o) => g.options.includes(o)).length,
+          0,
+        ),
+      0,
+    ),
   };
 
   const pendingPayments = ordersActives.filter((o) => o.paymentStatus !== 'confirmed').length;
@@ -373,6 +386,7 @@ export function AdminPage() {
         )}
         {tab === 'tarification' && <AdminPricing groupings={groupings} />}
         {tab === 'produits' && <AdminProducts products={products} reload={loadAll} />}
+        {tab === 'nuanciers' && <AdminNuanciers products={products} reload={loadAll} />}
         {tab === 'visites' && <AdminVisits refreshToken={refreshToken} />}
         {tab === 'reglages' && <AdminSettings />}
         </ErrorBoundary>

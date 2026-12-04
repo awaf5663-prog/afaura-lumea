@@ -42,11 +42,17 @@ export function Hero() {
    * Le taux affiché vient des réglages, jamais du code.
    *
    * Il était écrit « 650 FCFA » en dur ici alors que la boutique en
-   * applique un autre : une cliente lisait donc un taux que la commande
-   * ne respectait pas. Sans taux enregistré, la phrase disparaît — mieux
-   * vaut ne rien annoncer qu'annoncer faux.
+   * applique 600 : une cliente lisait un taux que sa commande ne
+   * respectait pas.
+   *
+   * Il se lit dans `pricing.conversionRates`, là où la Tarification
+   * l'enregistre et où le calcul des devis le prend — et non dans
+   * `sheinUsdRate`, un ancien champ que rien ne remplit. Annoncer le
+   * taux d'un endroit et facturer avec celui d'un autre, c'est le même
+   * défaut sous une autre forme. Sans taux enregistré, la phrase
+   * disparaît : mieux vaut ne rien annoncer qu'annoncer faux.
    */
-  const taux = settings?.sheinUsdRate;
+  const taux = settings?.pricing?.conversionRates?.USD ?? null;
 
   return (
     <section className="container-page pt-3 sm:pt-6 pb-4">

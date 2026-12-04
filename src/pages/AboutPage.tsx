@@ -1,4 +1,5 @@
 import { Eye, HeartHandshake, MapPin, Sparkles, TrendingUp } from 'lucide-react';
+import { IMAGE_HISTOIRE, useSiteImage } from '@/src/hooks/useSiteImage';
 import mjRose from '@/src/assets/products/mj-rose-poudre.webp';
 import satinSable from '@/src/assets/products/satin-sable-paillete.webp';
 import viscoseEcru from '@/src/assets/products/viscose-ecru.webp';
@@ -59,6 +60,11 @@ const VITRINE = [
 const CRITERES = ['L’esthétique', 'L’utilité', 'Le rapport qualité-prix', 'La tendance', 'Les avis disponibles'];
 
 export function AboutPage() {
+  /* La photo déposée depuis l'administration, s'il y en a une. Sans
+     elle, la section garde exactement la mise en page d'aujourd'hui :
+     rien ne manque, rien n'attend. */
+  const photo = useSiteImage(IMAGE_HISTOIRE);
+
   const { navigate } = useRouter();
 
   useSeo({
@@ -115,7 +121,16 @@ export function AboutPage() {
       </section>
 
       <section className="container-page mt-20">
-        <div className="grid gap-12 lg:grid-cols-2">
+        <div className={photo ? 'grid gap-12 lg:grid-cols-[minmax(0,22rem)_1fr]' : 'grid gap-12 lg:grid-cols-2'}>
+          {photo && (
+            <Reveal>
+              <img
+                src={photo}
+                alt=""
+                className="w-full rounded-[--radius-lg] border border-line object-cover shadow-[0_18px_40px_-14px_rgba(88,17,39,0.35)]"
+              />
+            </Reveal>
+          )}
           <Reveal>
             <h2 className="text-[28px] sm:text-[34px]">D’où vient le nom</h2>
             <p className="mt-4 text-[15px] leading-relaxed text-graphite">

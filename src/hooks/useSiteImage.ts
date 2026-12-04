@@ -12,19 +12,31 @@ import { db } from '@/src/services';
  * Les autres pages ne la demandent jamais : elles n'appellent pas ce
  * crochet.
  */
+/*
+ * Une demande par clé et par visite, pas une par écran.
+ *
+ * Le logo est réclamé par l'en-tête ET par la pastille de l'accueil.
+ * Sans ce répertoire, deux composants affichés en même temps feraient
+ * deux appels pour la même image.
+ */
+const enCours = new Map<string, Promise<string | null>>();
+
+const demander = (cle: string): Promise<string | null> => {
+  const dejaDemande = enCours.get(cle);
+  if (dejaDemande) return dejaDemande;
+  const promesse = db.getSiteImage(cle).catch(() => null);
+  enCours.set(cle, promesse);
+  return promesse;
+};
+
 export function useSiteImage(cle: string): string | null {
   const [image, setImage] = useState<string | null>(null);
 
   useEffect(() => {
     let vivant = true;
-    db.getSiteImage(cle)
-      .then((valeur) => {
-        if (vivant) setImage(valeur);
-      })
-      .catch(() => {
-        /* Pas de photo, ou serveur muet : la page garde son dégradé. Ce
-           n'est pas une panne à signaler à une cliente. */
-      });
+    demander(cle).then((valeur) => {
+      if (vivant) setImage(valeur);
+    });
     return () => {
       vivant = false;
     };
@@ -33,5 +45,13 @@ export function useSiteImage(cle: string): string | null {
   return image;
 }
 
-/** Le nom de la photo d'arrière-plan de l'accueil, écrit une seule fois. */
+/**
+ * Les emplacements d'images du site, nommés une seule fois.
+ *
+ * Une faute de frappe sur l'une de ces clés ne casse rien et ne se voit
+ * pas : l'administration déposerait l'image sous un nom que la page ne
+ * demande jamais. D'où la constante.
+ */
 export const IMAGE_ACCUEIL = 'accueil';
+export const IMAGE_LOGO = 'logo';
+export const IMAGE_HISTOIRE = 'histoire';

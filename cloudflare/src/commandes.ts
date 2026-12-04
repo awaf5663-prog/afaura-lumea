@@ -299,6 +299,24 @@ export async function createOrder(
  * différent aurait demandé une traduction de plus, donc un endroit de
  * plus où se tromper.
  */
+/**
+ * Les options d'une ligne, rendues au site sous forme d'objet.
+ *
+ * Dans Postgres, `options` était une colonne jsonb : elle revenait déjà
+ * lue. Dans SQLite c'est du texte, et la rendre telle quelle donnait au
+ * site la CHAÎNE « {"Couleur":"Noir"} » là où il attend un objet. Rien
+ * ne plantait — l'écran affichait « (0 : {, 1 : ") », ce qu'on ne
+ * remarque qu'en regardant une vraie commande.
+ *
+ * Le catalogue et les réglages passaient déjà par `lireJson` ; ces
+ * lignes-là avaient été oubliées.
+ */
+const avecOptions = (lignes: unknown[]) =>
+  lignes.map((l) => {
+    const ligne = l as Record<string, unknown>;
+    return { ...ligne, options: lireJson(ligne.options, {}) };
+  });
+
 async function unecommande(id: string, env: Env) {
   const commande = await env.DB.prepare('select * from orders where id = ?1').bind(id).first();
   exige(commande, 'Commande introuvable.', 404);
@@ -306,7 +324,7 @@ async function unecommande(id: string, env: Env) {
     .prepare('select * from order_items where order_id = ?1')
     .bind(id)
     .all();
-  return { ...commande, order_items: lignes.results };
+  return { ...commande, order_items: avecOptions(lignes.results) };
 }
 
 /**
@@ -343,7 +361,10 @@ export async function listOrders(_corps: Record<string, unknown>, env: Env) {
     liste.push(l);
     parCommande.set(l.order_id, liste);
   }
-  return commandes.results.map((c) => ({ ...c, order_items: parCommande.get(c.id) ?? [] }));
+  return commandes.results.map((c) => ({
+    ...c,
+    order_items: avecOptions(parCommande.get(c.id) ?? []),
+  }));
 }
 
 const ETATS_COMMANDE = new Set([

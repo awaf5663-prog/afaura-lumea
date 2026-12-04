@@ -6,7 +6,7 @@ import { WHATSAPP_NUMBER } from '@/src/config/site';
 import { useOuvertureGroupage } from '@/src/hooks/useOuvertureGroupage';
 import { useProducts } from '@/src/hooks/useProducts';
 import { useSettings } from '@/src/hooks/useSettings';
-import { IMAGE_ACCUEIL, useSiteImage } from '@/src/hooks/useSiteImage';
+import { IMAGE_ACCUEIL, IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import { Link, useRouter } from '@/src/lib/router';
 import { GroupingBadge } from './GroupingBadge';
 
@@ -34,6 +34,7 @@ export function Hero() {
   const { products } = useProducts();
   const { settings } = useSettings();
   const fond = useSiteImage(IMAGE_ACCUEIL);
+  const logo = useSiteImage(IMAGE_LOGO) ?? symbole;
 
   const productA = products[0] || null;
   const productB = products.find((p) => p.isPopular || p.id !== productA?.id) || products[1] || null;
@@ -103,7 +104,7 @@ export function Hero() {
           </div>
 
           <div className="flex items-center gap-2 rounded-full border border-white/20 bg-black/35 py-1 pl-1.5 pr-3 shadow-md backdrop-blur-md">
-            <img src={symbole} alt="" className="size-6 rounded-full bg-white/10 object-contain p-0.5 sm:size-8" />
+            <img src={logo} alt="" className="size-6 rounded-full bg-white/10 object-contain p-0.5 sm:size-8" />
             <span className="font-serif text-[11px] font-bold uppercase tracking-[0.2em] text-[#FCE8EE] sm:text-xs">
               AFAURA
             </span>

@@ -466,6 +466,15 @@ export interface FaqQuestion {
   question: string;
   answer: string;
   active: boolean;
+  /**
+   * Rubrique d'affichage. Vide = « Autres questions ».
+   *
+   * Texte libre et non liste fermée : la boutique doit pouvoir créer une
+   * rubrique le jour où elle en a besoin, sans attendre une modification
+   * du site. Les rubriques existantes sont proposées à la saisie, elles
+   * ne sont pas imposées.
+   */
+  category?: string;
 }
 
 export interface StoreSettings {

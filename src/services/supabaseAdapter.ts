@@ -673,6 +673,24 @@ export const toSettings = (r: Row): StoreSettings => {
       // Même raison : tant que la colonne n'existe pas, la page FAQ
       // affiche les questions livrées avec le site.
       faq: Array.isArray(r.faq) ? (r.faq as StoreSettings['faq']) : [],
+      /*
+       * Le groupe WhatsApp.
+       *
+       * Ces champs existaient dans le type mais n'étaient NI lus NI
+       * écrits : la boutique affichait donc toujours le lien écrit dans
+       * le code, sans pouvoir le changer. Ils font maintenant l'aller
+       * comme le retour.
+       */
+      ...(() => {
+        const g = (r.whatsapp_group ?? {}) as Record<string, unknown>;
+        return {
+          whatsappGroupLink: typeof g.link === 'string' ? g.link : '',
+          whatsappGroupTitle: typeof g.title === 'string' ? g.title : '',
+          whatsappGroupSubtitle: typeof g.subtitle === 'string' ? g.subtitle : '',
+          whatsappGroupBadge: typeof g.badge === 'string' ? g.badge : '',
+          whatsappGroupActive: g.active !== false,
+        };
+      })(),
   } satisfies StoreSettings;
 };
 
@@ -1032,6 +1050,13 @@ export const supabaseAdapter: DataSource = {
       alert_thresholds: settings.alertThresholds,
       reviews: settings.reviews,
       faq: settings.faq,
+      whatsapp_group: {
+        link: settings.whatsappGroupLink ?? '',
+        title: settings.whatsappGroupTitle ?? '',
+        subtitle: settings.whatsappGroupSubtitle ?? '',
+        badge: settings.whatsappGroupBadge ?? '',
+        active: settings.whatsappGroupActive !== false,
+      },
     };
 
     const envoyer = (corps: Row) =>

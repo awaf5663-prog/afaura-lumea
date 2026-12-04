@@ -36,6 +36,12 @@ export function FaqEditor({
     onChange(suite);
   };
 
+  /* Les rubriques déjà employées, sans doublon et dans l'ordre
+     d'apparition : c'est ce que la saisie propose. */
+  const rubriques = Array.from(
+    new Set(faq.map((q) => (q.category ?? '').trim()).filter(Boolean)),
+  );
+
   const ajouter = () =>
     onChange([...faq, { id: uid(), question: '', answer: '', active: true }]);
 
@@ -68,6 +74,12 @@ export function FaqEditor({
             Ces questions remplacent celles livrées avec le site, dans cet ordre. Une question
             décochée reste enregistrée mais n'apparaît pas sur la page FAQ.
           </p>
+
+          <datalist id="faq-rubriques">
+            {rubriques.map((r) => (
+              <option key={r} value={r} />
+            ))}
+          </datalist>
 
           <div className="mt-4 grid gap-4">
             {faq.map((item, index) => (
@@ -111,15 +123,32 @@ export function FaqEditor({
                   </div>
                 </div>
 
-                <FormRow className="mt-3">
-                  <Label htmlFor={`faq-q-${index}`}>Question</Label>
-                  <Input
-                    id={`faq-q-${index}`}
-                    value={item.question}
-                    placeholder="Où livrez-vous ?"
-                    onChange={(e) => patch(index, { question: e.target.value })}
-                  />
-                </FormRow>
+                <div className="mt-3 grid gap-x-3 sm:grid-cols-[1fr_minmax(0,14rem)]">
+                  <FormRow>
+                    <Label htmlFor={`faq-q-${index}`}>Question</Label>
+                    <Input
+                      id={`faq-q-${index}`}
+                      value={item.question}
+                      placeholder="Où livrez-vous ?"
+                      onChange={(e) => patch(index, { question: e.target.value })}
+                    />
+                  </FormRow>
+                  <FormRow>
+                    <Label htmlFor={`faq-c-${index}`} hint="vide = Autres questions">
+                      Rubrique
+                    </Label>
+                    {/* Texte libre, avec les rubriques déjà employées en
+                        suggestion : on peut en créer une sans attendre
+                        une modification du site. */}
+                    <Input
+                      id={`faq-c-${index}`}
+                      list="faq-rubriques"
+                      value={item.category ?? ''}
+                      placeholder="Livraison & Délais"
+                      onChange={(e) => patch(index, { category: e.target.value })}
+                    />
+                  </FormRow>
+                </div>
 
                 <FormRow className="mb-0">
                   <Label htmlFor={`faq-r-${index}`}>Réponse</Label>

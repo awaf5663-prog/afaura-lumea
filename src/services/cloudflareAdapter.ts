@@ -384,6 +384,13 @@ function versLignes(s: StoreSettings): Record<string, unknown> {
     alert_thresholds: r.alertThresholds ?? {},
     reviews: r.reviews ?? [],
     faq: r.faq ?? [],
+    whatsapp_group: {
+      link: r.whatsappGroupLink ?? '',
+      title: r.whatsappGroupTitle ?? '',
+      subtitle: r.whatsappGroupSubtitle ?? '',
+      badge: r.whatsappGroupBadge ?? '',
+      active: r.whatsappGroupActive !== false,
+    },
   };
 }
 

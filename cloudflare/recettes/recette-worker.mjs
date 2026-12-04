@@ -371,6 +371,42 @@ console.log('\n── Les disponibilités se changent sans toucher aux photos �
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+console.log('\n── Le groupe WhatsApp fait l\'aller-retour ──');
+
+{
+  /* Ces champs existaient dans le type du site mais n'étaient ni
+     enregistrés ni relus : la boutique affichait le lien écrit dans le
+     code. Ce bloc vérifie qu'ils vont et reviennent vraiment. */
+  const avant = await appeler('getSettings');
+  verifier('le groupe est lisible publiquement',
+    avant.resultat?.whatsapp_group !== undefined,
+    JSON.stringify(avant.resultat?.whatsapp_group));
+
+  const groupe = {
+    link: 'https://chat.whatsapp.com/RecetteAbcdef123456',
+    title: 'Communauté de recette',
+    subtitle: 'Texte de recette',
+    badge: 'Essai',
+    active: true,
+  };
+  const ecrit = await boutique('saveSettings', {
+    settings: { ...avant.resultat, whatsapp_group: groupe },
+  });
+  verifier('la boutique enregistre son groupe', ecrit.statut === 200, `reçu ${ecrit.statut}`);
+  verifier('il revient tel qu\'il est parti',
+    JSON.stringify(ecrit.resultat?.whatsapp_group) === JSON.stringify(groupe),
+    JSON.stringify(ecrit.resultat?.whatsapp_group));
+
+  const relu = await appeler('getSettings');
+  verifier('une visiteuse relit le lien du groupe',
+    relu.resultat?.whatsapp_group?.link === groupe.link);
+
+  await boutique('saveSettings', {
+    settings: { ...avant.resultat, whatsapp_group: avant.resultat?.whatsapp_group ?? {} },
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 console.log('\n── Les images de décor ──');
 
 {

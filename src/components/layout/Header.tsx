@@ -1,6 +1,7 @@
 import { Heart, Lock, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import symbole from '@/src/assets/brand/symbole-sombre.webp';
+import { IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import { AnnouncementTicker } from '@/src/components/layout/AnnouncementTicker';
 import { BRAND } from '@/src/config/site';
 import { useCart } from '@/src/hooks/useCart';
@@ -44,6 +45,10 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
   const { navigate } = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  /* Le logo déposé depuis l'administration, s'il y en a un. Sinon celui
+     livré avec le site : l'en-tête ne reste jamais sans marque, même le
+     temps que la demande revienne. */
+  const logo = useSiteImage(IMAGE_LOGO) ?? symbole;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -83,7 +88,7 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
 
             <Link to="/" className="flex items-center gap-2.5 group select-none" aria-label={`${BRAND.name} — accueil`}>
               <img
-                src={symbole}
+                src={logo}
                 alt=""
                 className="size-8 sm:size-9 shrink-0 object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
               />

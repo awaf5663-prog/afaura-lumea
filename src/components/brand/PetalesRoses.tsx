@@ -1,15 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
-/** Une seule pluie par visite, comme l'écran d'entrée. */
-const CLE = 'lumea.petales.v1';
-/** Durée de la pluie, puis fondu. Au-delà, elle distrait au lieu d'accueillir. */
-const DUREE = 11_000;
-const FONDU = 1_400;
-
 /** Les roses de la maison, du plus clair au plus soutenu. */
-const COULEURS = ['#F4C7D3', '#E296A9', '#FCE8EE', '#D98BA3'];
+const COULEURS = ['#FCE8EE', '#F4C7D3', '#E296A9', '#FFFFFF'];
 
-type Petale = {
+type Flocon = {
   x: number;
   y: number;
   taille: number;
@@ -20,57 +14,49 @@ type Petale = {
   vitesseRotation: number;
   couleur: string;
   opacite: number;
+  /** Cadence du scintillement : c'est lui qui donne l'aspect givré. */
+  eclat: number;
+  phaseEclat: number;
+  /** Un pétale sur quatre ; le reste est un éclat de givre. */
+  petale: boolean;
 };
 
 function peutJouer(): boolean {
   try {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch {
-    /* navigateur sans matchMedia : on continue */
-  }
-  try {
-    return sessionStorage.getItem(CLE) !== '1';
-  } catch {
-    // Stockage bloqué : mieux vaut ne rien jouer que rejouer la pluie à
-    // chaque page ouverte.
-    return false;
+    return true;
   }
 }
 
 /**
  * ─────────────────────────────────────────────────────────────
- *  PLUIE DE PÉTALES
+ *  NEIGE DE PÉTALES
  * ─────────────────────────────────────────────────────────────
- *  Des pétales roses tombent en travers de la page quand on arrive.
+ *  Des paillettes roses tombent en continu, comme une neige givrée :
+ *  surtout de petits éclats qui scintillent, et de temps en temps un
+ *  pétale plus grand qui tourne sur lui-même.
  *
- *  Trois précautions, parce qu'une animation d'accueil se retourne vite
- *  contre le site qui la porte :
+ *  Elle ne s'arrête pas. Trois précautions pour que ça reste tenable sur
+ *  un téléphone :
  *
- *    • elle ne se joue qu'UNE fois par visite, et s'arrête d'elle-même au
- *      bout de onze secondes — une pluie permanente fatigue à la
- *      troisième page ;
- *    • elle ne reçoit AUCUN clic : la boutique reste utilisable pendant
- *      qu'elle tombe, et une cliente pressée n'a rien à fermer ;
- *    • un téléphone réglé sur « animations réduites » ne la voit pas, et
- *      un onglet mis en arrière-plan la met en pause plutôt que de
- *      continuer à dessiner pour personne.
+ *    • elle ne reçoit AUCUN clic — la boutique s'utilise normalement
+ *      pendant qu'elle tombe, et il n'y a rien à fermer ;
+ *    • un onglet passé en arrière-plan la met en PAUSE : elle ne dessine
+ *      pas pour un écran que personne ne regarde, ce qui est l'essentiel
+ *      de ce qu'une animation permanente coûte en batterie ;
+ *    • un téléphone réglé sur « animations réduites » ne la voit jamais.
  *
- *  Le dessin passe par un canvas plutôt que par trente éléments animés :
- *  une seule couche à composer au lieu de trente, ce qui fait la
- *  différence sur un téléphone d'entrée de gamme.
+ *  Un seul canvas plutôt que cinquante éléments animés : une couche à
+ *  composer au lieu de cinquante, ce qui fait la différence sur un
+ *  téléphone d'entrée de gamme.
  */
 export function PetalesRoses() {
   const canvas = useRef<HTMLCanvasElement | null>(null);
-  const [joue, setJoue] = useState(() => peutJouer());
+  const [joue] = useState(() => peutJouer());
 
   useEffect(() => {
     if (!joue) return;
-    try {
-      sessionStorage.setItem(CLE, '1');
-    } catch {
-      /* rien à faire : la pluie ne se verra simplement pas deux fois */
-    }
-
     const toile = canvas.current;
     if (!toile) return;
     const ctx = toile.getContext('2d');
@@ -91,99 +77,108 @@ export function PetalesRoses() {
     };
     redimensionner();
 
-    /* Moins de pétales sur un petit écran : la même quantité y paraîtrait
-       une tempête, et coûterait plus cher à dessiner. */
-    const nombre = largeur < 600 ? 18 : 30;
     const hasard = (min: number, max: number) => min + Math.random() * (max - min);
 
-    const petales: Petale[] = Array.from({ length: nombre }, () => ({
-      x: hasard(0, largeur),
-      // Échelonnés au-dessus de l'écran : ils n'arrivent pas tous ensemble.
-      y: hasard(-hauteur, 0),
-      taille: hasard(7, 15),
-      chute: hasard(28, 68),
-      balance: hasard(14, 46),
-      phase: hasard(0, Math.PI * 2),
-      rotation: hasard(0, Math.PI * 2),
-      vitesseRotation: hasard(-1.1, 1.1),
-      couleur: COULEURS[Math.floor(Math.random() * COULEURS.length)],
-      opacite: hasard(0.45, 0.9),
-    }));
+    /* Plus nombreux qu'une pluie de pétales, mais beaucoup plus petits :
+       c'est ce qui fait lire « neige » plutôt que « feuilles ». Moins sur
+       un petit écran, où la même quantité paraîtrait une tempête. */
+    const nombre = largeur < 600 ? 34 : 60;
+
+    const naitre = (enHaut: boolean): Flocon => {
+      const petale = Math.random() < 0.25;
+      return {
+        x: hasard(0, largeur),
+        y: enHaut ? hasard(-hauteur, 0) : -20,
+        taille: petale ? hasard(5, 9) : hasard(1.6, 3.4),
+        // Lent : une neige qui tombe vite devient une pluie.
+        chute: petale ? hasard(16, 32) : hasard(9, 22),
+        balance: hasard(8, 26),
+        phase: hasard(0, Math.PI * 2),
+        rotation: hasard(0, Math.PI * 2),
+        vitesseRotation: hasard(-0.7, 0.7),
+        couleur: COULEURS[Math.floor(Math.random() * COULEURS.length)],
+        opacite: hasard(0.35, 0.85),
+        eclat: hasard(1.2, 3.4),
+        phaseEclat: hasard(0, Math.PI * 2),
+        petale,
+      };
+    };
+
+    const flocons: Flocon[] = Array.from({ length: nombre }, () => naitre(true));
 
     let image = 0;
-    let debut = 0;
     let dernier = 0;
     let arrete = false;
 
-    const dessinerPetale = (p: Petale) => {
+    const dessiner = (f: Flocon, voile: number) => {
+      /* Le scintillement : l'opacité respire, jamais jusqu'à zéro — un
+         flocon qui disparaît franchement se voit clignoter. */
+      const scintille = 0.65 + 0.35 * Math.sin(f.phaseEclat);
       ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rotation);
-      ctx.globalAlpha = p.opacite;
-      ctx.fillStyle = p.couleur;
-      // Un pétale, pas un rond : deux courbes qui se rejoignent en pointe.
-      ctx.beginPath();
-      ctx.moveTo(0, -p.taille);
-      ctx.bezierCurveTo(p.taille * 0.9, -p.taille * 0.4, p.taille * 0.6, p.taille * 0.7, 0, p.taille);
-      ctx.bezierCurveTo(-p.taille * 0.6, p.taille * 0.7, -p.taille * 0.9, -p.taille * 0.4, 0, -p.taille);
-      ctx.fill();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(f.rotation);
+      ctx.globalAlpha = f.opacite * scintille * voile;
+      ctx.fillStyle = f.couleur;
+
+      if (f.petale) {
+        // Deux courbes qui se rejoignent en pointe : un pétale, pas un rond.
+        ctx.beginPath();
+        ctx.moveTo(0, -f.taille);
+        ctx.bezierCurveTo(f.taille * 0.9, -f.taille * 0.4, f.taille * 0.6, f.taille * 0.7, 0, f.taille);
+        ctx.bezierCurveTo(-f.taille * 0.6, f.taille * 0.7, -f.taille * 0.9, -f.taille * 0.4, 0, -f.taille);
+        ctx.fill();
+      } else {
+        /* L'éclat de givre : quatre branches effilées. C'est ce que l'œil
+           lit comme « glace » là où un disque ne ferait qu'une poussière. */
+        const r = f.taille;
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 2.2);
+        ctx.quadraticCurveTo(r * 0.3, -r * 0.3, r * 2.2, 0);
+        ctx.quadraticCurveTo(r * 0.3, r * 0.3, 0, r * 2.2);
+        ctx.quadraticCurveTo(-r * 0.3, r * 0.3, -r * 2.2, 0);
+        ctx.quadraticCurveTo(-r * 0.3, -r * 0.3, 0, -r * 2.2);
+        ctx.fill();
+      }
       ctx.restore();
     };
 
     const boucle = (horodatage: number) => {
       if (arrete) return;
-      if (!debut) {
-        debut = horodatage;
-        dernier = horodatage;
-      }
+      if (!dernier) dernier = horodatage;
       /* Le temps écoulé plutôt qu'un pas fixe : un écran à 120 Hz et un
-         téléphone qui rame font alors tomber les pétales à la même
-         vitesse, et un onglet remis au premier plan ne les téléporte pas. */
+         téléphone qui rame font tomber la neige à la même vitesse, et un
+         onglet remis au premier plan ne la téléporte pas. */
       const ecoule = Math.min((horodatage - dernier) / 1000, 0.05);
       dernier = horodatage;
-      const age = horodatage - debut;
 
       ctx.clearRect(0, 0, largeur, hauteur);
 
-      // Le fondu de sortie : la pluie s'efface, elle ne s'éteint pas.
-      const reste = DUREE - age;
-      const voile = reste > FONDU ? 1 : Math.max(reste / FONDU, 0);
+      for (let i = 0; i < flocons.length; i += 1) {
+        const f = flocons[i];
+        f.y += f.chute * ecoule;
+        f.phase += ecoule * 1.1;
+        f.phaseEclat += ecoule * f.eclat;
+        f.x += Math.sin(f.phase) * f.balance * ecoule;
+        f.rotation += f.vitesseRotation * ecoule;
 
-      for (const p of petales) {
-        p.y += p.chute * ecoule;
-        p.phase += ecoule * 1.6;
-        p.x += Math.sin(p.phase) * p.balance * ecoule;
-        p.rotation += p.vitesseRotation * ecoule;
-
-        if (p.y - p.taille > hauteur) {
-          p.y = -p.taille * 2;
-          p.x = hasard(0, largeur);
+        if (f.y - f.taille * 2.5 > hauteur) flocons[i] = naitre(false);
+        else {
+          if (f.x < -40) f.x = largeur + 40;
+          if (f.x > largeur + 40) f.x = -40;
+          dessiner(f, 1);
         }
-        if (p.x < -40) p.x = largeur + 40;
-        if (p.x > largeur + 40) p.x = -40;
-
-        const memoire = p.opacite;
-        p.opacite *= voile;
-        dessinerPetale(p);
-        p.opacite = memoire;
       }
 
-      if (age >= DUREE) {
-        setJoue(false);
-        return;
-      }
       image = requestAnimationFrame(boucle);
     };
 
     image = requestAnimationFrame(boucle);
 
-    /* Onglet en arrière-plan : on ne dessine plus. Le compte à rebours
-       repart proprement au retour, sans rattrapage visible. */
     const visibilite = () => {
       if (document.hidden) {
         cancelAnimationFrame(image);
       } else if (!arrete) {
-        dernier = performance.now();
+        dernier = 0;
         image = requestAnimationFrame(boucle);
       }
     };
@@ -200,11 +195,5 @@ export function PetalesRoses() {
 
   if (!joue) return null;
 
-  return (
-    <canvas
-      ref={canvas}
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-[110]"
-    />
-  );
+  return <canvas ref={canvas} aria-hidden className="pointer-events-none fixed inset-0 z-[110]" />;
 }

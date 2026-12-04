@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import { AmountField } from '@/src/components/admin/AmountField';
 import { CoordonneesEditor } from '@/src/components/admin/CoordonneesEditor';
@@ -9,6 +9,7 @@ import { EmptyState } from '@/src/components/ui/EmptyState';
 import { useToast } from '@/src/hooks/useToast';
 import { useTrash } from '@/src/hooks/useTrash';
 import { TrashBar } from '@/src/components/admin/TrashBar';
+import { FiltreListe, sansAccent } from '@/src/components/admin/FiltreListe';
 import { cn } from '@/src/lib/cn';
 import { formatDateTime, formatFcfa, prettyPhone } from '@/src/lib/format';
 import { ORDER_STATUS_LABEL, ORDER_STEPS, PAYMENT_STATUS_LABEL, nextOrderStatus } from '@/src/lib/orderStatus';
@@ -38,7 +39,49 @@ export function AdminOrders({
     supprimer: (ids) => db.deleteOrders(ids),
     reload,
   });
-  const visibles = trash.visibles;
+  const nonFiltrees = trash.visibles;
+
+  /*
+   * Chercher une commande plutôt que la faire défiler.
+   *
+   * Par numéro, par nom ou par téléphone : ce sont les trois choses
+   * qu'une cliente donne au téléphone. Et par étape, parce que « qu'est-ce
+   * qui attend d'être livré ? » est une question qu'on se pose tous les
+   * jours. Le filtre ne change rien aux commandes : il décide seulement
+   * lesquelles s'affichent.
+   */
+  const [recherche, setRecherche] = useState('');
+  const [etape, setEtape] = useState<'toutes' | OrderStatus>('toutes');
+
+  const comptes = useMemo(() => {
+    const c: Record<string, number> = { toutes: nonFiltrees.length };
+    for (const statut of Object.keys(ORDER_STATUS_LABEL) as OrderStatus[]) {
+      c[statut] = nonFiltrees.filter((o) => o.orderStatus === statut).length;
+    }
+    return c;
+  }, [nonFiltrees]);
+
+  /* Les étapes jamais atteintes n'encombrent pas la barre : une boutique
+     qui n'a rien annulé n'a pas besoin d'un filtre « Annulée » à zéro. */
+  const filtres = useMemo(
+    () =>
+      [
+        { id: 'toutes' as const, label: 'Toutes' },
+        ...(Object.keys(ORDER_STATUS_LABEL) as OrderStatus[])
+          .filter((statut) => comptes[statut] > 0)
+          .map((statut) => ({ id: statut, label: ORDER_STATUS_LABEL[statut] })),
+      ] as const,
+    [comptes],
+  );
+
+  const visibles = useMemo(() => {
+    const terme = sansAccent(recherche.trim());
+    return nonFiltrees.filter((o) => {
+      if (etape !== 'toutes' && o.orderStatus !== etape) return false;
+      if (!terme) return true;
+      return sansAccent(`${o.orderNumber} ${o.customerName} ${o.phone}`).includes(terme);
+    });
+  }, [nonFiltrees, recherche, etape]);
 
   const patch = async (order: Order, changes: Parameters<typeof db.updateOrder>[1]) => {
     setBusy(order.id);
@@ -66,7 +109,7 @@ export function AdminOrders({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-[24px]">
-          {trash.vueCorbeille ? 'Corbeille' : 'Commandes'} ({visibles.length})
+          {trash.vueCorbeille ? 'Corbeille' : 'Commandes'} ({nonFiltrees.length})
         </h2>
         <ExportButton label="Exporter pour Excel" build={() => ordersCsv(visibles)} />
       </div>
@@ -86,11 +129,30 @@ export function AdminOrders({
         occupe={trash.occupe}
       />
 
+      {nonFiltrees.length > 0 && (
+        <FiltreListe
+          recherche={recherche}
+          onRecherche={setRecherche}
+          placeholder="Chercher un numéro, un nom, un téléphone…"
+          filtres={filtres}
+          filtre={etape}
+          onFiltre={setEtape}
+          comptes={comptes}
+          resultat={
+            recherche.trim() || etape !== 'toutes'
+              ? `${visibles.length} commande${visibles.length > 1 ? 's' : ''} sur ${nonFiltrees.length}`
+              : undefined
+          }
+        />
+      )}
+
       {visibles.length === 0 && (
         <p className="mt-8 text-[13.5px] text-stone">
           {trash.vueCorbeille
-            ? "La corbeille est vide."
-            : "Aucune commande en cours. Regardez dans la corbeille si vous en cherchez une."}
+            ? 'La corbeille est vide.'
+            : nonFiltrees.length === 0
+              ? "Aucune commande en cours. Regardez dans la corbeille si vous en cherchez une."
+              : 'Aucune commande ne correspond. Effacez la recherche ou changez d’étape.'}
         </p>
       )}
 

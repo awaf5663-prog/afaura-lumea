@@ -10,7 +10,8 @@ import { useToast } from '@/src/hooks/useToast';
 import { AlertEditor } from '@/src/components/admin/AlertEditor';
 import { ReviewEditor } from '@/src/components/admin/ReviewEditor';
 import { FaqEditor } from '@/src/components/admin/FaqEditor';
-import { FondAccueilEditor } from '@/src/components/admin/FondAccueilEditor';
+import { ImageSiteEditor } from '@/src/components/admin/ImageSiteEditor';
+import { IMAGE_ACCUEIL, IMAGE_HISTOIRE, IMAGE_LOGO } from '@/src/hooks/useSiteImage';
 import { normalizePhone } from '@/src/lib/format';
 import { lienSur } from '@/src/lib/paiement';
 import { FAQ_PAR_DEFAUT } from '@/src/config/faq';
@@ -324,7 +325,61 @@ export function AdminSettings() {
         titre="Photo d'arrière-plan de l'accueil"
         resume="Derrière le grand cadre de la page d'accueil"
       >
-        <FondAccueilEditor />
+        <ImageSiteEditor
+          cle={IMAGE_ACCUEIL}
+          explication="Elle s'affiche derrière le grand cadre bordeaux de la page d'accueil, sous un voile qui garde le texte lisible. Sans photo, le dégradé seul. La photo est réduite ici avant d'être envoyée, et elle n'est téléchargée que par la page d'accueil — les autres pages ne la voient jamais passer."
+          intituleVide="Choisir une photo"
+          intitulePlein="Changer la photo"
+          apercu={(image) => (
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[--radius-md] border border-line bg-cream">
+              <img src={image} alt="Arrière-plan de l'accueil" className="size-full object-cover" />
+              {/* Le même voile que sur le site : ce qu'on voit ici est ce
+                  que verra la cliente, pas la photo nue. */}
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-[linear-gradient(135deg,rgba(88,17,39,0.90),rgba(126,30,60,0.80)_45%,rgba(61,18,32,0.90))]"
+              />
+              <p className="absolute inset-x-0 bottom-0 p-3 font-serif text-[15px] text-white">
+                Bienvenue sur l'Espace AFAURA
+              </p>
+            </div>
+          )}
+        />
+      </CarteRepliable>
+
+      <CarteRepliable titre="Logo de la boutique" resume="En-tête du site et pastille de l'accueil">
+        <ImageSiteEditor
+          cle={IMAGE_LOGO}
+          largeurMax={400}
+          explication="Il remplace le symbole dans l'en-tête du site et dans la pastille du cadre d'accueil. Un fond transparent (PNG) rend mieux qu'un carré blanc. Retirez-le et le symbole d'origine revient."
+          intituleVide="Choisir un logo"
+          intitulePlein="Changer le logo"
+          apercu={(image) => (
+            <div className="flex items-center gap-4 rounded-[--radius-md] border border-line bg-[#FAF3F4] p-4">
+              <img src={image} alt="Logo de la boutique" className="size-12 shrink-0 object-contain" />
+              <span className="font-serif text-[20px] font-bold tracking-[0.16em] text-[#581127]">
+                AFAURA
+              </span>
+            </div>
+          )}
+        />
+      </CarteRepliable>
+
+      <CarteRepliable
+        titre="Photo de la page « À propos »"
+        resume="À côté du texte « D'où vient le nom »"
+      >
+        <ImageSiteEditor
+          cle={IMAGE_HISTOIRE}
+          explication="Elle s'affiche à côté du texte qui raconte la marque, sur la page « À propos ». Sans photo, le texte occupe toute la largeur comme aujourd'hui — rien ne manque."
+          intituleVide="Choisir une photo"
+          intitulePlein="Changer la photo"
+          apercu={(image) => (
+            <div className="aspect-[4/5] w-40 overflow-hidden rounded-[--radius-md] border border-line bg-cream">
+              <img src={image} alt="Photo de la page à propos" className="size-full object-cover" />
+            </div>
+          )}
+        />
       </CarteRepliable>
 
       </div>

@@ -188,6 +188,58 @@ console.log('\n── Le stock, et la numérotation ──');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+console.log('\n── Les options d\'une ligne reviennent lisibles ──');
+
+{
+  /* Dans Postgres, `options` était du jsonb : il revenait déjà lu. Dans
+     SQLite c'est du texte. Rendu tel quel, le site recevait la CHAÎNE
+     « {"Couleur":"Noir"} » là où il attend un objet, et l'administration
+     affichait « (0 : {, 1 : ") » sur la fiche de la commande. */
+  const catalogue = await appeler('listProducts');
+  /* Une vraie fiche à variantes, prise dans le catalogue : des options
+     inventées seraient refusées, et à juste titre. */
+  const article = catalogue.resultat.find((p) => (p.variants ?? []).length > 0);
+  verifier('le catalogue a une fiche à variantes', Boolean(article));
+  const groupe = article.variants[0];
+  const choix = { [groupe.name]: groupe.options[0] };
+
+  const pose = await appeler('createOrder', {
+    customer_name: 'Recette Options',
+    phone: '770000111',
+    address: 'Rue de la recette',
+    city: 'Saint-Louis',
+    delivery_zone_id: 'city',
+    payment_method: 'wave',
+    promo_code: '',
+    is_student: false,
+    items: [{ product_id: article.id, quantity: 1, options: choix }],
+  });
+  verifier('la commande avec options est acceptée', pose.statut === 200, `reçu ${pose.statut}`);
+
+  const ligne = pose.resultat?.order_items?.[0];
+  verifier(
+    'les options reviennent en objet, pas en texte',
+    ligne && typeof ligne.options === 'object' && !Array.isArray(ligne.options),
+    typeof ligne?.options,
+  );
+  verifier('et elles portent ce qui a été envoyé',
+    ligne?.options?.[groupe.name] === groupe.options[0],
+    JSON.stringify(ligne?.options));
+
+  const liste = await boutique('listOrders');
+  const relue = liste.resultat.find((c) => c.order_number === pose.resultat.order_number);
+  verifier('dans la liste aussi', typeof relue?.order_items?.[0]?.options === 'object',
+    typeof relue?.order_items?.[0]?.options);
+
+  const retrouvee = await appeler('findOrder', {
+    orderNumber: pose.resultat.order_number, phone: '770000111',
+  });
+  verifier('et pour la cliente qui retrouve sa commande',
+    typeof retrouvee.resultat?.order_items?.[0]?.options === 'object',
+    typeof retrouvee.resultat?.order_items?.[0]?.options);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 console.log('\n── Retrouver sa commande : le numéro ET le téléphone ──');
 
 {

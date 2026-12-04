@@ -196,12 +196,27 @@ console.log('\n── Les options d\'une ligne reviennent lisibles ──');
      « {"Couleur":"Noir"} » là où il attend un objet, et l'administration
      affichait « (0 : {, 1 : ") » sur la fiche de la commande. */
   const catalogue = await appeler('listProducts');
-  /* Une vraie fiche à variantes, prise dans le catalogue : des options
-     inventées seraient refusées, et à juste titre. */
-  const article = catalogue.resultat.find((p) => (p.variants ?? []).length > 0);
-  verifier('le catalogue a une fiche à variantes', Boolean(article));
-  const groupe = article.variants[0];
-  const choix = { [groupe.name]: groupe.options[0] };
+  /*
+   * Une vraie fiche à variantes, EN VENTE et au stock non suivi.
+   *
+   * Les trois conditions comptent : des options inventées sont refusées,
+   * un brouillon aussi, et une fiche à stock compté peut être épuisée
+   * par les blocs qui précèdent. La première version ne vérifiait que
+   * les variantes — elle passait ici et échouait sur la machine
+   * d'intégration, où le catalogue n'est pas dans le même ordre.
+   */
+  const article = (catalogue.resultat ?? []).find(
+    (p) => (p.variants ?? []).length > 0 && p.status === 'active' && p.stock === null,
+  );
+  verifier('le catalogue a une fiche à variantes en vente', Boolean(article));
+  const groupe = article?.variants?.[0];
+  const choix = groupe ? { [groupe.name]: groupe.options[0] } : {};
+
+  if (!article) {
+    /* Sans fiche utilisable, on ne peut rien conclure — et surtout pas
+       faire planter la recette sur une lecture de `undefined`. */
+    rouges.push('aucune fiche à variantes en vente pour éprouver les options');
+  } else {
 
   const pose = await appeler('createOrder', {
     customer_name: 'Recette Options',
@@ -227,16 +242,17 @@ console.log('\n── Les options d\'une ligne reviennent lisibles ──');
     JSON.stringify(ligne?.options));
 
   const liste = await boutique('listOrders');
-  const relue = liste.resultat.find((c) => c.order_number === pose.resultat.order_number);
+  const relue = (liste.resultat ?? []).find((c) => c.order_number === pose.resultat?.order_number);
   verifier('dans la liste aussi', typeof relue?.order_items?.[0]?.options === 'object',
     typeof relue?.order_items?.[0]?.options);
 
   const retrouvee = await appeler('findOrder', {
-    orderNumber: pose.resultat.order_number, phone: '770000111',
+    orderNumber: pose.resultat?.order_number ?? '', phone: '770000111',
   });
   verifier('et pour la cliente qui retrouve sa commande',
     typeof retrouvee.resultat?.order_items?.[0]?.options === 'object',
     typeof retrouvee.resultat?.order_items?.[0]?.options);
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════

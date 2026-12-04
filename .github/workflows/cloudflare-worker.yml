@@ -21,9 +21,20 @@
 #  mot de passe dans les secrets.
 name: Cloudflare — publier le Worker
 
+# Sur `main` : éprouver PUIS publier.
+# Sur une proposition : éprouver seulement.
+#
+# La recette ne tournait qu'au moment de publier. Une recette fautive ne
+# se voyait donc qu'une fois la fusion faite, et elle bloquait alors la
+# mise en ligne — c'est arrivé. La faire tourner sur la proposition
+# montre le problème avant qu'il ne coûte une publication.
 on:
   push:
     branches: [main]
+    paths:
+      - 'cloudflare/**'
+      - '.github/workflows/cloudflare-worker.yml'
+  pull_request:
     paths:
       - 'cloudflare/**'
       - '.github/workflows/cloudflare-worker.yml'
@@ -47,6 +58,7 @@ jobs:
           node-version: 22
 
       - name: Vérifier que les secrets sont bien là
+        if: github.ref == 'refs/heads/main'
         env:
           JETON: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           MOT_DE_PASSE: ${{ secrets.ADMIN_MOT_DE_PASSE }}
@@ -139,6 +151,7 @@ jobs:
       #  à appeler le Worker — mais elle se dépose de la même façon, pour
       #  qu'elle se change sans republier le code.
       - name: Déposer les secrets du Worker
+        if: github.ref == 'refs/heads/main'
         working-directory: cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -157,6 +170,7 @@ jobs:
       # tout est déjà en place : il se rejoue à chaque publication sans
       # rien coûter.
       - name: Mettre la base au niveau du code
+        if: github.ref == 'refs/heads/main'
         working-directory: cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -168,6 +182,7 @@ jobs:
         run: bash base-au-niveau.sh --remote
 
       - name: Publier
+        if: github.ref == 'refs/heads/main'
         working-directory: cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -177,6 +192,7 @@ jobs:
       # appelant vraiment le Worker — avec une méthode publique, sans
       # mot de passe, exactement comme le ferait une visiteuse.
       - name: Vérifier que le Worker répond
+        if: github.ref == 'refs/heads/main'
         run: |
           adresse=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1)
           if [ -z "$adresse" ]; then

@@ -123,7 +123,7 @@ export function AdminVisits({ refreshToken = 0 }: { refreshToken?: number }) {
 
       {stats && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
             <Tuile label="Aujourd'hui" periode={stats.jour} />
             <Tuile label="7 derniers jours" periode={stats.semaine} />
             <Tuile label="30 derniers jours" periode={stats.mois} />

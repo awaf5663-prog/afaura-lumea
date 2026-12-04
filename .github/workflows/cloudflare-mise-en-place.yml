@@ -137,23 +137,16 @@ jobs:
             drop table if exists compteurs;
           "
 
-      - name: Appliquer le schéma
+      # Le même script que la publication du Worker : tables d'abord,
+      # colonnes manquantes ensuite. Deux chemins qui appliquent le
+      # schéma de deux façons différentes finiraient par diverger.
+      - name: Mettre la base au niveau du code
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 70d1b4a84fbb48c3532402cd9e405fb9
-        run: |
-          npx --yes wrangler@latest d1 execute afaura-lumea --remote \
-            --file cloudflare/schema.sql
+        working-directory: cloudflare
+        run: bash base-au-niveau.sh --remote
 
-      # Le catalogue vit dans le code du site (src/data/seed.ts) et le
-      # fichier ci-dessous en sort — voir scripts/generate-seed.mjs. Sans
-      # cette étape la base serait en place mais vide, et la boutique
-      # s'ouvrirait sans un seul article.
-      #
-      # Les articles déjà présents sont mis à jour, jamais dupliqués : on
-      # peut le rejouer. Les photos téléversées depuis l'administration ne
-      # sont pas touchées — la colonne images n'est pas dans la liste des
-      # champs remis à jour.
       - name: Verser le catalogue
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

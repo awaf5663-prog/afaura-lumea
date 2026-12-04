@@ -205,9 +205,20 @@ create table if not exists settings (
   pricing               text not null default '{}' check (json_valid(pricing)),
   promotions            text not null default '[]' check (json_valid(promotions)),
   alert_thresholds      text not null default '{}' check (json_valid(alert_thresholds)),
-  reviews               text not null default '[]' check (json_valid(reviews))
+  reviews               text not null default '[]' check (json_valid(reviews)),
+  -- Vide = la page FAQ affiche les questions livrées avec le site.
+  faq                   text not null default '[]' check (json_valid(faq))
 );
 insert into settings (id) values (1) on conflict (id) do nothing;
+
+-- ── Images de décor du site ────────────────────────────────────────────
+--  Rangées à part des réglages : une photo d'arrière-plan pèse cent fois
+--  un réglage, et seule la page qui l'affiche doit la télécharger.
+create table if not exists site_images (
+  cle        text primary key check (length(cle) between 1 and 40),
+  data       text not null check (data like 'data:image/%'),
+  updated_at text not null
+);
 
 -- ── Fréquentation ──────────────────────────────────────────────────────
 create table if not exists visits (

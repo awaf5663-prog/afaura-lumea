@@ -2,60 +2,132 @@ import { ArrowRight, Sparkles, ShieldCheck, Truck, Package, MessageCircle, Exter
 import symbole from '@/src/assets/brand/symbole-sombre.webp';
 import heroImage from '@/src/assets/products/dentelle-noir-blanc.webp';
 import secondHeroImage from '@/src/assets/products/abaya-leopard-fauve.webp';
-import { BRAND, WHATSAPP_NUMBER } from '@/src/config/site';
+import { WHATSAPP_NUMBER } from '@/src/config/site';
 import { useOuvertureGroupage } from '@/src/hooks/useOuvertureGroupage';
 import { useProducts } from '@/src/hooks/useProducts';
+import { useSettings } from '@/src/hooks/useSettings';
+import { IMAGE_ACCUEIL, useSiteImage } from '@/src/hooks/useSiteImage';
 import { Link, useRouter } from '@/src/lib/router';
 import { GroupingBadge } from './GroupingBadge';
 
+/**
+ * ─────────────────────────────────────────────────────────────
+ *  LE CADRE D'ACCUEIL
+ * ─────────────────────────────────────────────────────────────
+ *  Il faisait 959 pixels de haut sur un téléphone de 664 : une écran et
+ *  demi à traverser avant de voir le premier article. Un catalogue dont
+ *  on ne voit aucun article en arrivant se referme.
+ *
+ *  Il tient maintenant sous la hauteur d'écran, et les premières pièces
+ *  dépassent en bas — ce qui donne envie de faire défiler, au lieu d'y
+ *  obliger. Rien n'est supprimé : ce qui comptait reste, plus serré, et
+ *  les précisions passent en seconde ligne sur petit écran.
+ *
+ *  La photo d'arrière-plan vient de l'administration. Tant qu'il n'y en a
+ *  pas, le dégradé seul — exactement ce qui s'affichait avant. Elle
+ *  arrive après le premier affichage et se fond par-dessus : la page
+ *  n'attend jamais une image pour s'ouvrir.
+ */
 export function Hero() {
   const { navigate } = useRouter();
   const { bandeau } = useOuvertureGroupage();
   const { products } = useProducts();
+  const { settings } = useSettings();
+  const fond = useSiteImage(IMAGE_ACCUEIL);
 
-  // Find two showcase products or use beautiful fallbacks
   const productA = products[0] || null;
   const productB = products.find((p) => p.isPopular || p.id !== productA?.id) || products[1] || null;
 
+  /*
+   * Le taux affiché vient des réglages, jamais du code.
+   *
+   * Il était écrit « 650 FCFA » en dur ici alors que la boutique en
+   * applique un autre : une cliente lisait donc un taux que la commande
+   * ne respectait pas. Sans taux enregistré, la phrase disparaît — mieux
+   * vaut ne rien annoncer qu'annoncer faux.
+   */
+  const taux = settings?.sheinUsdRate;
+
   return (
     <section className="container-page pt-3 sm:pt-6 pb-4">
-      <div className="relative overflow-hidden rounded-[28px] sm:rounded-[36px] text-white p-5 sm:p-8 lg:p-10 shadow-[0_20px_45px_-10px_rgba(88,17,39,0.35)] border border-[#E296A9]/40 bg-gradient-to-br from-[#581127] via-[#7E1E3C] to-[#3D1220]">
-        {/* Ambient glowing circles */}
-        <div className="absolute -top-16 -right-16 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-16 w-80 h-80 rounded-full bg-[#E296A9]/20 blur-3xl pointer-events-none" />
+      <div
+        className={[
+          'relative isolate overflow-hidden rounded-[26px] sm:rounded-[36px] text-white',
+          'p-4 sm:p-8 lg:p-10',
+          'border border-[#E296A9]/40',
+          // Le relief : une ombre portée large, une ombre rapprochée, et
+          // un filet clair en haut — la lumière tombe d'en haut, le cadre
+          // se décolle de la page au lieu d'y être collé.
+          'shadow-[0_30px_60px_-18px_rgba(88,17,39,0.45),0_10px_24px_-10px_rgba(61,18,32,0.35),inset_0_1px_0_rgba(255,255,255,0.18)]',
+          'bg-gradient-to-br from-[#581127] via-[#7E1E3C] to-[#3D1220]',
+        ].join(' ')}
+      >
+        {/* Photo d'arrière-plan, quand la boutique en a déposé une. */}
+        {fond && (
+          <>
+            <img
+              src={fond}
+              alt=""
+              aria-hidden
+              className="animate-fade absolute inset-0 -z-10 size-full object-cover"
+            />
+            {/* Le voile qui garde le texte lisible. Sans lui, un titre
+                blanc sur une photo claire devient illisible au soleil. */}
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(88,17,39,0.90),rgba(126,30,60,0.80)_45%,rgba(61,18,32,0.90))]"
+            />
+          </>
+        )}
 
-        {/* Top bar badges */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 mb-6">
-          <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-black/35 backdrop-blur-md border border-white/20 text-[11px] sm:text-xs font-semibold text-[#FCE8EE]">
-            <Sparkles className="size-3.5 text-[#F4C7D3]" />
-            <span>Catalogue Officiel · Saint-Louis, Dakar, Thiès & Louga</span>
+        {/* Halos d'ambiance */}
+        <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 size-72 rounded-full bg-white/10 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 size-80 rounded-full bg-[#E296A9]/20 blur-3xl" />
+
+        {/* ── Bandeau du haut ── */}
+        <div className="relative z-10 mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6 sm:gap-2.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[11px] font-semibold text-[#FCE8EE] backdrop-blur-md sm:gap-2 sm:px-3.5 sm:text-xs">
+            <Sparkles className="size-3.5 shrink-0 text-[#F4C7D3]" />
+            <span>
+              Catalogue Officiel
+              {/* La liste des villes tient sur une ligne à partir de la
+                  tablette ; sur téléphone elle en prenait deux à elle seule. */}
+              <span className="hidden sm:inline"> · Saint-Louis, Dakar, Thiès &amp; Louga</span>
+            </span>
           </div>
 
-          <div className="flex items-center gap-2 bg-black/35 backdrop-blur-md pl-1.5 pr-3 py-1 rounded-full border border-white/20 shadow-md">
-            <img src={symbole} alt="" className="size-7 sm:size-8 object-contain rounded-full bg-white/10 p-0.5" />
-            <span className="text-[11px] sm:text-xs font-serif font-bold text-[#FCE8EE] tracking-[0.2em] uppercase">
+          <div className="flex items-center gap-2 rounded-full border border-white/20 bg-black/35 py-1 pl-1.5 pr-3 shadow-md backdrop-blur-md">
+            <img src={symbole} alt="" className="size-6 rounded-full bg-white/10 object-contain p-0.5 sm:size-8" />
+            <span className="font-serif text-[11px] font-bold uppercase tracking-[0.2em] text-[#FCE8EE] sm:text-xs">
               AFAURA
             </span>
           </div>
         </div>
 
-        {/* Main Grid Content */}
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-6">
+        {/* ── Corps ── */}
+        <div className="relative z-10 mb-4 grid grid-cols-1 items-center gap-5 sm:mb-6 sm:gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h1 className="text-3xl sm:text-5xl font-serif font-medium leading-[1.12] mb-3 text-white tracking-tight drop-shadow-md">
+            <h1 className="mb-2.5 font-serif text-[27px] font-medium leading-[1.14] tracking-tight text-white drop-shadow-md sm:mb-3 sm:text-5xl">
               Bienvenue sur <br className="hidden sm:inline" />
               <span className="font-semibold text-[#FCE8EE]">l'Espace AFAURA</span>
             </h1>
 
-            <p className="text-sm sm:text-base text-[#FCE8EE]/95 leading-relaxed font-light mb-7 max-w-lg drop-shadow-xs">
-              Maison de confection & sélection modeste. Voiles de soie de Médine, abayas raffinées, parfums et soins du corps. Commandez directement en FCFA ou confiez-nous vos commandes SHEIN & ALIBABA.
+            <p className="mb-5 max-w-lg text-[13.5px] font-light leading-relaxed text-[#FCE8EE]/95 drop-shadow-xs sm:mb-7 sm:text-base">
+              Maison de confection &amp; sélection modeste.
+              {/* Le détail des rayons passe en seconde ligne sur téléphone :
+                  la phrase reste vraie, elle tient en trois lignes au lieu de cinq. */}
+              <span className="hidden sm:inline">
+                {' '}
+                Voiles de soie de Médine, abayas raffinées, parfums et soins du corps.
+              </span>{' '}
+              Commandez en FCFA ou confiez-nous vos commandes SHEIN &amp; ALIBABA.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
               <button
                 type="button"
                 onClick={() => navigate('/boutique')}
-                className="button-3d-rose-poudre px-7 py-3.5 rounded-full font-bold text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-xl text-[#581127]"
+                className="button-3d-rose-poudre flex cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-[#581127] shadow-xl sm:px-7 sm:py-3.5 sm:text-xs"
               >
                 <span>Explorer le catalogue</span>
                 <ArrowRight className="size-4 text-[#581127]" strokeWidth={2.5} />
@@ -64,96 +136,72 @@ export function Hero() {
               <button
                 type="button"
                 onClick={() => navigate('/shein')}
-                className="px-5 py-3.5 rounded-full font-semibold text-xs text-[#FCE8EE] bg-white/10 hover:bg-white/20 border border-white/25 backdrop-blur-md transition-all flex items-center gap-2 cursor-pointer"
+                className="flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-3 text-[11px] font-semibold text-[#FCE8EE] backdrop-blur-md transition-all hover:bg-white/20 sm:px-5 sm:py-3.5 sm:text-xs"
               >
                 <Package className="size-4 text-[#F4C7D3]" />
-                <span>SHEIN & ALIBABA</span>
+                <span>SHEIN &amp; ALIBABA</span>
               </button>
-
-              <a
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=Bonjour%20Espace%20AFAURA%2C%20je%20souhaite%20des%20informations%20sur%20vos%20pi%C3%A8ces%20!`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-[#F4C7D3] hover:text-white font-medium tracking-wide underline underline-offset-4 drop-shadow-xs"
-              >
-                <MessageCircle className="size-3.5" />
-                <span>WhatsApp direct (+221 78 107 16 04)</span>
-              </a>
             </div>
+
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=Bonjour%20Espace%20AFAURA%2C%20je%20souhaite%20des%20informations%20sur%20vos%20pi%C3%A8ces%20!`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-medium tracking-wide text-[#F4C7D3] underline underline-offset-4 drop-shadow-xs hover:text-white sm:text-xs"
+            >
+              <MessageCircle className="size-3.5" />
+              <span>WhatsApp direct (+221 78 107 16 04)</span>
+            </a>
           </div>
 
-          {/* Right Floating Showcase */}
-          <div className="lg:col-span-5 flex items-center justify-center sm:justify-end gap-3 sm:gap-4 py-2">
-            {/* Card 1 */}
-            <div
-              onClick={() => productA ? navigate(`/produit/${productA.slug}`) : navigate('/boutique')}
-              className="relative w-36 xs:w-40 sm:w-44 aspect-[3/4] rounded-[22px] sm:rounded-[26px] overflow-hidden border-2 border-white/60 shadow-2xl bg-white group select-none cursor-pointer flex-shrink-0 transform transition-transform hover:-translate-y-1.5"
-            >
-              <img
-                src={productA?.images[0] || heroImage}
-                alt={productA?.name || 'Pièce AFAURA'}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-2.5 sm:p-3 text-left">
-                <span className="text-[8px] sm:text-[9px] uppercase tracking-wider text-[#F4C7D3] font-bold">
-                  Pièce Iconique
-                </span>
-                <span className="text-[10px] sm:text-[11px] font-semibold text-white leading-tight line-clamp-1">
-                  {productA?.name || 'Hijabs Dentelle'}
-                </span>
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#F4C7D3] mt-0.5">
-                  {productA ? `${productA.price.toLocaleString('fr-FR')} FCFA` : 'Prix direct'}
-                </span>
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div
-              onClick={() => productB ? navigate(`/produit/${productB.slug}`) : navigate('/boutique')}
-              className="relative w-36 xs:w-40 sm:w-44 aspect-[3/4] rounded-[22px] sm:rounded-[26px] overflow-hidden border-2 border-white/60 shadow-2xl bg-white group select-none cursor-pointer mt-5 sm:mt-8 flex-shrink-0 transform transition-transform hover:-translate-y-1.5"
-            >
-              <img
-                src={productB?.images[0] || secondHeroImage}
-                alt={productB?.name || 'Abaya AFAURA'}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent flex flex-col justify-end p-2.5 sm:p-3 text-left">
-                <span className="text-[8px] sm:text-[9px] uppercase tracking-wider text-[#F4C7D3] font-bold">
-                  Haute Ligne
-                </span>
-                <span className="text-[10px] sm:text-[11px] font-semibold text-white leading-tight line-clamp-1">
-                  {productB?.name || 'Abaya Soie & Mousseline'}
-                </span>
-                <span className="text-[10px] sm:text-[11px] font-bold text-[#F4C7D3] mt-0.5">
-                  {productB ? `${productB.price.toLocaleString('fr-FR')} FCFA` : 'Sur mesure'}
-                </span>
-              </div>
-            </div>
+          {/* ── Les deux pièces en vitrine ── */}
+          <div className="flex items-center justify-center gap-3 lg:col-span-5 sm:justify-end sm:gap-4">
+            <VitrineCarte
+              image={productA?.images[0] || heroImage}
+              nom={productA?.name || 'Hijabs Dentelle'}
+              rubrique="Pièce Iconique"
+              prix={productA ? `${productA.price.toLocaleString('fr-FR')} FCFA` : 'Prix direct'}
+              onClick={() => (productA ? navigate(`/produit/${productA.slug}`) : navigate('/boutique'))}
+            />
+            <VitrineCarte
+              image={productB?.images[0] || secondHeroImage}
+              nom={productB?.name || 'Abaya Soie & Mousseline'}
+              rubrique="Haute Ligne"
+              prix={productB ? `${productB.price.toLocaleString('fr-FR')} FCFA` : 'Sur mesure'}
+              decalee
+              onClick={() => (productB ? navigate(`/produit/${productB.slug}`) : navigate('/boutique'))}
+            />
           </div>
         </div>
 
-        {/* Groupage countdown alert if present */}
+        {/* Le rappel de groupage ne s'affiche ici qu'à partir de la
+            tablette : sur téléphone il coûtait cent pixels dans le cadre
+            alors que la page le développe en entier quelques écrans plus
+            bas. Rien n'est perdu, c'est le même groupage. */}
         {!bandeau && (
-          <div className="mb-4 max-w-sm">
+          <div className="relative z-10 mb-3 hidden max-w-sm sm:mb-4 sm:block">
             <GroupingBadge />
           </div>
         )}
 
-        {/* Bottom Guarantee Banner */}
-        <div className="pt-3.5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs bg-black/25 backdrop-blur-md rounded-2xl px-4 py-2.5">
-          <div className="flex items-center gap-2 text-white/95 flex-wrap">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="font-semibold text-[#FCE8EE]">Validation SHEIN & ALIBABA au Sénégal</span>
-            <span className="text-white/60 hidden sm:inline">·</span>
-            <span className="text-[11px] text-[#F4C7D3] hidden sm:inline">
-              Taux garanti 1 USD = 650 FCFA · Zéro transitaire à chercher · Suivi en direct
+        {/* ── Bandeau du bas ── */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-2xl border-t border-white/15 bg-black/25 px-3.5 py-2 text-xs backdrop-blur-md sm:gap-3 sm:px-4 sm:py-2.5">
+          <div className="flex flex-wrap items-center gap-2 text-white/95">
+            <span className="size-2 animate-pulse rounded-full bg-emerald-400" />
+            <span className="text-[11.5px] font-semibold text-[#FCE8EE] sm:text-xs">
+              Validation SHEIN &amp; ALIBABA au Sénégal
+            </span>
+            <span className="hidden text-white/60 sm:inline">·</span>
+            <span className="hidden text-[11px] text-[#F4C7D3] sm:inline">
+              {taux ? `1 USD = ${taux.toLocaleString('fr-FR')} FCFA · ` : ''}
+              Zéro transitaire à chercher · Suivi en direct
             </span>
           </div>
 
           <button
             type="button"
             onClick={() => navigate('/shein')}
-            className="text-xs font-bold text-[#F4C7D3] hover:text-white underline underline-offset-4 cursor-pointer ml-auto sm:ml-0 inline-flex items-center gap-1"
+            className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11.5px] font-bold text-[#F4C7D3] underline underline-offset-4 hover:text-white sm:text-xs"
           >
             <span>Accéder aux services</span>
             <ExternalLink className="size-3" />
@@ -175,5 +223,60 @@ export function Hero() {
         </Link>
       </div>
     </section>
+  );
+}
+
+/**
+ * Une pièce en vitrine.
+ *
+ * Les deux cartes étaient écrites deux fois, à vingt lignes d'écart : une
+ * correction sur l'une s'oubliait sur l'autre. Le léger basculement n'est
+ * pas une coquetterie — il donne au couple une profondeur que deux
+ * rectangles alignés n'ont pas, et il s'efface au survol.
+ */
+function VitrineCarte({
+  image,
+  nom,
+  rubrique,
+  prix,
+  decalee = false,
+  onClick,
+}: {
+  image: string;
+  nom: string;
+  rubrique: string;
+  prix: string;
+  decalee?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={nom}
+      className={[
+        'group relative aspect-[3/4] w-[7rem] shrink-0 select-none overflow-hidden text-left',
+        'rounded-[20px] border-2 border-white/60 bg-white sm:w-44 sm:rounded-[26px]',
+        'shadow-[0_18px_34px_-12px_rgba(0,0,0,0.55)]',
+        'transition-transform duration-300 hover:-translate-y-1.5 hover:rotate-0',
+        decalee ? 'mt-4 rotate-[2deg] sm:mt-8' : 'rotate-[-2deg]',
+        'motion-reduce:transform-none motion-reduce:transition-none',
+      ].join(' ')}
+    >
+      <img
+        src={image}
+        alt=""
+        className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+      <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/25 to-transparent p-2.5 sm:p-3">
+        <span className="text-[8px] font-bold uppercase tracking-wider text-[#F4C7D3] sm:text-[9px]">
+          {rubrique}
+        </span>
+        <span className="line-clamp-1 text-[10px] font-semibold leading-tight text-white sm:text-[11px]">
+          {nom}
+        </span>
+        <span className="mt-0.5 text-[10px] font-bold text-[#F4C7D3] sm:text-[11px]">{prix}</span>
+      </div>
+    </button>
   );
 }

@@ -670,6 +670,9 @@ export const toSettings = (r: Row): StoreSettings => {
       // Colonne absente tant que la mise à jour SQL n'est pas passée : la
       // boutique fonctionne sans, simplement sans avis publiés.
       reviews: Array.isArray(r.reviews) ? (r.reviews as StoreSettings['reviews']) : [],
+      // Même raison : tant que la colonne n'existe pas, la page FAQ
+      // affiche les questions livrées avec le site.
+      faq: Array.isArray(r.faq) ? (r.faq as StoreSettings['faq']) : [],
   } satisfies StoreSettings;
 };
 
@@ -1028,6 +1031,7 @@ export const supabaseAdapter: DataSource = {
       promotions: settings.promotions,
       alert_thresholds: settings.alertThresholds,
       reviews: settings.reviews,
+      faq: settings.faq,
     };
 
     const envoyer = (corps: Row) =>
@@ -1039,6 +1043,7 @@ export const supabaseAdapter: DataSource = {
 
     await enregistrerSansColonnesAbsentes(envoyer, colonnes, [
       { colonne: 'reviews', etiquette: 'les avis clientes' },
+      { colonne: 'faq', etiquette: 'les questions fréquentes' },
       { colonne: 'next_grouping_opening', etiquette: "la date d'ouverture des inscriptions" },
       { colonne: 'wave_link', etiquette: 'le lien de paiement Wave' },
       { colonne: 'orange_money_link', etiquette: 'le lien de paiement Orange Money' },
@@ -1073,6 +1078,25 @@ export const supabaseAdapter: DataSource = {
    * demander un test. Le jeton du robot n'est jamais exposé au site public
    * — la table n'accorde aucun droit au rôle anonyme.
    */
+  /*
+   * Supabase n'est plus la source en service : la boutique est passée sur
+   * Cloudflare. Ces trois méthodes existent pour que l'ancien chemin
+   * reste compilable et honnête — elles disent qu'elles ne savent pas
+   * faire, plutôt que de renvoyer un silence qu'on prendrait pour « pas
+   * d'image ».
+   */
+  async getSiteImage() {
+    return null;
+  },
+
+  async saveSiteImage() {
+    throw new Error("Les images de décor ne sont pas gérées par l'ancien hébergement.");
+  },
+
+  async deleteSiteImage() {
+    throw new Error("Les images de décor ne sont pas gérées par l'ancien hébergement.");
+  },
+
   async getAlertSettings() {
     try {
       const rows = await rest<Row[]>('alert_settings?select=*&id=eq.1');

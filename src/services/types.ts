@@ -182,6 +182,22 @@ export interface DataSource {
   recordVisit(path: string, visitor: string): Promise<void>;
   getVisitStats(): Promise<VisitStats>;
 
+  /*
+   * Images de décor du site, rangées à part des réglages.
+   *
+   * Une photo d'arrière-plan pèse cent fois un réglage. Si elle voyageait
+   * avec eux, chaque page du site la téléchargerait — la page Suivi, le
+   * panier, la FAQ — alors qu'une seule s'en sert. Elle est donc demandée
+   * par la page qui l'affiche, après son premier affichage, et jamais par
+   * les autres.
+   *
+   * `getSiteImage` est publique (le site doit pouvoir l'afficher) ;
+   * l'enregistrement et le retrait sont réservés à l'administration.
+   */
+  getSiteImage(cle: string): Promise<string | null>;
+  saveSiteImage(cle: string, image: string): Promise<void>;
+  deleteSiteImage(cle: string): Promise<void>;
+
   /* Alerte « nouvelle commande ». Réservée à l'administration connectée. */
   getAlertSettings(): Promise<AlertSettings>;
   saveAlertSettings(settings: AlertSettings): Promise<AlertSettings>;

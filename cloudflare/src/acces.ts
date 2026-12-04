@@ -62,6 +62,14 @@ export const ACCES: Record<string, Exigence> = {
   getSettings: 'public',
   saveSettings: 'boutique',
 
+  // ── Les images de décor ──────────────────────────────────────────────
+  //  Le site doit pouvoir afficher son fond d'écran sans se connecter.
+  //  Le déposer et le retirer, non : une photo mise par n'importe qui sur
+  //  la page d'accueil, c'est la boutique qui en répond.
+  getSiteImage: 'public',
+  saveSiteImage: 'boutique',
+  deleteSiteImage: 'boutique',
+
   // ── La fréquentation ─────────────────────────────────────────────────
   //  Signaler sa visite : tout le monde. La consulter : la boutique.
   //  C'était déjà la règle dans Postgres, on la garde telle quelle.

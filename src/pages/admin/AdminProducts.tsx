@@ -1,6 +1,7 @@
-import { Crop, ImagePlus, Images, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Crop, ImagePlus, Images, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Badge } from '@/src/components/ui/Badge';
+import { cn } from '@/src/lib/cn';
 import { Button } from '@/src/components/ui/Button';
 import { FormRow, Input, Label, Select, Textarea } from '@/src/components/ui/Field';
 import { Sheet } from '@/src/components/ui/Sheet';
@@ -29,7 +30,7 @@ import { uid } from '@/src/lib/orderNumber';
 import { findPhotoGroup, photoOptionsOf } from '@/src/lib/variants';
 import { ecrireVariantes, lireVariantes } from '@/src/lib/variantText';
 import { db } from '@/src/services';
-import type { Product } from '@/src/types';
+import type { Product, ProductStatus } from '@/src/types';
 
 const slugify = (value: string) =>
   value
@@ -248,6 +249,43 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
    * reconnaît à ce que la base en dit : elle a des photos (`imagesCount`)
    * mais pas d'aperçu.
    */
+  /*
+   * Chercher une fiche plutôt que la retrouver.
+   *
+   * Le catalogue compte 83 fiches : la liste faisait onze mille pixels de
+   * haut sur un téléphone, soit treize écrans pour atteindre la dernière.
+   * Le filtre ne change rien aux fiches — il décide seulement lesquelles
+   * s'affichent.
+   *
+   * La recherche ignore les accents : « voile leopard » trouve « Voile
+   * léopard ». Personne ne tape les accents sur un clavier de téléphone
+   * quand il cherche vite.
+   */
+  const [recherche, setRecherche] = useState('');
+  const [filtre, setFiltre] = useState<'tous' | ProductStatus>('tous');
+
+  const sansAccent = (texte: string) =>
+    texte
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  const comptes = {
+    tous: products.length,
+    active: products.filter((p) => p.status === 'active').length,
+    draft: products.filter((p) => p.status === 'draft').length,
+    sold_out: products.filter((p) => p.status === 'sold_out').length,
+  };
+
+  const visibles = useMemo(() => {
+    const terme = sansAccent(recherche.trim());
+    return products.filter((p) => {
+      if (filtre !== 'tous' && p.status !== filtre) return false;
+      if (!terme) return true;
+      return sansAccent(`${p.name} ${p.category}`).includes(terme);
+    });
+  }, [products, recherche, filtre]);
+
   const sansApercu = products.filter(
     (p) => (p.imagesCount ?? p.images.length) > 0 && (p.thumbnails ?? []).length === 0,
   );
@@ -312,8 +350,60 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
         </div>
       )}
 
-      <ul className="mt-6 divide-y divide-line rounded-[--radius-lg] border border-line bg-white">
-        {products.map((product) => (
+      <div className="mt-5">
+        <label className="relative block">
+          <span className="sr-only">Chercher une fiche</span>
+          <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone" />
+          <input
+            type="search"
+            value={recherche}
+            onChange={(e) => setRecherche(e.target.value)}
+            placeholder="Chercher un nom, un rayon…"
+            className="h-11 w-full rounded-full border border-line bg-white pl-10 pr-4 text-[15px] outline-none focus:border-mauve"
+          />
+        </label>
+
+        <div className="no-scrollbar -mx-4 mt-3 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+          {(
+            [
+              ['tous', 'Tous'],
+              ['active', 'En vente'],
+              ['draft', 'Brouillons'],
+              ['sold_out', 'Épuisés'],
+            ] as const
+          ).map(([id, intitule]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setFiltre(id)}
+              aria-pressed={filtre === id}
+              className={cn(
+                'press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] transition-colors',
+                filtre === id
+                  ? 'bg-[#581127] text-white'
+                  : 'bg-cream text-graphite hover:bg-line/60',
+              )}
+            >
+              {intitule}
+              <span className="text-[11px] tabular-nums opacity-70">{comptes[id]}</span>
+            </button>
+          ))}
+        </div>
+
+        {(recherche.trim() || filtre !== 'tous') && (
+          <p className="mt-3 text-[12.5px] text-stone">
+            {visibles.length} fiche{visibles.length > 1 ? 's' : ''} sur {products.length}
+          </p>
+        )}
+      </div>
+
+      {visibles.length === 0 ? (
+        <p className="mt-6 rounded-[--radius-lg] border border-line bg-white p-6 text-center text-[13.5px] text-stone">
+          Aucune fiche ne correspond. Effacez la recherche ou changez de filtre.
+        </p>
+      ) : (
+      <ul className="mt-4 divide-y divide-line rounded-[--radius-lg] border border-line bg-white">
+        {visibles.map((product) => (
           <li key={product.id} className="flex items-center gap-4 p-4">
             <div className="size-14 shrink-0 overflow-hidden rounded-[--radius-xs] bg-cream">
               {(product.thumbnails?.[0] ?? product.images[0]) && (
@@ -360,6 +450,7 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
           </li>
         ))}
       </ul>
+      )}
 
       <Sheet
         open={Boolean(editing)}

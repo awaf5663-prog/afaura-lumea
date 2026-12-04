@@ -1,4 +1,8 @@
-import { LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
+import {
+  BarChart3, Calendar, LayoutGrid, LogOut, Package, RefreshCw, Settings2,
+  ShieldAlert, ShoppingBag, Tag, TrendingUp, Wallet,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/src/components/ui/Button';
 import { ErrorBoundary } from '@/src/components/ErrorBoundary';
@@ -23,15 +27,23 @@ import { AdminSettings } from './AdminSettings';
 import { AdminShein } from './AdminShein';
 import { AdminVisits } from './AdminVisits';
 
+/*
+ * Les onglets, avec leur icône et ce qu'ils comptent.
+ *
+ * L'icône n'est pas une décoration : sur un téléphone, la barre défile et
+ * les mots se ressemblent. Une forme se reconnaît du coin de l'œil, un mot
+ * doit se lire. Le compteur, lui, répond à la question qu'on se pose avant
+ * d'ouvrir l'onglet — « y a-t-il quelque chose à faire ici ? ».
+ */
 const TABS = [
-  { id: 'apercu', label: 'Aperçu' },
-  { id: 'commandes', label: 'Commandes' },
-  { id: 'shein', label: 'SHEIN' },
-  { id: 'groupages', label: 'Groupages' },
-  { id: 'tarification', label: 'Tarification' },
-  { id: 'produits', label: 'Produits' },
-  { id: 'visites', label: 'Visites' },
-  { id: 'reglages', label: 'Réglages' },
+  { id: 'apercu', label: 'Aperçu', icone: TrendingUp, compte: null },
+  { id: 'commandes', label: 'Commandes', icone: ShoppingBag, compte: 'commandes' },
+  { id: 'shein', label: 'SHEIN', icone: Tag, compte: 'shein' },
+  { id: 'groupages', label: 'Groupages', icone: Calendar, compte: 'groupages' },
+  { id: 'tarification', label: 'Tarification', icone: LayoutGrid, compte: null },
+  { id: 'produits', label: 'Catalogue', icone: Package, compte: 'produits' },
+  { id: 'visites', label: 'Visites', icone: BarChart3, compte: null },
+  { id: 'reglages', label: 'Réglages', icone: Settings2, compte: null },
 ] as const;
 
 type TabId = (typeof TABS)[number]['id'];
@@ -126,6 +138,21 @@ export function AdminPage() {
       )
     : null;
 
+  /*
+   * Ce que chaque onglet annonce dans sa pastille.
+   *
+   * On compte ce qui est ACTIF, pas ce qui existe : une commande à la
+   * corbeille ne demande rien, et un chiffre qui ne descend jamais finit
+   * par ne plus être lu. Les groupages ouverts, de même — un départ clos
+   * n'attend plus personne.
+   */
+  const compteurs: Record<string, number> = {
+    commandes: ordersActives.length,
+    shein: requestsActives.length,
+    groupages: groupings.filter((g) => g.status === 'open').length,
+    produits: products.filter((p) => p.status === 'active').length,
+  };
+
   const pendingPayments = ordersActives.filter((o) => o.paymentStatus !== 'confirmed').length;
   const openRequests = requestsActives.filter(
     (r) => !['delivered', 'cancelled'].includes(r.status),
@@ -135,33 +162,108 @@ export function AdminPage() {
     .reduce((sum, o) => sum + o.total, 0);
 
   return (
-    <div className="container-page py-8">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="eyebrow">Administration</p>
-          <h1 className="mt-2 text-[30px]">Tableau de bord</h1>
-        </div>
-        <div className="flex gap-2">
-          <Button size="sm" variant="secondary" icon={<RefreshCw className="size-4" />} onClick={() => void loadAll()}>
-            Actualiser
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={<LogOut className="size-4" />}
-            onClick={() => {
-              // Quitter ramène sur la boutique : rester sur l'écran de
-              // connexion donne l'impression d'être coincée dans l'admin.
-              signOut();
-              navigate('/');
-            }}
-          >
-            Quitter
-          </Button>
+    <div className="pb-8">
+      {/*
+       * UN BANDEAU, ET NON UNE PAGE BLANCHE DE PLUS.
+       *
+       * L'administration se tenait sur le même fond que la boutique : en
+       * passant de l'une à l'autre, rien ne disait qu'on avait changé de
+       * monde. Un bandeau sombre le dit d'un coup d'œil, et il tient les
+       * onglets avec lui — l'entête et la navigation forment un seul bloc
+       * qui ne se disperse pas quand l'écran rétrécit.
+       */}
+      <header className="bg-[#581127] text-[#FCE8EE]">
+        <div className="container-page pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[11px] uppercase tracking-[0.18em] text-[#E296A9]">
+                Espace administrateur
+              </p>
+              <h1 className="mt-1 truncate font-display text-[26px] leading-tight text-white sm:text-[30px]">
+                Tableau de bord
+              </h1>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <button
+                type="button"
+                onClick={() => void loadAll()}
+                className="press inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-[13px] font-medium text-white transition-colors hover:bg-white/20"
+              >
+                <RefreshCw className="size-4 text-[#F4C7D3]" />
+                <span className="hidden sm:inline">Actualiser</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  // Quitter ramène sur la boutique : rester sur l'écran de
+                  // connexion donne l'impression d'être coincée dans l'admin.
+                  signOut();
+                  navigate('/');
+                }}
+                className="press inline-flex items-center gap-1.5 rounded-full border border-[#E296A9]/30 bg-[#3d0b1b] px-3.5 py-2 text-[13px] font-medium text-[#F4C7D3] transition-colors hover:bg-[#4a0f22]"
+              >
+                <LogOut className="size-4" />
+                <span className="hidden sm:inline">Quitter</span>
+              </button>
+            </div>
+          </div>
+
+
+          {/*
+           * La barre défile horizontalement sur un téléphone et tient sur
+           * une ligne à partir d'une tablette. Pas de menu replié : un
+           * onglet caché derrière trois points est un onglet qu'on
+           * n'ouvre plus.
+           */}
+          <nav className="no-scrollbar -mx-4 mt-4 flex flex-nowrap gap-1.5 overflow-x-auto px-4 pb-3 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            {TABS.map((item) => {
+              const Icone = item.icone;
+              const actif = tab === item.id;
+              const n = item.compte ? compteurs[item.compte] : 0;
+              const neuf = nouveautes[item.id as 'commandes' | 'shein'] ?? 0;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => changeTab(item.id)}
+                  aria-current={actif ? 'page' : undefined}
+                  className={cn(
+                    'press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition-colors',
+                    actif
+                      ? 'bg-white text-[#581127] shadow-sm'
+                      : 'text-[#FCE8EE]/80 hover:bg-white/10 hover:text-white',
+                  )}
+                >
+                  <Icone className="size-[15px] shrink-0" />
+                  <span className="whitespace-nowrap">{item.label}</span>
+                  {n > 0 && (
+                    <span
+                      className={cn(
+                        'inline-grid min-w-[20px] place-items-center rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums',
+                        actif ? 'bg-[#581127]/10 text-[#581127]' : 'bg-white/15 text-white',
+                      )}
+                    >
+                      {n}
+                    </span>
+                  )}
+                  {/* Le point rose signale ce qui est arrivé depuis la
+                      dernière visite — une pastille de plus serait illisible
+                      à côté du compteur. */}
+                  {neuf > 0 && (
+                    <span
+                      aria-label={`${neuf} nouveau(x)`}
+                      className="size-1.5 shrink-0 rounded-full bg-[#E296A9]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </nav>
         </div>
       </header>
 
-      {isServeurConfigure() ? (
+      <div className="container-page pt-6">
+        {isServeurConfigure() ? (
         <ServeurStatus />
       ) : (
         <div className="mt-5 flex items-start gap-2.5 rounded-[--radius-md] bg-blush/60 px-4 py-3 text-[12.5px] leading-relaxed text-graphite">
@@ -176,33 +278,8 @@ export function AdminPage() {
             première vraie commande.
           </span>
         </div>
-      )}
+        )}
 
-      <nav className="no-scrollbar mt-6 flex gap-2 overflow-x-auto border-b border-line pb-3">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => changeTab(item.id)}
-            className={cn(
-              'press shrink-0 rounded-full px-4 py-2 text-[13.5px] transition-colors',
-              tab === item.id ? 'bg-ink text-ivory' : 'bg-cream text-graphite',
-            )}
-          >
-            {item.label}
-            {nouveautes[item.id as 'commandes' | 'shein'] > 0 && (
-              <span
-                className={cn(
-                  'ml-1.5 inline-grid min-w-5 place-items-center rounded-full px-1.5 py-0.5 text-[11px] font-medium',
-                  tab === item.id ? 'bg-ivory text-ink' : 'bg-mauve text-ivory',
-                )}
-              >
-                {nouveautes[item.id as 'commandes' | 'shein']}
-              </span>
-            )}
-          </button>
-        ))}
-      </nav>
 
       <div className="mt-8">
         {loading && <p className="text-[13px] text-stone">Chargement…</p>}
@@ -212,16 +289,17 @@ export function AdminPage() {
             La `key` remonte le filet à chaque changement d'onglet. */}
         <ErrorBoundary key={tab} label={`l'onglet ${TABS.find((t) => t.id === tab)?.label ?? tab}`}>
         {tab === 'apercu' && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Commandes" value={String(ordersActives.length)} hint={`${pendingPayments} paiement(s) à vérifier`} />
-            <Stat label="Demandes SHEIN" value={String(requestsActives.length)} hint={`${openRequests} en cours`} />
-            <Stat label="Produits en vente" value={String(products.filter((p) => p.status === 'active').length)} hint={`${products.length} au total`} />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <Stat label="Commandes" value={String(ordersActives.length)} hint={`${pendingPayments} paiement(s) à vérifier`} icone={ShoppingBag} />
+            <Stat label="Demandes SHEIN" value={String(requestsActives.length)} hint={`${openRequests} en cours`} icone={Tag} />
+            <Stat label="Produits en vente" value={String(products.filter((p) => p.status === 'active').length)} hint={`${products.length} au total`} icone={Package} />
             <Stat
               label="Encaissé confirmé"
               value={formatFcfa(confirmedRevenue)}
               hint="Commandes marquées payées"
+              icone={Wallet}
             />
-            <div className="rounded-[--radius-lg] border border-line bg-white p-5 sm:col-span-2">
+            <div className="col-span-2 rounded-[--radius-lg] border border-line bg-white p-5 lg:col-span-2">
               <p className="eyebrow">Prochain groupage</p>
               {activeGrouping ? (
                 <>
@@ -300,20 +378,44 @@ export function AdminPage() {
         </ErrorBoundary>
       </div>
 
-      {mode === 'local' && tab === 'reglages' && (
-        <p className="mt-8 text-[12px] text-stone">
-          Rappel : en mode local, ces réglages ne s'appliquent qu'à ce navigateur.
-        </p>
-      )}
+        {mode === 'local' && tab === 'reglages' && (
+          <p className="mt-8 text-[12px] text-stone">
+            Rappel : en mode local, ces réglages ne s'appliquent qu'à ce navigateur.
+          </p>
+        )}
+      </div>
     </div>
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: string; hint: string }) {
+/**
+ * Une tuile de chiffre.
+ *
+ * L'icône n'est pas une décoration : sur un téléphone, les quatre tuiles
+ * tiennent en deux colonnes et les intitulés se ressemblent tous
+ * (« Commandes », « Demandes SHEIN »…). L'icône se reconnaît avant que le
+ * texte ne soit lu, ce qui rend le coup d'œil possible à une main.
+ */
+function Stat({
+  label,
+  value,
+  hint,
+  icone: Icone,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+  icone: LucideIcon;
+}) {
   return (
-    <div className="rounded-[--radius-lg] border border-line bg-white p-5">
-      <p className="eyebrow">{label}</p>
-      <p className="mt-2 font-display text-[28px] leading-none">{value}</p>
+    <div className="rounded-[--radius-lg] border border-line bg-white p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <p className="eyebrow">{label}</p>
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#FCE8EE] text-[#581127]">
+          <Icone className="size-[15px]" />
+        </span>
+      </div>
+      <p className="mt-2 font-display text-[26px] leading-none sm:text-[28px]">{value}</p>
       <p className="mt-2 text-[12.5px] text-stone">{hint}</p>
     </div>
   );

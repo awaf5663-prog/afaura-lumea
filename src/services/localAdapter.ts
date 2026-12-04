@@ -52,6 +52,10 @@ export function defaultSettings(): StoreSettings {
     promotions: DEFAULT_PROMOTIONS,
     // Aucun avis livré avec le site : ils viennent des vraies clientes.
     reviews: [],
+    // Vide = la page FAQ affiche les questions livrées avec le site
+    // (config/faq). La boutique n'a rien à enregistrer pour qu'elles
+    // s'affichent.
+    faq: [],
     whatsappGroupLink: 'https://chat.whatsapp.com/G5JvK1y2yY9K3x6wQzAfaura',
     whatsappGroupTitle: 'Communauté Privée WhatsApp AFAURA',
     whatsappGroupSubtitle:
@@ -522,6 +526,25 @@ export const localAdapter: DataSource = {
    * dit franchement au moment du test plutôt que d'afficher un succès qui
    * n'aurait rien envoyé.
    */
+  /*
+   * Sans serveur, les images de décor restent dans ce navigateur. C'est
+   * la même règle que pour le reste du mode local : rien n'est partagé
+   * entre deux appareils, et l'administration le dit clairement.
+   */
+  async getSiteImage(cle: string) {
+    return delay(readJson<string | null>(`lumea.image.${cle}`, null));
+  },
+
+  async saveSiteImage(cle: string, image: string) {
+    writeJson(`lumea.image.${cle}`, image);
+    await delay(undefined);
+  },
+
+  async deleteSiteImage(cle: string) {
+    writeJson(`lumea.image.${cle}`, null);
+    await delay(undefined);
+  },
+
   async getAlertSettings() {
     return delay(
       readJson<AlertSettings>(STORAGE_KEYS.alerts, {

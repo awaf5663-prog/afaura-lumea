@@ -236,6 +236,87 @@ console.log('\n── Ce qui ne regarde pas la cliente ne sort pas ──');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+console.log('\n── Les questions fréquentes font l\'aller-retour ──');
+
+{
+  /* La colonne est arrivée après la mise en service : sur une base qui ne
+     l'a pas encore, la boutique doit continuer de fonctionner, et la page
+     FAQ d'afficher les questions livrées avec le site. On vérifie donc
+     d'abord que la lecture répond, puis que l'écriture revient telle
+     qu'elle est partie — un tableau perdu en route se verrait ici et pas
+     sur le site, où personne ne le remarquerait avant une cliente. */
+  const avant = await appeler('getSettings');
+  verifier('la FAQ est lisible publiquement', Array.isArray(avant.resultat?.faq),
+    JSON.stringify(avant.resultat?.faq));
+
+  const reglages = { ...avant.resultat };
+  const liste = [
+    { id: 'recette-1', question: 'Livrez-vous à Louga ?', answer: 'Oui, par transporteur.', active: true },
+    { id: 'recette-2', question: 'Question masquée', answer: 'Réponse masquée.', active: false },
+  ];
+
+  const refus = await appeler('saveSettings', { settings: { ...reglages, faq: liste } });
+  verifier('une visiteuse ne peut PAS changer la FAQ', refus.statut === 401, `reçu ${refus.statut}`);
+
+  const ecrit = await boutique('saveSettings', { settings: { ...reglages, faq: liste } });
+  verifier('la boutique enregistre sa FAQ', ecrit.statut === 200);
+  verifier('les deux questions reviennent dans l\'ordre',
+    JSON.stringify(ecrit.resultat?.faq) === JSON.stringify(liste),
+    JSON.stringify(ecrit.resultat?.faq));
+
+  const relu = await appeler('getSettings');
+  verifier('une visiteuse relit la FAQ enregistrée',
+    JSON.stringify(relu.resultat?.faq) === JSON.stringify(liste));
+
+  // On remet la base comme on l'a trouvée.
+  await boutique('saveSettings', { settings: { ...reglages, faq: avant.resultat?.faq ?? [] } });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+console.log('\n── Les images de décor ──');
+
+{
+  /* Un PNG d'un pixel, écrit ici : la recette ne télécharge rien et ne
+     dépend d'aucun fichier à côté d'elle. */
+  const PIXEL =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+  const vide = await appeler('getSiteImage', { cle: 'accueil' });
+  verifier('une visiteuse peut demander le décor', vide.statut === 200, `reçu ${vide.statut}`);
+
+  const refus = await appeler('saveSiteImage', { cle: 'accueil', image: PIXEL });
+  verifier('une visiteuse ne peut PAS déposer de décor', refus.statut === 401, `reçu ${refus.statut}`);
+
+  const pasUneImage = await boutique('saveSiteImage', { cle: 'accueil', image: 'bonjour' });
+  verifier("un texte n'est pas accepté comme image", pasUneImage.statut === 400,
+    `reçu ${pasUneImage.statut}`);
+
+  /* Une photo non réduite ne doit pas pouvoir entrer : la page d'accueil
+     la téléchargerait à chaque première visite. */
+  const enorme = 'data:image/png;base64,' + 'A'.repeat(1_000_000);
+  const tropLourd = await boutique('saveSiteImage', { cle: 'accueil', image: enorme });
+  verifier('une image trop lourde est refusée', tropLourd.statut === 400, `reçu ${tropLourd.statut}`);
+
+  const depose = await boutique('saveSiteImage', { cle: 'accueil', image: PIXEL });
+  verifier('la boutique dépose son décor', depose.statut === 200, `reçu ${depose.statut}`);
+
+  const relu = await appeler('getSiteImage', { cle: 'accueil' });
+  verifier("le décor revient tel qu'il est parti", relu.resultat?.image === PIXEL);
+
+  const autre = await appeler('getSiteImage', { cle: 'inexistant' });
+  verifier('une clé inconnue rend « pas d\'image », pas une erreur',
+    autre.statut === 200 && autre.resultat?.image === null, `reçu ${autre.statut}`);
+
+  const retraitRefuse = await appeler('deleteSiteImage', { cle: 'accueil' });
+  verifier('une visiteuse ne peut PAS retirer le décor', retraitRefuse.statut === 401,
+    `reçu ${retraitRefuse.statut}`);
+
+  await boutique('deleteSiteImage', { cle: 'accueil' });
+  const apres = await appeler('getSiteImage', { cle: 'accueil' });
+  verifier('retiré, il ne revient plus', apres.resultat?.image === null);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 console.log('\n── Les alertes portent des secrets ──');
 
 {

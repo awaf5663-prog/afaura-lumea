@@ -97,8 +97,16 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
               </span>
             </Link>
 
-            {/* Quick Pills like Espace AFAURA */}
-            <div className="hidden lg:flex items-center gap-2 ml-4">
+            {/*
+              Les deux pastilles doublent la navigation du milieu, qui
+              n'apparaît qu'à partir de xl. Les garder au-delà faisait
+              trois groupes à loger sur une rangée qui n'en contient que
+              deux : à 1440 px la barre dépassait de cent pixels, et tout
+              le site gagnait une barre de défilement horizontale. Elles
+              ne servent donc que dans l'intervalle où le menu du milieu
+              est absent.
+            */}
+            <div className="ml-4 hidden items-center gap-2 lg:flex xl:hidden">
               <Link
                 to="/boutique"
                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer transition-all bg-white/80 border-[#F4C7D3]/60 text-[#7E1E3C] shadow-xs hover:bg-white hover:border-[#E296A9]"

@@ -182,6 +182,17 @@ export interface DataSource {
   recordVisit(path: string, visitor: string): Promise<void>;
   getVisitStats(): Promise<VisitStats>;
 
+  /**
+   * Change les variantes d'une fiche, et rien d'autre.
+   *
+   * `saveProduct` réécrit la fiche entière, photos comprises. L'écran des
+   * nuanciers travaille sur la liste du catalogue, qui ne porte pas les
+   * photos : s'en servir pour enregistrer les effacerait toutes. Cette
+   * méthode-ci ne touche qu'une colonne — il n'y a rien à perdre par
+   * omission.
+   */
+  updateProductVariants(id: string, variants: Product['variants']): Promise<void>;
+
   /*
    * Images de décor du site, rangées à part des réglages.
    *

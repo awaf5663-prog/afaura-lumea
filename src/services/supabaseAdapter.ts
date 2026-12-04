@@ -1078,6 +1078,14 @@ export const supabaseAdapter: DataSource = {
    * demander un test. Le jeton du robot n'est jamais exposé au site public
    * — la table n'accorde aucun droit au rôle anonyme.
    */
+  async updateProductVariants(id: string, variants: Product['variants']) {
+    await rest(`products?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ variants, updated_at: new Date().toISOString() }),
+    });
+  },
+
   /*
    * Supabase n'est plus la source en service : la boutique est passée sur
    * Cloudflare. Ces trois méthodes existent pour que l'ancien chemin

@@ -37,6 +37,7 @@ const TABLE: Record<string, Methode> = {
   listProducts: catalogue.listProducts,
   getProductImages: catalogue.getProductImages,
   saveProduct: catalogue.saveProduct,
+  updateProductVariants: catalogue.updateProductVariants,
   deleteProduct: catalogue.deleteProduct,
 
   // Commandes

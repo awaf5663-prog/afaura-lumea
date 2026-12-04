@@ -56,7 +56,9 @@ export function defaultSettings(): StoreSettings {
     // (config/faq). La boutique n'a rien à enregistrer pour qu'elles
     // s'affichent.
     faq: [],
-    whatsappGroupLink: 'https://chat.whatsapp.com/G5JvK1y2yY9K3x6wQzAfaura',
+    // Aucun lien livré avec le site : il vient de la boutique, ou il
+    // n'y a pas de carte. Voir config/site.
+    whatsappGroupLink: '',
     whatsappGroupTitle: 'Communauté Privée WhatsApp AFAURA',
     whatsappGroupSubtitle:
       'Rejoignez notre groupe pour découvrir les arrivages en avant-première, profiter des achats groupés SHEIN & ALIBABA au tarif grossiste et échanger en direct avec notre équipe.',

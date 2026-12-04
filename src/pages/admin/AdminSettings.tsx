@@ -11,6 +11,7 @@ import { AlertEditor } from '@/src/components/admin/AlertEditor';
 import { ReviewEditor } from '@/src/components/admin/ReviewEditor';
 import { FaqEditor } from '@/src/components/admin/FaqEditor';
 import { ImageSiteEditor } from '@/src/components/admin/ImageSiteEditor';
+import { GroupeWhatsappEditor } from '@/src/components/admin/GroupeWhatsappEditor';
 import { IMAGE_ACCUEIL, IMAGE_HISTOIRE, IMAGE_LOGO } from '@/src/hooks/useSiteImage';
 import { normalizePhone } from '@/src/lib/format';
 import { lienSur } from '@/src/lib/paiement';
@@ -74,6 +75,11 @@ export function AdminSettings() {
     avis: draft.reviews.length
       ? `${draft.reviews.length} avis publié(s) sur le site`
       : 'Aucun avis publié',
+    groupe: !draft.whatsappGroupLink?.trim()
+      ? "Aucun lien : l'encart ne s'affiche pas"
+      : draft.whatsappGroupActive === false
+        ? 'Lien enregistré · encart masqué'
+        : 'Encart affiché sur le site',
     faq: draft.faq.length
       ? `${draft.faq.filter((q) => q.active).length} question(s) affichée(s) sur ${draft.faq.length}`
       : `Les ${FAQ_PAR_DEFAUT.length} questions livrées avec le site`,
@@ -310,6 +316,10 @@ export function AdminSettings() {
             onChange={(reviews) => setDraft({ ...draft, reviews })}
           />
         </div>
+      </CarteRepliable>
+
+      <CarteRepliable titre="Communauté WhatsApp" resume={resume.groupe}>
+        <GroupeWhatsappEditor draft={draft} onChange={(champs) => setDraft({ ...draft, ...champs })} />
       </CarteRepliable>
 
       <CarteRepliable titre="Questions fréquentes" resume={resume.faq}>

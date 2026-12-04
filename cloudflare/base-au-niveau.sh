@@ -32,6 +32,7 @@ echo "── Colonnes ──"
 # table | colonne | définition
 AJOUTS=(
   "settings|faq|text not null default '[]' check (json_valid(faq))"
+  "settings|whatsapp_group|text not null default '{}' check (json_valid(whatsapp_group))"
 )
 
 for ligne in "${AJOUTS[@]}"; do

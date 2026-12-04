@@ -207,7 +207,9 @@ create table if not exists settings (
   alert_thresholds      text not null default '{}' check (json_valid(alert_thresholds)),
   reviews               text not null default '[]' check (json_valid(reviews)),
   -- Vide = la page FAQ affiche les questions livrées avec le site.
-  faq                   text not null default '[]' check (json_valid(faq))
+  faq                   text not null default '[]' check (json_valid(faq)),
+  -- Groupe WhatsApp : lien d'invitation, intitulés, affichage.
+  whatsapp_group        text not null default '{}' check (json_valid(whatsapp_group))
 );
 insert into settings (id) values (1) on conflict (id) do nothing;
 

@@ -28,6 +28,34 @@ export function FaqPage() {
     return enregistrees.filter((q) => q.active && q.question.trim() && q.answer.trim());
   }, [settings]);
 
+  /*
+   * Les rubriques, dans l'ordre où elles apparaissent.
+   *
+   * Pas de liste figée dans le code : la boutique crée la rubrique
+   * qu'elle veut depuis l'administration, et elle se range ici toute
+   * seule. Celles sans rubrique tombent dans « Autres questions » —
+   * jamais dans le vide.
+   */
+  const AUTRES = 'Autres questions';
+  const rubriques = useMemo(() => {
+    const vues: string[] = [];
+    for (const q of questions) {
+      const r = (q.category ?? '').trim() || AUTRES;
+      if (!vues.includes(r)) vues.push(r);
+    }
+    return vues;
+  }, [questions]);
+
+  const [rubrique, setRubrique] = useState<string | null>(null);
+
+  const affichees = useMemo(
+    () =>
+      rubrique === null
+        ? questions
+        : questions.filter((q) => ((q.category ?? '').trim() || AUTRES) === rubrique),
+    [questions, rubrique],
+  );
+
   useSeo({
     title: 'Questions fréquentes',
     description:
@@ -49,8 +77,34 @@ export function FaqPage() {
         <p className="eyebrow">FAQ</p>
         <h1 className="mt-3 text-[34px] sm:text-[44px]">Questions fréquentes</h1>
 
+        {/* Une seule rubrique ne mérite pas de barre : elle n'offrirait
+            aucun choix et prendrait la place d'une question. */}
+        {rubriques.length > 1 && (
+          <div className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+            {[null, ...rubriques].map((r) => (
+              <button
+                key={r ?? 'toutes'}
+                type="button"
+                onClick={() => {
+                  setRubrique(r);
+                  setOpen(null);
+                }}
+                aria-pressed={rubrique === r}
+                className={cn(
+                  'press shrink-0 rounded-full px-4 py-2 text-[13px] transition-colors',
+                  rubrique === r
+                    ? 'bg-[#581127] text-white'
+                    : 'bg-cream text-graphite hover:bg-line/60',
+                )}
+              >
+                {r ?? 'Toutes'}
+              </button>
+            ))}
+          </div>
+        )}
+
         <ul className="mt-8 border-t border-line">
-          {questions.map((item, index) => {
+          {affichees.map((item, index) => {
             const isOpen = open === index;
             return (
               <li key={item.id} className="border-b border-line">

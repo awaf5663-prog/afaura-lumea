@@ -19,12 +19,18 @@ export function WhatsAppCommunityCard({ compact = false, className = '' }: Whats
   const { notify } = useToast();
   const [copied, setCopied] = useState(false);
 
-  // Vérifier si désactivé dans les réglages
-  if (settings?.whatsappGroupActive === false) {
+  const link = settings?.whatsappGroupLink?.trim() || WHATSAPP_GROUP_LINK;
+
+  /*
+   * Pas de lien, pas de carte.
+   *
+   * Un bouton « Rejoindre le groupe » qui ne mène nulle part coûte plus
+   * à la boutique que l'absence du bouton : la cliente le touche, rien
+   * ne s'ouvre, et elle en conclut que le site ne marche pas.
+   */
+  if (settings?.whatsappGroupActive === false || !link) {
     return null;
   }
-
-  const link = settings?.whatsappGroupLink?.trim() || WHATSAPP_GROUP_LINK;
   const title = settings?.whatsappGroupTitle?.trim() || WHATSAPP_GROUP_TITLE;
   const subtitle = settings?.whatsappGroupSubtitle?.trim() || WHATSAPP_GROUP_SUBTITLE;
   const badge = settings?.whatsappGroupBadge?.trim() || WHATSAPP_GROUP_BADGE;

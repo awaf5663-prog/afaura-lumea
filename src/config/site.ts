@@ -102,11 +102,18 @@ export const SITE_URL: string = reglage(
   typeof window !== "undefined" ? window.location.origin : "",
 );
 
-/** Lien d'invitation au groupe privé WhatsApp (VIP & Grossistes). */
-export const WHATSAPP_GROUP_LINK: string = reglage(
-  env.VITE_WHATSAPP_GROUP_LINK,
-  "https://chat.whatsapp.com/G5JvK1y2yY9K3x6wQzAfaura",
-);
+/**
+ * Lien d'invitation au groupe privé WhatsApp (VIP & Grossistes).
+ *
+ * AUCUN lien de repli. Il y en avait un, écrit en dur, et il n'était pas
+ * celui de la boutique : le bouton « Rejoindre le groupe » menait donc
+ * nulle part pour toutes les clientes qui le touchaient. Un lien inventé
+ * est pire que pas de lien — l'un se voit, l'autre pas.
+ *
+ * Vide, la carte de la communauté ne s'affiche simplement pas. Le lien
+ * se dépose depuis l'administration.
+ */
+export const WHATSAPP_GROUP_LINK: string = reglage(env.VITE_WHATSAPP_GROUP_LINK, "");
 export const WHATSAPP_GROUP_TITLE: string =
   "Communauté Privée WhatsApp AFAURA";
 export const WHATSAPP_GROUP_SUBTITLE: string =

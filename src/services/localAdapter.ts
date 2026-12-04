@@ -526,6 +526,25 @@ export const localAdapter: DataSource = {
    * dit franchement au moment du test plutôt que d'afficher un succès qui
    * n'aurait rien envoyé.
    */
+  /*
+   * Sans serveur, les images de décor restent dans ce navigateur. C'est
+   * la même règle que pour le reste du mode local : rien n'est partagé
+   * entre deux appareils, et l'administration le dit clairement.
+   */
+  async getSiteImage(cle: string) {
+    return delay(readJson<string | null>(`lumea.image.${cle}`, null));
+  },
+
+  async saveSiteImage(cle: string, image: string) {
+    writeJson(`lumea.image.${cle}`, image);
+    await delay(undefined);
+  },
+
+  async deleteSiteImage(cle: string) {
+    writeJson(`lumea.image.${cle}`, null);
+    await delay(undefined);
+  },
+
   async getAlertSettings() {
     return delay(
       readJson<AlertSettings>(STORAGE_KEYS.alerts, {

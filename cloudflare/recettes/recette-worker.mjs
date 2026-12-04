@@ -273,6 +273,50 @@ console.log('\n── Les questions fréquentes font l\'aller-retour ──');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+console.log('\n── Les images de décor ──');
+
+{
+  /* Un PNG d'un pixel, écrit ici : la recette ne télécharge rien et ne
+     dépend d'aucun fichier à côté d'elle. */
+  const PIXEL =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+  const vide = await appeler('getSiteImage', { cle: 'accueil' });
+  verifier('une visiteuse peut demander le décor', vide.statut === 200, `reçu ${vide.statut}`);
+
+  const refus = await appeler('saveSiteImage', { cle: 'accueil', image: PIXEL });
+  verifier('une visiteuse ne peut PAS déposer de décor', refus.statut === 401, `reçu ${refus.statut}`);
+
+  const pasUneImage = await boutique('saveSiteImage', { cle: 'accueil', image: 'bonjour' });
+  verifier("un texte n'est pas accepté comme image", pasUneImage.statut === 400,
+    `reçu ${pasUneImage.statut}`);
+
+  /* Une photo non réduite ne doit pas pouvoir entrer : la page d'accueil
+     la téléchargerait à chaque première visite. */
+  const enorme = 'data:image/png;base64,' + 'A'.repeat(1_000_000);
+  const tropLourd = await boutique('saveSiteImage', { cle: 'accueil', image: enorme });
+  verifier('une image trop lourde est refusée', tropLourd.statut === 400, `reçu ${tropLourd.statut}`);
+
+  const depose = await boutique('saveSiteImage', { cle: 'accueil', image: PIXEL });
+  verifier('la boutique dépose son décor', depose.statut === 200, `reçu ${depose.statut}`);
+
+  const relu = await appeler('getSiteImage', { cle: 'accueil' });
+  verifier("le décor revient tel qu'il est parti", relu.resultat?.image === PIXEL);
+
+  const autre = await appeler('getSiteImage', { cle: 'inexistant' });
+  verifier('une clé inconnue rend « pas d\'image », pas une erreur',
+    autre.statut === 200 && autre.resultat?.image === null, `reçu ${autre.statut}`);
+
+  const retraitRefuse = await appeler('deleteSiteImage', { cle: 'accueil' });
+  verifier('une visiteuse ne peut PAS retirer le décor', retraitRefuse.statut === 401,
+    `reçu ${retraitRefuse.statut}`);
+
+  await boutique('deleteSiteImage', { cle: 'accueil' });
+  const apres = await appeler('getSiteImage', { cle: 'accueil' });
+  verifier('retiré, il ne revient plus', apres.resultat?.image === null);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 console.log('\n── Les alertes portent des secrets ──');
 
 {

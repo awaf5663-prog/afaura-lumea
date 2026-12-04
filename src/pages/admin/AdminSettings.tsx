@@ -10,6 +10,7 @@ import { useToast } from '@/src/hooks/useToast';
 import { AlertEditor } from '@/src/components/admin/AlertEditor';
 import { ReviewEditor } from '@/src/components/admin/ReviewEditor';
 import { FaqEditor } from '@/src/components/admin/FaqEditor';
+import { FondAccueilEditor } from '@/src/components/admin/FondAccueilEditor';
 import { normalizePhone } from '@/src/lib/format';
 import { lienSur } from '@/src/lib/paiement';
 import { FAQ_PAR_DEFAUT } from '@/src/config/faq';
@@ -312,6 +313,18 @@ export function AdminSettings() {
 
       <CarteRepliable titre="Questions fréquentes" resume={resume.faq}>
         <FaqEditor faq={draft.faq} onChange={(faq) => setDraft({ ...draft, faq })} />
+      </CarteRepliable>
+
+      {/*
+        La photo d'arrière-plan s'enregistre toute seule, par un autre
+        chemin que les réglages : elle a donc ses propres boutons, et le
+        bouton « Enregistrer les réglages » ne la concerne pas.
+      */}
+      <CarteRepliable
+        titre="Photo d'arrière-plan de l'accueil"
+        resume="Derrière le grand cadre de la page d'accueil"
+      >
+        <FondAccueilEditor />
       </CarteRepliable>
 
       </div>

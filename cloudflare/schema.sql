@@ -211,6 +211,15 @@ create table if not exists settings (
 );
 insert into settings (id) values (1) on conflict (id) do nothing;
 
+-- ── Images de décor du site ────────────────────────────────────────────
+--  Rangées à part des réglages : une photo d'arrière-plan pèse cent fois
+--  un réglage, et seule la page qui l'affiche doit la télécharger.
+create table if not exists site_images (
+  cle        text primary key check (length(cle) between 1 and 40),
+  data       text not null check (data like 'data:image/%'),
+  updated_at text not null
+);
+
 -- ── Fréquentation ──────────────────────────────────────────────────────
 create table if not exists visits (
   id         text primary key,

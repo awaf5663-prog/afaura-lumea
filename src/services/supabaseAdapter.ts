@@ -1078,6 +1078,25 @@ export const supabaseAdapter: DataSource = {
    * demander un test. Le jeton du robot n'est jamais exposé au site public
    * — la table n'accorde aucun droit au rôle anonyme.
    */
+  /*
+   * Supabase n'est plus la source en service : la boutique est passée sur
+   * Cloudflare. Ces trois méthodes existent pour que l'ancien chemin
+   * reste compilable et honnête — elles disent qu'elles ne savent pas
+   * faire, plutôt que de renvoyer un silence qu'on prendrait pour « pas
+   * d'image ».
+   */
+  async getSiteImage() {
+    return null;
+  },
+
+  async saveSiteImage() {
+    throw new Error("Les images de décor ne sont pas gérées par l'ancien hébergement.");
+  },
+
+  async deleteSiteImage() {
+    throw new Error("Les images de décor ne sont pas gérées par l'ancien hébergement.");
+  },
+
   async getAlertSettings() {
     try {
       const rows = await rest<Row[]>('alert_settings?select=*&id=eq.1');

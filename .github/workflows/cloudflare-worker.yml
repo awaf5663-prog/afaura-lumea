@@ -156,7 +156,7 @@ jobs:
       # temps que quelqu'un s'en aperçoive. Le script ne fait rien quand
       # tout est déjà en place : il se rejoue à chaque publication sans
       # rien coûter.
-      - name: Ajouter les colonnes arrivées après coup
+      - name: Mettre la base au niveau du code
         working-directory: cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -165,7 +165,7 @@ jobs:
           # étape qui échoue ici empêche la publication, ce qui est le bon
           # sens de l'échec, mais pas pour une raison aussi bête.
           CLOUDFLARE_ACCOUNT_ID: 70d1b4a84fbb48c3532402cd9e405fb9
-        run: bash colonnes-manquantes.sh --remote
+        run: bash base-au-niveau.sh --remote
 
       - name: Publier
         working-directory: cloudflare

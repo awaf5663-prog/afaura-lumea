@@ -69,6 +69,11 @@ const TABLE: Record<string, Methode> = {
   recordVisit: divers.recordVisit,
   getVisitStats: divers.getVisitStats,
 
+  // Images de décor
+  getSiteImage: divers.getSiteImage,
+  saveSiteImage: divers.saveSiteImage,
+  deleteSiteImage: divers.deleteSiteImage,
+
   // Alertes
   getAlertSettings: divers.getAlertSettings,
   saveAlertSettings: divers.saveAlertSettings,

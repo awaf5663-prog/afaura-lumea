@@ -125,6 +125,59 @@ export async function saveSettings(corps: Record<string, unknown>, env: Env) {
   return getSettings({}, env);
 }
 
+// ── Images de décor ────────────────────────────────────────────────────
+
+/*
+ * Une table à part, et c'est le point.
+ *
+ * Une photo d'arrière-plan pèse cent fois un réglage. Rangée avec eux,
+ * elle partirait à chaque page ouverte — la FAQ, le panier, le suivi —
+ * alors qu'une seule page l'affiche. Ici, seule la page qui s'en sert la
+ * demande, et elle la demande APRÈS son premier affichage.
+ *
+ * La borne de taille n'est pas une politesse : sans elle, une photo non
+ * réduite finirait un jour dans la base, et la page d'accueil mettrait
+ * dix secondes à s'ouvrir sur un téléphone en 3G.
+ */
+const TAILLE_MAX_IMAGE = 900_000;
+
+export async function getSiteImage(corps: Record<string, unknown>, env: Env) {
+  const cle = texte(corps.cle, 40);
+  exige(cle, 'Image sans nom.', 400);
+  const ligne = await env.DB
+    .prepare('select data from site_images where cle = ?1')
+    .bind(cle)
+    .first<{ data: string }>();
+  return { image: ligne?.data ?? null };
+}
+
+export async function saveSiteImage(corps: Record<string, unknown>, env: Env) {
+  const cle = texte(corps.cle, 40);
+  exige(cle, 'Image sans nom.', 400);
+  const data = typeof corps.image === 'string' ? corps.image : '';
+  exige(data.startsWith('data:image/'), "Ce n'est pas une image.", 400);
+  exige(
+    data.length <= TAILLE_MAX_IMAGE,
+    'Image trop lourde : réduisez-la avant de l\'enregistrer.',
+    400,
+  );
+  await env.DB
+    .prepare(
+      'insert into site_images (cle, data, updated_at) values (?1,?2,?3)' +
+      ' on conflict (cle) do update set data = ?2, updated_at = ?3',
+    )
+    .bind(cle, data, maintenant())
+    .run();
+  return { enregistre: true };
+}
+
+export async function deleteSiteImage(corps: Record<string, unknown>, env: Env) {
+  const cle = texte(corps.cle, 40);
+  exige(cle, 'Image sans nom.', 400);
+  await env.DB.prepare('delete from site_images where cle = ?1').bind(cle).run();
+  return { retire: true };
+}
+
 // ── Fréquentation ──────────────────────────────────────────────────────
 
 export async function recordVisit(corps: Record<string, unknown>, env: Env) {

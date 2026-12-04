@@ -310,6 +310,19 @@ export const cloudflareAdapter: DataSource = {
   },
 
   // ── Alertes ────────────────────────────────────────────────────────
+  async getSiteImage(cle: string): Promise<string | null> {
+    const r = await appeler<{ image: string | null }>('getSiteImage', { cle });
+    return r?.image ?? null;
+  },
+
+  async saveSiteImage(cle: string, image: string): Promise<void> {
+    await appeler('saveSiteImage', { cle, image });
+  },
+
+  async deleteSiteImage(cle: string): Promise<void> {
+    await appeler('deleteSiteImage', { cle });
+  },
+
   async getAlertSettings(): Promise<AlertSettings> {
     const r = await appeler<Ligne>('getAlertSettings');
     /*

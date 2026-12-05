@@ -314,6 +314,10 @@ export const cloudflareAdapter: DataSource = {
     await appeler('updateProductVariants', { id, variants });
   },
 
+  async updateProductColorChart(id: string, colorChartId: string | null): Promise<void> {
+    await appeler('updateProductColorChart', { id, color_chart_id: colorChartId ?? '' });
+  },
+
   async getSiteImage(cle: string): Promise<string | null> {
     const r = await appeler<{ image: string | null }>('getSiteImage', { cle });
     return r?.image ?? null;

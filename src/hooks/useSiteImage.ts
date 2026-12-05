@@ -55,4 +55,3 @@ export function useSiteImage(cle: string): string | null {
 export const IMAGE_ACCUEIL = 'accueil';
 export const IMAGE_LOGO = 'logo';
 export const IMAGE_HISTOIRE = 'histoire';
-export const IMAGE_FOND_SITE = 'fond-site';

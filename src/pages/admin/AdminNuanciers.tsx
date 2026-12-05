@@ -1,46 +1,52 @@
-import { Check, Palette, Save, X } from 'lucide-react';
+import { Check, Palette, Plus, Save, Trash2, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { FiltreListe, sansAccent } from '@/src/components/admin/FiltreListe';
 import { Button } from '@/src/components/ui/Button';
 import { EmptyState } from '@/src/components/ui/EmptyState';
+import { Input, Select } from '@/src/components/ui/Field';
+import { COLOR_CHARTS } from '@/src/config/colorCharts';
 import { useToast } from '@/src/hooks/useToast';
 import { cn } from '@/src/lib/cn';
 import { formatFcfa } from '@/src/lib/format';
 import { db } from '@/src/services';
 import type { Product, ProductVariantGroup } from '@/src/types';
 
-type Filtre = 'tous' | 'epuises' | 'complets';
+type Filtre = 'tous' | 'avec' | 'sans' | 'epuises';
 
 const FILTRES = [
   { id: 'tous' as const, label: 'Toutes les pièces' },
+  { id: 'avec' as const, label: 'Avec nuancier' },
+  { id: 'sans' as const, label: 'Sans nuancier' },
   { id: 'epuises' as const, label: 'Avec épuisées' },
-  { id: 'complets' as const, label: '100 % en stock' },
 ];
 
-/** Les options d'une fiche, toutes variantes confondues. */
-const toutesLesOptions = (p: Product) => p.variants.flatMap((g) => g.options);
-const toutesLesEpuisees = (p: Product) =>
+const options = (p: Product) => p.variants.flatMap((g) => g.options);
+const epuisees = (p: Product) =>
   p.variants.flatMap((g) => (g.soldOutOptions ?? []).filter((o) => g.options.includes(o)));
+
+/** Une retouche en attente : ce qui a changé, et ce qu'il faut enregistrer. */
+type Brouillon = {
+  variants?: ProductVariantGroup[];
+  colorChartId?: string | null;
+};
 
 /**
  * ─────────────────────────────────────────────────────────────
  *  NUANCIERS & DISPONIBILITÉS
  * ─────────────────────────────────────────────────────────────
- *  Un seul écran pour dire ce qui est en stock et ce qui est épuisé,
- *  sur toutes les pièces à la fois.
+ *  Tout ce qui touche aux teintes d'une pièce, sur un seul écran :
+ *  ajouter un nuancier, écrire ses couleurs, les renommer, en retirer,
+ *  dire lesquelles sont épuisées, et rattacher le nuancier photo du
+ *  fournisseur.
  *
- *  C'était déjà possible — fiche par fiche, en ouvrant l'éditeur de
- *  chaque article et en modifiant son texte de variantes. Pour une
- *  boutique qui suit des dizaines de teintes, cela voulait dire ouvrir
- *  des dizaines de fiches pour signaler qu'une seule couleur est partie.
+ *  TOUTES les pièces sont listées, pas seulement celles qui ont déjà des
+ *  couleurs : sans cela, on ne pouvait pas en ajouter à une pièce qui
+ *  n'en avait pas. Et aucune n'est obligée d'en avoir — un flacon de
+ *  parfum n'a pas de nuancier, et le lui imposer n'aiderait personne.
  *
- *  Toutes les variantes sont montrées, pas seulement les couleurs : une
- *  taille s'épuise aussi, et deviner laquelle des listes est « la bonne »
- *  reviendrait à cacher le reste.
- *
- *  L'enregistrement ne touche QUE les variantes. La liste du catalogue ne
- *  porte pas les photos — passer par l'enregistrement complet d'une fiche
- *  les effacerait toutes.
+ *  L'enregistrement ne touche QUE les variantes et le nuancier
+ *  rattaché. La liste du catalogue ne porte pas les photos : passer par
+ *  l'enregistrement complet d'une fiche les effacerait toutes.
  */
 export function AdminNuanciers({
   products,
@@ -52,84 +58,162 @@ export function AdminNuanciers({
   const { notify } = useToast();
   const [recherche, setRecherche] = useState('');
   const [filtre, setFiltre] = useState<Filtre>('tous');
-  /** Les fiches retouchées mais pas encore enregistrées. */
-  const [brouillon, setBrouillon] = useState<Record<string, ProductVariantGroup[]>>({});
+  const [brouillon, setBrouillon] = useState<Record<string, Brouillon>>({});
   const [occupe, setOccupe] = useState<string | null>(null);
+  /** Saisie en cours d'une nouvelle couleur, par pièce et par groupe. */
+  const [ajouts, setAjouts] = useState<Record<string, string>>({});
 
-  /* Seules les fiches qui ont des variantes ont un nuancier. Une fiche
-     sans option n'a rien à régler ici, et l'afficher vide ferait croire à
-     un oubli. */
-  const avecVariantes = useMemo(
-    () => products.filter((p) => p.variants.some((g) => g.options.length > 0)),
-    [products],
-  );
+  const actifs = useMemo(() => products.filter((p) => p.status !== 'draft'), [products]);
 
   /** La fiche telle qu'elle est en ce moment : retouchée si elle l'a été. */
-  const etat = (p: Product): Product =>
-    brouillon[p.id] ? { ...p, variants: brouillon[p.id] } : p;
+  const etat = (p: Product): Product => {
+    const b = brouillon[p.id];
+    if (!b) return p;
+    return {
+      ...p,
+      variants: b.variants ?? p.variants,
+      colorChartId: b.colorChartId !== undefined ? b.colorChartId : p.colorChartId,
+    };
+  };
 
   const comptes = useMemo(() => {
-    const c = { tous: avecVariantes.length, epuises: 0, complets: 0 };
-    for (const p of avecVariantes) {
-      if (toutesLesEpuisees(etat(p)).length > 0) c.epuises += 1;
-      else c.complets += 1;
+    const c = { tous: actifs.length, avec: 0, sans: 0, epuises: 0 };
+    for (const p of actifs) {
+      const e = etat(p);
+      if (options(e).length > 0) c.avec += 1;
+      else c.sans += 1;
+      if (epuisees(e).length > 0) c.epuises += 1;
     }
     return c;
-  }, [avecVariantes, brouillon]);
+  }, [actifs, brouillon]);
 
   const totaux = useMemo(() => {
     let suivies = 0;
-    let epuisees = 0;
-    for (const p of avecVariantes) {
+    let parties = 0;
+    for (const p of actifs) {
       const e = etat(p);
-      suivies += toutesLesOptions(e).length;
-      epuisees += toutesLesEpuisees(e).length;
+      suivies += options(e).length;
+      parties += epuisees(e).length;
     }
-    return { suivies, epuisees, enStock: suivies - epuisees };
-  }, [avecVariantes, brouillon]);
+    return { suivies, parties, enStock: suivies - parties };
+  }, [actifs, brouillon]);
 
   const visibles = useMemo(() => {
     const terme = sansAccent(recherche.trim());
-    return avecVariantes.filter((p) => {
+    return actifs.filter((p) => {
       const e = etat(p);
-      const epuisees = toutesLesEpuisees(e).length;
-      if (filtre === 'epuises' && epuisees === 0) return false;
-      if (filtre === 'complets' && epuisees > 0) return false;
+      const n = options(e).length;
+      if (filtre === 'avec' && n === 0) return false;
+      if (filtre === 'sans' && n > 0) return false;
+      if (filtre === 'epuises' && epuisees(e).length === 0) return false;
       if (!terme) return true;
-      return sansAccent(`${p.name} ${p.category} ${toutesLesOptions(e).join(' ')}`).includes(terme);
+      return sansAccent(`${p.name} ${p.category} ${options(e).join(' ')}`).includes(terme);
     });
-  }, [avecVariantes, recherche, filtre, brouillon]);
+  }, [actifs, recherche, filtre, brouillon]);
 
-  /** Bascule une option entre « en stock » et « épuisée ». */
-  const basculer = (p: Product, indexGroupe: number, option: string) => {
-    const groupes = (brouillon[p.id] ?? p.variants).map((g, i) => {
-      if (i !== indexGroupe) return g;
-      const epuisees = g.soldOutOptions ?? [];
+  /* ── Les retouches ────────────────────────────────────────────── */
+
+  const poser = (p: Product, champs: Brouillon) =>
+    setBrouillon((b) => ({ ...b, [p.id]: { ...b[p.id], ...champs } }));
+
+  const changerGroupes = (p: Product, suite: ProductVariantGroup[]) =>
+    poser(p, { variants: suite });
+
+  const basculer = (p: Product, index: number, option: string) => {
+    const groupes = etat(p).variants.map((g, i) => {
+      if (i !== index) return g;
+      const parties = g.soldOutOptions ?? [];
       return {
         ...g,
-        soldOutOptions: epuisees.includes(option)
-          ? epuisees.filter((o) => o !== option)
-          : [...epuisees, option],
+        soldOutOptions: parties.includes(option)
+          ? parties.filter((o) => o !== option)
+          : [...parties, option],
       };
     });
-    setBrouillon((b) => ({ ...b, [p.id]: groupes }));
+    changerGroupes(p, groupes);
   };
 
+  const ajouterCouleur = (p: Product, index: number) => {
+    const cle = `${p.id}:${index}`;
+    const nom = (ajouts[cle] ?? '').trim();
+    if (!nom) return;
+    const groupes = etat(p).variants;
+    if (groupes[index].options.some((o) => sansAccent(o) === sansAccent(nom))) {
+      notify(`« ${nom} » est déjà dans la liste.`, 'error');
+      return;
+    }
+    changerGroupes(
+      p,
+      groupes.map((g, i) => (i === index ? { ...g, options: [...g.options, nom] } : g)),
+    );
+    setAjouts((a) => ({ ...a, [cle]: '' }));
+  };
+
+  const renommer = (p: Product, index: number, ancien: string, nouveau: string) => {
+    const propre = nouveau.trim();
+    if (!propre || propre === ancien) return;
+    changerGroupes(
+      p,
+      etat(p).variants.map((g, i) =>
+        i === index
+          ? {
+              ...g,
+              options: g.options.map((o) => (o === ancien ? propre : o)),
+              soldOutOptions: (g.soldOutOptions ?? []).map((o) => (o === ancien ? propre : o)),
+              /* Le modèle montré par chaque photo suit le renommage :
+                 sans cela, la galerie ne retrouverait plus sa teinte. */
+              photoOptions: g.photoOptions?.map((o) => (o === ancien ? propre : o)),
+            }
+          : g,
+      ),
+    );
+  };
+
+  const retirerCouleur = (p: Product, index: number, option: string) =>
+    changerGroupes(
+      p,
+      etat(p).variants.map((g, i) =>
+        i === index
+          ? {
+              ...g,
+              options: g.options.filter((o) => o !== option),
+              soldOutOptions: (g.soldOutOptions ?? []).filter((o) => o !== option),
+              photoOptions: g.photoOptions?.filter((o) => o !== option),
+            }
+          : g,
+      ),
+    );
+
+  const ajouterGroupe = (p: Product) =>
+    changerGroupes(p, [...etat(p).variants, { name: 'Couleur', options: [] }]);
+
+  const retirerGroupe = (p: Product, index: number) =>
+    changerGroupes(p, etat(p).variants.filter((_, i) => i !== index));
+
+  const renommerGroupe = (p: Product, index: number, nom: string) =>
+    changerGroupes(
+      p,
+      etat(p).variants.map((g, i) => (i === index ? { ...g, name: nom } : g)),
+    );
+
+  /* ── L'enregistrement ─────────────────────────────────────────── */
+
   const enregistrer = async (p: Product) => {
-    const groupes = brouillon[p.id];
-    if (!groupes) return;
+    const b = brouillon[p.id];
+    if (!b) return;
     setOccupe(p.id);
     try {
-      await db.updateProductVariants(p.id, groupes);
+      if (b.variants) await db.updateProductVariants(p.id, b.variants);
+      if (b.colorChartId !== undefined) await db.updateProductColorChart(p.id, b.colorChartId);
       await reload();
-      setBrouillon((b) => {
-        const suite = { ...b };
+      setBrouillon((reste) => {
+        const suite = { ...reste };
         delete suite[p.id];
         return suite;
       });
-      notify(`${p.name} — disponibilités enregistrées.`);
+      notify(`${p.name} — enregistré.`);
     } catch (erreur) {
-      notify(erreur instanceof Error ? erreur.message : "Enregistrement impossible.", 'error');
+      notify(erreur instanceof Error ? erreur.message : 'Enregistrement impossible.', 'error');
     } finally {
       setOccupe(null);
     }
@@ -141,8 +225,10 @@ export function AdminNuanciers({
     setOccupe('tout');
     let echecs = 0;
     for (const id of ids) {
+      const b = brouillon[id];
       try {
-        await db.updateProductVariants(id, brouillon[id]);
+        if (b.variants) await db.updateProductVariants(id, b.variants);
+        if (b.colorChartId !== undefined) await db.updateProductColorChart(id, b.colorChartId);
       } catch {
         echecs += 1;
       }
@@ -160,11 +246,11 @@ export function AdminNuanciers({
 
   const enAttente = Object.keys(brouillon).length;
 
-  if (avecVariantes.length === 0) {
+  if (actifs.length === 0) {
     return (
       <EmptyState
-        title="Aucune pièce à nuancier"
-        description="Dès qu'une fiche porte des couleurs, des tailles ou des modèles, ils se règlent ici."
+        title="Aucune pièce au catalogue"
+        description="Ajoutez une pièce dans l'onglet Catalogue, ses couleurs se règlent ensuite ici."
       />
     );
   }
@@ -175,8 +261,10 @@ export function AdminNuanciers({
         <div>
           <h2 className="text-[24px]">Nuanciers & disponibilités</h2>
           <p className="mt-1.5 max-w-xl text-[13px] text-stone">
-            Touchez une pastille pour la faire passer de « en stock » à « épuisée ». Le site
-            l'affiche barrée et la rend impossible à commander — rien n'est supprimé.
+            Écrivez les couleurs d'une pièce, renommez-les, retirez-en. Touchez une pastille pour
+            la faire passer de « en stock » à « épuisée » : le site l'affiche barrée et la rend
+            impossible à commander, sans rien supprimer. Une pièce peut très bien n'avoir aucune
+            couleur.
           </p>
         </div>
         {enAttente > 0 && (
@@ -192,10 +280,10 @@ export function AdminNuanciers({
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <Tuile label="Pièces à nuancier" valeur={avecVariantes.length} />
+        <Tuile label="Pièces à nuancier" valeur={comptes.avec} />
         <Tuile label="Nuances suivies" valeur={totaux.suivies} />
         <Tuile label="En stock" valeur={totaux.enStock} ton="vert" />
-        <Tuile label="Épuisées" valeur={totaux.epuisees} ton="rouge" />
+        <Tuile label="Épuisées" valeur={totaux.parties} ton="rouge" />
       </div>
 
       <FiltreListe
@@ -208,7 +296,7 @@ export function AdminNuanciers({
         comptes={comptes}
         resultat={
           recherche.trim() || filtre !== 'tous'
-            ? `${visibles.length} pièce${visibles.length > 1 ? 's' : ''} sur ${avecVariantes.length}`
+            ? `${visibles.length} pièce${visibles.length > 1 ? 's' : ''} sur ${actifs.length}`
             : undefined
         }
       />
@@ -222,8 +310,8 @@ export function AdminNuanciers({
           {visibles.map((produit) => {
             const p = etat(produit);
             const modifiee = Boolean(brouillon[produit.id]);
-            const epuisees = toutesLesEpuisees(p).length;
-            const total = toutesLesOptions(p).length;
+            const parties = epuisees(p).length;
+            const total = options(p).length;
             return (
               <li
                 key={produit.id}
@@ -247,8 +335,10 @@ export function AdminNuanciers({
                     <div className="min-w-0">
                       <p className="truncate text-[15px] font-medium">{produit.name}</p>
                       <p className="mt-0.5 text-[12.5px] text-stone">
-                        {formatFcfa(produit.price)} · {total} nuance{total > 1 ? 's' : ''}
-                        {epuisees > 0 && ` · ${epuisees} épuisée${epuisees > 1 ? 's' : ''}`}
+                        {formatFcfa(produit.price)}
+                        {total > 0
+                          ? ` · ${total} nuance${total > 1 ? 's' : ''}${parties > 0 ? ` · ${parties} épuisée${parties > 1 ? 's' : ''}` : ''}`
+                          : ' · aucune couleur'}
                       </p>
                     </div>
                   </div>
@@ -266,42 +356,139 @@ export function AdminNuanciers({
                   )}
                 </div>
 
-                {p.variants.map((groupe, indexGroupe) =>
-                  groupe.options.length === 0 ? null : (
-                    <div key={groupe.name} className="mt-4">
-                      <p className="eyebrow flex items-center gap-1.5">
-                        <Palette aria-hidden className="size-3.5" />
-                        {groupe.name}
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-2">
+                {p.variants.map((groupe, indexGroupe) => (
+                  <div key={indexGroupe} className="mt-4 rounded-[--radius-md] bg-cream/50 p-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Palette aria-hidden className="size-3.5 shrink-0 text-stone" />
+                      <Input
+                        aria-label="Nom de la liste"
+                        value={groupe.name}
+                        placeholder="Couleur"
+                        className="h-9 max-w-[12rem] text-[13px]"
+                        onChange={(e) => renommerGroupe(produit, indexGroupe, e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => retirerGroupe(produit, indexGroupe)}
+                        className="press ml-auto inline-flex items-center gap-1.5 text-[12px] text-stone"
+                      >
+                        <Trash2 className="size-3.5" /> Retirer la liste
+                      </button>
+                    </div>
+
+                    {groupe.options.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-2">
                         {groupe.options.map((option) => {
-                          const epuisee = (groupe.soldOutOptions ?? []).includes(option);
+                          const partie = (groupe.soldOutOptions ?? []).includes(option);
                           return (
-                            <button
+                            <span
                               key={option}
-                              type="button"
-                              onClick={() => basculer(produit, indexGroupe, option)}
-                              aria-pressed={!epuisee}
                               className={cn(
-                                'press inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12.5px] transition-colors',
-                                epuisee
-                                  ? 'border-[#e3b4bd] bg-[#fdeff2] text-[#8a2f2f] line-through'
-                                  : 'border-[#a8d8bd] bg-[#eefaf3] text-[#1e6b43]',
+                                'inline-flex items-center gap-1 rounded-full border py-1 pl-2 pr-1',
+                                partie
+                                  ? 'border-[#e3b4bd] bg-[#fdeff2]'
+                                  : 'border-[#a8d8bd] bg-[#eefaf3]',
                               )}
                             >
-                              {epuisee ? (
-                                <X aria-hidden className="size-3.5 shrink-0" />
-                              ) : (
-                                <Check aria-hidden className="size-3.5 shrink-0" />
-                              )}
-                              <span className="max-w-[12rem] truncate">{option}</span>
-                            </button>
+                              <button
+                                type="button"
+                                onClick={() => basculer(produit, indexGroupe, option)}
+                                aria-pressed={!partie}
+                                aria-label={`${option} — ${partie ? 'épuisée' : 'en stock'}`}
+                                className={cn(
+                                  'press shrink-0',
+                                  partie ? 'text-[#8a2f2f]' : 'text-[#1e6b43]',
+                                )}
+                              >
+                                {partie ? <X className="size-3.5" /> : <Check className="size-3.5" />}
+                              </button>
+                              {/* Le nom se retouche sur place : renommer une
+                                  teinte ne doit pas demander de la retirer
+                                  puis de la réécrire. */}
+                              <input
+                                defaultValue={option}
+                                aria-label={`Nom de la teinte ${option}`}
+                                onBlur={(e) => renommer(produit, indexGroupe, option, e.target.value)}
+                                className={cn(
+                                  'w-[7.5rem] bg-transparent text-[12.5px] outline-none',
+                                  partie ? 'text-[#8a2f2f] line-through' : 'text-[#1e6b43]',
+                                )}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => retirerCouleur(produit, indexGroupe, option)}
+                                aria-label={`Retirer ${option}`}
+                                className="press grid size-5 shrink-0 place-items-center rounded-full text-stone hover:bg-white"
+                              >
+                                <Trash2 className="size-3" />
+                              </button>
+                            </span>
                           );
                         })}
                       </div>
+                    )}
+
+                    <div className="mt-3 flex gap-2">
+                      <Input
+                        aria-label="Nouvelle teinte"
+                        value={ajouts[`${produit.id}:${indexGroupe}`] ?? ''}
+                        placeholder="Ajouter une teinte (ex : Rose poudré)"
+                        className="h-9 text-[13px]"
+                        onChange={(e) =>
+                          setAjouts((a) => ({ ...a, [`${produit.id}:${indexGroupe}`]: e.target.value }))
+                        }
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            ajouterCouleur(produit, indexGroupe);
+                          }
+                        }}
+                      />
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        icon={<Plus className="size-4" />}
+                        onClick={() => ajouterCouleur(produit, indexGroupe)}
+                      >
+                        Ajouter
+                      </Button>
                     </div>
-                  ),
-                )}
+                  </div>
+                ))}
+
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    icon={<Plus className="size-4" />}
+                    onClick={() => ajouterGroupe(produit)}
+                  >
+                    {p.variants.length === 0 ? 'Ajouter des couleurs' : 'Ajouter une autre liste'}
+                  </Button>
+
+                  {/* Le nuancier photo du fournisseur, facultatif : il
+                      n'y en a pas pour toutes les matières, et une pièce
+                      n'est pas obligée d'en porter un. */}
+                  {/* L'intitulé au-dessus et non à côté : en ligne, le
+                      menu déroulant se retrouvait écrasé sur un téléphone
+                      et son texte coupé en deux. */}
+                  <label className="block min-w-[13rem] flex-1 text-[12.5px] text-stone">
+                    Nuancier photo
+                    <Select
+                      aria-label="Nuancier photo du fournisseur"
+                      value={p.colorChartId ?? ''}
+                      className="mt-1 text-[13px]"
+                      onChange={(e) => poser(produit, { colorChartId: e.target.value || null })}
+                    >
+                      <option value="">Aucun</option>
+                      {COLOR_CHARTS.map((n) => (
+                        <option key={n.id} value={n.id}>
+                          {n.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </label>
+                </div>
               </li>
             );
           })}
@@ -311,15 +498,7 @@ export function AdminNuanciers({
   );
 }
 
-function Tuile({
-  label,
-  valeur,
-  ton,
-}: {
-  label: string;
-  valeur: number;
-  ton?: 'vert' | 'rouge';
-}) {
+function Tuile({ label, valeur, ton }: { label: string; valeur: number; ton?: 'vert' | 'rouge' }) {
   return (
     <div className="rounded-[--radius-lg] border border-line bg-white p-4">
       <p className="eyebrow">{label}</p>

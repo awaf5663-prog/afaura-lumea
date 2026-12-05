@@ -2,7 +2,6 @@ import { Suspense, lazy, useState } from "react";
 import { BoutiqueEnPause } from "@/src/components/brand/BoutiqueEnPause";
 import { EcranEntree } from "@/src/components/brand/EcranEntree";
 import { PetalesRoses } from "@/src/components/brand/PetalesRoses";
-import { FondDuSite } from "@/src/components/brand/FondDuSite";
 import { BOUTIQUE_EN_PAUSE } from "@/src/config/site";
 import { CartDrawer } from "@/src/components/cart/CartDrawer";
 import { ErrorBoundary } from "@/src/components/ErrorBoundary";
@@ -158,10 +157,6 @@ function Shell() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      {/* Le fond d'écran, derrière tout le reste. Il ne s'affiche que si
-          la boutique en a déposé un. */}
-      {!isAdmin && <FondDuSite />}
-
       {/* Le rideau d'entrée se pose par-dessus la page, qui se charge dessous. */}
       {!isAdmin && <EcranEntree />}
       {/* Puis les pétales, une fois par visite — jamais dans l'administration,

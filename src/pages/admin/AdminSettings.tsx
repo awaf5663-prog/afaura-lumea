@@ -12,7 +12,7 @@ import { ReviewEditor } from '@/src/components/admin/ReviewEditor';
 import { FaqEditor } from '@/src/components/admin/FaqEditor';
 import { ImageSiteEditor } from '@/src/components/admin/ImageSiteEditor';
 import { GroupeWhatsappEditor } from '@/src/components/admin/GroupeWhatsappEditor';
-import { IMAGE_ACCUEIL, IMAGE_FOND_SITE, IMAGE_HISTOIRE, IMAGE_LOGO } from '@/src/hooks/useSiteImage';
+import { IMAGE_ACCUEIL, IMAGE_HISTOIRE, IMAGE_LOGO } from '@/src/hooks/useSiteImage';
 import { normalizePhone } from '@/src/lib/format';
 import { lienSur } from '@/src/lib/paiement';
 import { FAQ_PAR_DEFAUT } from '@/src/config/faq';
@@ -331,27 +331,6 @@ export function AdminSettings() {
         chemin que les réglages : elle a donc ses propres boutons, et le
         bouton « Enregistrer les réglages » ne la concerne pas.
       */}
-      <CarteRepliable titre="Fond d'écran du site" resume="Le motif derrière toutes les pages">
-        <ImageSiteEditor
-          cle={IMAGE_FOND_SITE}
-          explication="Le motif qui habille toute la boutique, derrière les pages. Il est fixe — il ne défile pas —, adouci et recouvert d'un voile ivoire : un motif à pleine force avalerait les pétales qui tombent devant et ferait lutter chaque texte contre lui. Sans image, la boutique garde son fond ivoire."
-          intituleVide="Choisir un fond"
-          intitulePlein="Changer le fond"
-          apercu={(image) => (
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[--radius-md] border border-line">
-              <img src={image} alt="Fond d'écran du site" className="size-full object-cover brightness-[0.97] saturate-[0.72]" />
-              <div className="absolute inset-0 bg-ivory/72" />
-              {/* Une carte d'article posée dessus, pour juger du contraste
-                  comme on le verra sur la boutique. */}
-              <div className="absolute inset-x-6 bottom-4 rounded-[--radius-md] border border-line bg-white p-3 shadow-sm">
-                <p className="text-[13px] font-medium">Une fiche article</p>
-                <p className="mt-0.5 text-[12px] text-stone">5 000 FCFA</p>
-              </div>
-            </div>
-          )}
-        />
-      </CarteRepliable>
-
       <CarteRepliable
         titre="Photo d'arrière-plan de l'accueil"
         resume="Derrière le grand cadre de la page d'accueil"

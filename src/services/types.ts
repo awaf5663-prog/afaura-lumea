@@ -193,6 +193,14 @@ export interface DataSource {
    */
   updateProductVariants(id: string, variants: Product['variants']): Promise<void>;
 
+  /**
+   * Rattache un nuancier à une fiche, ou le détache avec `null`.
+   *
+   * Toutes les pièces n'en ont pas, et ne doivent pas en avoir un : un
+   * nuancier de voiles sur un flacon de parfum n'aide personne.
+   */
+  updateProductColorChart(id: string, colorChartId: string | null): Promise<void>;
+
   /*
    * Images de décor du site, rangées à part des réglages.
    *

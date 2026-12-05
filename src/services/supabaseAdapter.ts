@@ -1111,6 +1111,14 @@ export const supabaseAdapter: DataSource = {
     });
   },
 
+  async updateProductColorChart(id: string, colorChartId: string | null) {
+    await rest(`products?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ color_chart_id: colorChartId }),
+    });
+  },
+
   /*
    * Supabase n'est plus la source en service : la boutique est passée sur
    * Cloudflare. Ces trois méthodes existent pour que l'ancien chemin

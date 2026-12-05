@@ -534,6 +534,12 @@ export const localAdapter: DataSource = {
     await delay(undefined);
   },
 
+  async updateProductColorChart(id: string, colorChartId: string | null) {
+    const products = loadProducts().map((p) => (p.id === id ? { ...p, colorChartId } : p));
+    writeJson(STORAGE_KEYS.products, products);
+    await delay(undefined);
+  },
+
   /*
    * Sans serveur, les images de décor restent dans ce navigateur. C'est
    * la même règle que pour le reste du mode local : rien n'est partagé

@@ -11,8 +11,9 @@ import { useToast } from '@/src/hooks/useToast';
 import { formatFcfa } from '@/src/lib/format';
 import { uid } from '@/src/lib/orderNumber';
 import { CATEGORIES } from '@/src/data/seed';
+import { SERVICES } from '@/src/config/site';
 import { SERVICE_FEE_STRATEGIES, computeQuoteFromInput, describeStrategy } from '@/src/lib/pricing';
-import type { Grouping, PricingConfig } from '@/src/types';
+import type { Grouping, PricingConfig, ServiceRubric } from '@/src/types';
 
 /**
  * PARAMÈTRES → TARIFICATION
@@ -57,6 +58,14 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
 
   const setPricing = (patch: Partial<PricingConfig>) =>
     setDraft({ ...draft, pricing: { ...pricing, ...patch } });
+
+  /* Réglage arrivé après coup, comme les rayons dispensés : la clé peut
+     manquer sur une boutique installée avant lui. */
+  const rubriques: ServiceRubric[] = pricing.serviceRubrics ?? [];
+  const majRubrique = (index: number, patch: Partial<ServiceRubric>) =>
+    setPricing({
+      serviceRubrics: rubriques.map((r, i) => (i === index ? { ...r, ...patch } : r)),
+    });
 
 
   const enregistrer = async () => {
@@ -412,6 +421,156 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
               </li>
             ))}
           </ul>
+        </section>
+
+        {/* ── Rubriques de service ──────────────────────────── */}
+        <section className="mt-5 rounded-[--radius-lg] border border-line bg-white p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-[18px]">Rubriques de service</h3>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                setPricing({
+                  serviceRubrics: [
+                    ...rubriques,
+                    {
+                      id: uid(),
+                      service: SERVICES[0] ?? '',
+                      label: 'Nouvelle rubrique',
+                      delay: '',
+                      perKilo: null,
+                      flatFee: null,
+                      note: '',
+                      active: true,
+                    },
+                  ],
+                })
+              }
+            >
+              <Plus className="size-4" /> Rubrique
+            </Button>
+          </div>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-stone">
+            Ce que la page des services affiche pour chaque boutique : le délai, le tarif au kilo et
+            les frais. <strong className="font-medium text-ink">Un champ laissé vide n'est jamais
+            inventé</strong> — la page écrit « confirmé sur WhatsApp avant tout paiement » à la
+            place. Décochez une rubrique pour la préparer sans l'afficher.
+          </p>
+
+          <ul className="mt-4 space-y-3">
+            {rubriques.map((rubrique, index) => (
+              <li key={rubrique.id} className="rounded-[--radius-md] border border-line bg-cream/50 p-3.5">
+                <div className="flex items-start gap-2">
+                  <label className="min-w-0 flex-1 text-[11.5px] text-stone">
+                    Titre affiché
+                    <Input
+                      className="mt-1"
+                      value={rubrique.label}
+                      onChange={(e) => majRubrique(index, { label: e.target.value })}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    aria-label={`Supprimer ${rubrique.label}`}
+                    onClick={() =>
+                      setPricing({ serviceRubrics: rubriques.filter((_, i) => i !== index) })
+                    }
+                    className="press mt-[18px] grid size-10 shrink-0 place-items-center rounded-full bg-cream text-[#8a2f2f]"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
+                </div>
+
+                <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                  <label className="text-[11.5px] text-stone">
+                    Boutique
+                    <Select
+                      className="mt-1"
+                      value={rubrique.service}
+                      onChange={(e) => majRubrique(index, { service: e.target.value })}
+                    >
+                      {SERVICES.map((nom) => (
+                        <option key={nom} value={nom}>
+                          {nom}
+                        </option>
+                      ))}
+                    </Select>
+                  </label>
+                  <label className="text-[11.5px] text-stone">
+                    FCFA par kilo <span className="text-[10px]">(vide = à confirmer)</span>
+                    <Input
+                      className="mt-1"
+                      type="number"
+                      min={0}
+                      step={1}
+                      placeholder="À confirmer"
+                      value={rubrique.perKilo ?? ''}
+                      onChange={(e) =>
+                        majRubrique(index, {
+                          perKilo: e.target.value === '' ? null : Number(e.target.value),
+                        })
+                      }
+                    />
+                  </label>
+                  <label className="text-[11.5px] text-stone">
+                    Frais fixes <span className="text-[10px]">(vide = à confirmer)</span>
+                    <Input
+                      className="mt-1"
+                      type="number"
+                      min={0}
+                      step={1}
+                      placeholder="À confirmer"
+                      value={rubrique.flatFee ?? ''}
+                      onChange={(e) =>
+                        majRubrique(index, {
+                          flatFee: e.target.value === '' ? null : Number(e.target.value),
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+
+                <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                  <label className="text-[11.5px] text-stone">
+                    Délai annoncé <span className="text-[10px]">(vide = confirmé sur WhatsApp)</span>
+                    <Input
+                      className="mt-1"
+                      placeholder="15 jours max"
+                      value={rubrique.delay}
+                      onChange={(e) => majRubrique(index, { delay: e.target.value })}
+                    />
+                  </label>
+                  <label className="text-[11.5px] text-stone">
+                    Phrase sous le titre
+                    <Input
+                      className="mt-1"
+                      placeholder="Acheminement régulier par groupage."
+                      value={rubrique.note}
+                      onChange={(e) => majRubrique(index, { note: e.target.value })}
+                    />
+                  </label>
+                </div>
+
+                <label className="mt-3 flex cursor-pointer items-center gap-2 text-[12.5px] text-graphite">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-[#7E1E3C]"
+                    checked={rubrique.active}
+                    onChange={(e) => majRubrique(index, { active: e.target.checked })}
+                  />
+                  Afficher cette rubrique sur le site
+                </label>
+              </li>
+            ))}
+          </ul>
+
+          {rubriques.length === 0 && (
+            <p className="mt-4 rounded-[--radius-md] bg-cream px-3.5 py-3 text-[12.5px] text-stone">
+              Aucune rubrique : la page des services n'affiche aucune grille d'acheminement.
+            </p>
+          )}
         </section>
 
         {/* ── Devises ───────────────────────────────────────── */}

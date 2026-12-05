@@ -41,6 +41,17 @@ export function normalizePricing(raw: unknown): PricingConfig {
       ...(isObject(p.valuePercent) ? p.valuePercent : {}),
     },
     deliveryOptions: filled(p.deliveryOptions, DEFAULT_PRICING.deliveryOptions),
+    /*
+     * Les rubriques de service : comme les rayons sans frais, une liste
+     * VIDE est un choix. Une boutique qui les supprime toutes ne veut
+     * plus afficher de grille d'acheminement, et lui réinstaller celles
+     * du fichier de départ annulerait sa décision en silence. Absente,
+     * en revanche, la clé veut bien dire « réglages enregistrés avant
+     * l'arrivée de ce champ » : on reprend la liste de départ.
+     */
+    serviceRubrics: Array.isArray(p.serviceRubrics)
+      ? (p.serviceRubrics as PricingConfig['serviceRubrics'])
+      : (DEFAULT_PRICING.serviceRubrics ?? []),
     conversionRates: filled(p.conversionRates, DEFAULT_PRICING.conversionRates),
     defaultCurrency: filled(p.defaultCurrency, DEFAULT_PRICING.defaultCurrency),
     /*

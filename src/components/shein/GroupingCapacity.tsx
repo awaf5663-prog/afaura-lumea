@@ -26,7 +26,7 @@ export function GroupingCapacity({
     const repli = groupingWindow(null, settings);
     if (repli.phase === 'avant' || repli.phase === 'ouvert') {
       return (
-        <div className="rounded-[--radius-lg] border border-line bg-white p-5">
+        <div className="card-3d p-5">
           <p className="eyebrow inline-flex items-center gap-1.5">
             <CalendarClock className="size-3.5" /> Prochain groupage
           </p>
@@ -56,7 +56,7 @@ export function GroupingCapacity({
 
   if (!grouping) {
     return (
-      <div className="rounded-[--radius-lg] border border-line bg-white p-5">
+      <div className="card-3d p-5">
         <p className="eyebrow">Prochain groupage</p>
         <p className="mt-2 text-[14px] leading-relaxed text-graphite">
           Aucun départ n'est ouvert pour le moment. Envoyez votre demande : elle sera intégrée au
@@ -74,7 +74,7 @@ export function GroupingCapacity({
   const filledSegments = Math.round((rate / 100) * segments);
 
   return (
-    <div className="rounded-[--radius-lg] border border-line bg-white p-5">
+    <div className="card-3d p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="eyebrow inline-flex items-center gap-1.5">

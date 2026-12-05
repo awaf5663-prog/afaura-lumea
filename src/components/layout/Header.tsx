@@ -14,7 +14,9 @@ const NAV = [
   { to: '/', label: 'Accueil', exact: true },
   { to: '/boutique', label: 'Boutique' },
   { to: '/boutique?categorie=piece_unique', label: 'Pièce unique' },
-  { to: '/shein', label: 'Commande SHEIN' },
+  /* Le menu nommait une seule boutique — « Commande SHEIN » — alors que
+     la page en propose trois. Un intitulé qui vaut pour toutes. */
+  { to: '/shein', label: 'Commandes groupées' },
   { to: '/comment-ca-marche', label: 'Comment ça marche' },
   { to: '/guide-des-tailles', label: 'Guide des tailles' },
   { to: '/favoris', label: 'Mes favoris' },
@@ -74,8 +76,22 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
           scrolled ? 'border-b border-[#F4C7D3]/60 bg-[#FAF3F4]/95 backdrop-blur-xl shadow-xs' : 'bg-[#FAF3F4]/90 backdrop-blur-md',
         )}
       >
+        {/*
+          LA RANGÉE NE DÉPASSE PLUS.
+
+          Trois groupes se partagent la barre : la marque, le menu du
+          milieu, et les touches de droite. Aucun n'acceptait de rétrécir,
+          et la barre dépassait de onze pixels à 320 px comme de dix à
+          1 280 — assez pour donner au site entier une barre de défilement
+          horizontale, sur toutes les pages.
+
+          Les touches de droite ne rétrécissent pas (`shrink-0`) : ce sont
+          des cibles pour le pouce, les rogner les rendrait inatteignables.
+          C'est donc la marque qui cède, et son sous-titre qui se coupe —
+          le mot « AFAURA » reste entier.
+        */}
         <div className="container-page flex h-16 sm:h-20 items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               className="press -ml-2 grid size-10 place-items-center rounded-full text-[#3D1220] xl:hidden hover:bg-[#FCE8EE]/50"
@@ -86,17 +102,17 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
               <Menu className="size-5" />
             </button>
 
-            <Link to="/" className="flex items-center gap-2.5 group select-none" aria-label={`${BRAND.name} — accueil`}>
+            <Link to="/" className="flex min-w-0 items-center gap-2.5 group select-none" aria-label={`${BRAND.name} — accueil`}>
               <img
                 src={logo}
                 alt=""
                 className="size-8 sm:size-9 shrink-0 object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
               />
-              <span className="flex flex-col items-start text-left">
+              <span className="flex min-w-0 flex-col items-start text-left">
                 <span className="text-xl sm:text-2xl font-serif tracking-[0.16em] text-[#581127] font-bold leading-none">
                   AFAURA
                 </span>
-                <span className="text-[9px] tracking-[0.25em] uppercase text-[#8A6470] font-sans font-medium mt-0.5">
+                <span className="mt-0.5 max-w-full truncate text-[9px] font-sans font-medium uppercase tracking-[0.25em] text-[#8A6470]">
                   Espace Catalogue
                 </span>
               </span>
@@ -128,13 +144,13 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden xl:flex items-center gap-5" aria-label="Navigation principale">
+          <nav className="hidden min-w-0 xl:flex items-center gap-5" aria-label="Navigation principale">
             {NAV.map((item) => (
               <NavLink key={item.to} {...item} />
             ))}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {/* Quick Tracking Button */}
             <Link
               to="/suivi"

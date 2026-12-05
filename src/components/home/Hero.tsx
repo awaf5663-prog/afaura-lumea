@@ -61,12 +61,10 @@ export function Hero() {
         className={[
           'relative isolate overflow-hidden rounded-[26px] sm:rounded-[36px] text-white',
           'p-4 sm:p-8 lg:p-10',
-          'border border-[#E296A9]/40',
-          // Le relief : une ombre portée large, une ombre rapprochée, et
-          // un filet clair en haut — la lumière tombe d'en haut, le cadre
-          // se décolle de la page au lieu d'y être collé.
-          'shadow-[0_30px_60px_-18px_rgba(88,17,39,0.45),0_10px_24px_-10px_rgba(61,18,32,0.35),inset_0_1px_0_rgba(255,255,255,0.18)]',
-          'bg-gradient-to-br from-[#581127] via-[#7E1E3C] to-[#3D1220]',
+          // Le dégradé, le filet clair et les trois ombres : voir
+          // `.cadre-3d-bordeaux` dans index.css. La page des services
+          // porte le même cadre, et une seule définition pour les deux.
+          'cadre-3d-bordeaux',
         ].join(' ')}
       >
         {/* Photo d'arrière-plan, quand la boutique en a déposé une. */}

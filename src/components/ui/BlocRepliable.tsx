@@ -35,6 +35,7 @@ export function BlocRepliable({
   resume,
   icone,
   taille = 'rubrique',
+  relief = false,
   ouverteParDefaut = false,
   children,
 }: {
@@ -46,6 +47,13 @@ export function BlocRepliable({
   icone?: ReactNode;
   /** `rubrique` : une carte dans une grille. `section` : un pan de page. */
   taille?: 'rubrique' | 'section';
+  /**
+   * Posé sur une carte qui se décolle de la page, au lieu d'un simple
+   * filet. C'est la matière de la maison — voir `.card-3d` — et non une
+   * décoration de plus : une carte qui a une ombre se lit comme un objet
+   * qu'on peut prendre, donc comme quelque chose qui s'ouvre.
+   */
+  relief?: boolean;
   ouverteParDefaut?: boolean;
   children: ReactNode;
 }) {
@@ -57,11 +65,18 @@ export function BlocRepliable({
 
   return (
     <div
-      className={
+      className={[
+        relief ? 'card-3d overflow-hidden' : '',
         section
-          ? 'border-t border-line pt-6'
-          : 'rounded-[--radius-md] border border-mauve/20 bg-cream/70'
-      }
+          ? relief
+            ? 'px-5 py-4 sm:px-6 sm:py-5'
+            : 'border-t border-line pt-6'
+          : relief
+            ? ''
+            : 'rounded-[--radius-md] border border-mauve/20 bg-cream/70',
+      ]
+        .filter(Boolean)
+        .join(' ')}
     >
       <Titre className={section ? 'm-0' : 'm-0 text-[14px] font-medium'}>
         <button
@@ -72,6 +87,7 @@ export function BlocRepliable({
           className={[
             'press flex w-full cursor-pointer items-start gap-3 text-left',
             section ? 'py-1' : 'p-4',
+            relief && !section ? 'px-4 py-3.5' : '',
           ].join(' ')}
         >
           <span className="min-w-0 flex-1">
@@ -114,7 +130,11 @@ export function BlocRepliable({
         hidden={!ouverte}
         className={[
           ouverte ? '' : 'hidden',
-          section ? 'mt-5' : 'border-t border-mauve/15 px-4 py-3.5',
+          section
+            ? 'mt-5'
+            : relief
+              ? 'border-t border-[#F4C7D3]/60 px-4 py-3.5'
+              : 'border-t border-mauve/15 px-4 py-3.5',
         ].join(' ')}
       >
         {children}

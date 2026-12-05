@@ -289,7 +289,7 @@ const recapitulatif: LigneRecap[] = [
         pixels plus bas, et la cliente remplit sans jamais voir ce qu'elle paie.
       */}
       <div className="mx-auto max-w-3xl lg:mx-0 lg:max-w-none">
-        <p className="eyebrow">Commande SHEIN</p>
+        <p className="eyebrow">Commande groupée</p>
         <h1 className="mt-3 text-[32px] sm:text-[42px]">Transmettre mon panier</h1>
         <p className="mt-3 max-w-xl text-[15px] text-graphite">
           Un article = un bloc. Le lien suffit dans la plupart des cas ; le reste nous aide à commander
@@ -730,7 +730,14 @@ const recapitulatif: LigneRecap[] = [
                       className="mt-1 accent-[#8e2961]"
                     />
                     <span className="flex-1">
-                      <span className="flex items-baseline justify-between gap-3">
+                      {/*
+                        La mention « Tarif communiqué après validation »
+                        mesure 195 px et refusait de rétrécir : sur un
+                        écran de 320 px elle poussait toute la page de
+                        huit pixels. Elle passe à la ligne au lieu de
+                        forcer le passage.
+                      */}
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                         <span className="text-[15px] font-medium">{option.label}</span>
                         <span className="shrink-0 text-[13.5px] tabular-nums text-graphite">
                           {option.fee === null

@@ -76,6 +76,84 @@ export const DEFAULT_PRICING: PricingConfig = {
   defaultCurrency: 'EUR',
 
   /**
+   * ─────────────────────────────────────────────────────────────
+   *  LES RUBRIQUES DE SERVICE — valeurs de départ
+   * ─────────────────────────────────────────────────────────────
+   *  Elles étaient écrites en dur dans la page des services. Le jour où
+   *  TEMU est arrivé, il a fallu rouvrir le code pour une ligne de prix.
+   *  Elles se modifient maintenant depuis Administration → Tarification.
+   *
+   *  LES DÉLAIS REPRIS ICI SONT CEUX QUI FIGURAIENT DÉJÀ SUR LA PAGE.
+   *  Aucun n'a été inventé pour l'occasion, et ceux qui manquent restent
+   *  vides : la page dit alors « confirmé sur WhatsApp avant tout
+   *  paiement », ce qui est vrai, au lieu d'un chiffre qui ne le serait
+   *  peut-être pas.
+   */
+  serviceRubrics: [
+    {
+      id: 'shein-express',
+      service: 'SHEIN',
+      label: 'SHEIN Express',
+      delay: '15 jours max (2 semaines)',
+      perKilo: null,
+      flatFee: null,
+      note: 'Acheminement régulier par groupage.',
+      active: true,
+    },
+    {
+      id: 'alibaba-avion',
+      service: 'ALIBABA',
+      label: 'ALIBABA Fret Avion',
+      delay: '15 à 20 jours',
+      perKilo: null,
+      flatFee: null,
+      note: 'Idéal grossistes & commandes urgentes.',
+      active: true,
+    },
+    {
+      id: 'alibaba-maritime',
+      service: 'ALIBABA',
+      label: 'ALIBABA Fret Maritime',
+      delay: '2 à 3 mois maximum',
+      perKilo: null,
+      flatFee: null,
+      note: 'Ultra économique pour les gros volumes & cartons.',
+      active: true,
+    },
+    {
+      /*
+       * Les deux seuls montants au kilo que la boutique ait arrêtés à ce
+       * jour. Ils ne sont pas un tarif officiel figé : ils se changent
+       * depuis l'administration comme tout le reste.
+       */
+      id: 'temu-standard',
+      service: 'TEMU',
+      label: 'TEMU Standard',
+      delay: '',
+      perKilo: 9000,
+      flatFee: 1000,
+      note: 'Validation et achat de votre panier.',
+      active: true,
+    },
+    {
+      /*
+       * TEMU Express existe, mais ses montants ne sont pas encore
+       * arrêtés. La rubrique attend donc décochée : elle ne s'affiche
+       * pas sur le site, et il suffit de saisir ses deux chiffres dans
+       * l'administration puis de la cocher pour qu'elle apparaisse.
+       */
+      id: 'temu-express',
+      service: 'TEMU',
+      label: 'TEMU Express',
+      delay: '',
+      perKilo: null,
+      flatFee: null,
+      note: '',
+      active: false,
+    },
+  ],
+
+  /**
    * Rayons dispensés de frais de traitement en boutique.
    *
    * Les voiles et les glosses sont achetés par lots, pour la boutique, et

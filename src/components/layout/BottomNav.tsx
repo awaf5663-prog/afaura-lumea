@@ -1,21 +1,23 @@
-import { Heart, Home, PackageSearch, ShoppingBag, Sparkles, Store } from 'lucide-react';
-import { useCart } from '@/src/hooks/useCart';
-import { useFavoris } from '@/src/hooks/useFavoris';
+import { Home, PackageSearch, Sparkles, Store } from 'lucide-react';
 import { Link, useIsActive } from '@/src/lib/router';
 
+/*
+ * Quatre destinations, pas six.
+ *
+ * Favoris et panier vivaient ici ET dans l'en-tête, en double. Six
+ * pastilles sur une barre de 390 px, c'est 55 px chacune : on touche la
+ * voisine une fois sur trois. Ils restent en haut, où ils portent déjà
+ * leur compteur et où la main les trouve sans réfléchir.
+ */
 const ITEMS = [
   { to: '/', label: 'Accueil', icon: Home, exact: true },
   { to: '/boutique', label: 'Catalogue', icon: Store },
   { to: '/shein', label: 'Services', icon: Sparkles },
   { to: '/suivi', label: 'Suivi', icon: PackageSearch },
-  { to: '/favoris', label: 'Favoris', icon: Heart },
-  { to: '/panier', label: 'Panier', icon: ShoppingBag },
 ];
 
 /** Navigation basse : floating dock raffiné style Espace AFAURA */
 export function BottomNav() {
-  const { count, pulse } = useCart();
-  const { count: favoris } = useFavoris();
 
   return (
     <div className="fixed bottom-3 inset-x-0 z-[70] flex justify-center px-3 sm:px-4 pointer-events-none lg:hidden pb-[env(safe-area-inset-bottom,0px)]">
@@ -36,20 +38,7 @@ export function BottomNav() {
                   : 'text-[#FAF3F4]/80 hover:text-white'
               }`}
             >
-              <div className="relative">
-                <Icon className="size-4" strokeWidth={active ? 2.4 : 1.8} />
-                {to === '/panier' && count > 0 && (
-                  <span
-                    key={pulse}
-                    className="absolute -right-2 -top-1.5 grid size-3.5 place-items-center rounded-full bg-white text-[8.5px] font-bold text-[#581127]"
-                  >
-                    {count > 9 ? '9+' : count}
-                  </span>
-                )}
-                {to === '/favoris' && favoris > 0 && !active && (
-                  <span className="absolute -right-1 -top-1 size-2 rounded-full bg-[#E296A9] ring-1 ring-[#581127]" />
-                )}
-              </div>
+              <Icon className="size-4" strokeWidth={active ? 2.4 : 1.8} />
               {active && <span className="text-[11.5px]">{label}</span>}
             </Link>
           );

@@ -1,5 +1,6 @@
 import { Instagram, Mail, MapPin } from 'lucide-react';
-import logo from '@/src/assets/brand/logo-sombre.webp';
+import { IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
+import logoLivre from '@/src/assets/brand/logo-afaura.webp';
 import { PinterestIcon } from '@/src/components/ui/PinterestIcon';
 import { TikTokIcon } from '@/src/components/ui/TikTokIcon';
 import {
@@ -7,6 +8,7 @@ import {
   CONTACT_EMAIL,
   INSTAGRAM_HANDLE,
   PINTEREST_URL,
+  SERVICES_ET,
   TIKTOK_HANDLE,
 } from '@/src/config/site';
 import { useWhatsapp } from '@/src/hooks/useSettings';
@@ -31,7 +33,7 @@ const COLUMNS = [
   {
     title: 'Services',
     links: [
-      { to: '/shein', label: 'Groupages SHEIN & ALIBABA' },
+      { to: '/shein', label: `Groupages ${SERVICES_ET}` },
       { to: '/comment-ca-marche', label: 'Comment ça marche' },
       { to: '/guide-des-tailles', label: 'Guide des tailles' },
       { to: '/suivi', label: 'Suivre ma commande' },
@@ -42,6 +44,7 @@ const COLUMNS = [
 ];
 
 export function Footer() {
+  const logo = useSiteImage(IMAGE_LOGO) ?? logoLivre;
   const whatsapp = useWhatsapp();
   const contactHref = whatsapp.url('Bonjour, j’ai une question.');
 
@@ -50,9 +53,10 @@ export function Footer() {
       <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           {/*
-            Le logo de la boutique, dans sa version encre pour tenir sur le fond
-            clair. `drop-shadow` très légère : elle donne du relief au voile sans
-            le transformer en image brillante.
+            Le même logo que l'en-tête, et celui déposé depuis
+            l'administration s'il y en a un. Le bas de page gardait encore
+            l'ancien symbole sombre : la boutique se présentait donc avec
+            deux marques différentes sur la même page.
           */}
           <img
             src={logo}

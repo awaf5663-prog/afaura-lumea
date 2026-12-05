@@ -94,7 +94,9 @@ export function buildOrderMessage(order: Order): string {
 export function buildSheinMessage(request: SheinRequest): string {
   const isAlibaba = request.platform === 'alibaba';
   const isMixed = request.platform === 'mixed';
-  const platformLabel = isAlibaba ? 'ALIBABA' : isMixed ? 'SHEIN & ALIBABA' : 'SHEIN';
+  const platformLabel = isMixed
+    ? 'Plusieurs boutiques'
+    : (request.platform ?? 'shein').toUpperCase();
 
   const lines: string[] = [];
   lines.push(`Bonjour Espace AFAURA, voici ma demande de commande groupée ${platformLabel} (${request.requestNumber}).`);

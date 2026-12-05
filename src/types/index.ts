@@ -298,7 +298,14 @@ export interface SheinRequest {
   /** Code promo saisi par la cliente, tel quel. Vide = aucun. */
   promoCode: string;
   /** Plateforme visée : 'shein', 'alibaba' ou mixte 'mixed' (shein & alibaba). */
-  platform?: 'shein' | 'alibaba' | 'mixed';
+  /**
+   * La boutique d'origine des articles.
+   *
+   * `mixed` veut dire « plusieurs boutiques », pas « SHEIN + ALIBABA » :
+   * il y en a trois depuis que TEMU est arrivé, et le mot ne doit pas
+   * recommencer à en nommer deux.
+   */
+  platform?: 'shein' | 'alibaba' | 'temu' | 'mixed';
   /** Mode d'acheminement Alibaba si applicable : 'express_avion' ou 'fret_maritime'. */
   alibabaTransitMode?: 'express_avion' | 'fret_maritime';
   /** Total estimé en devises d'origine (USD par ex). */

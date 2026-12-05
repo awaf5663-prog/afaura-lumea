@@ -2,7 +2,7 @@ import { ArrowRight, Sparkles, ShieldCheck, Truck, Package, MessageCircle, Exter
 import symbole from '@/src/assets/brand/logo-afaura.webp';
 import heroImage from '@/src/assets/products/dentelle-noir-blanc.webp';
 import secondHeroImage from '@/src/assets/products/abaya-leopard-fauve.webp';
-import { WHATSAPP_NUMBER } from '@/src/config/site';
+import { SERVICES_ET, WHATSAPP_NUMBER } from '@/src/config/site';
 import { useOuvertureGroupage } from '@/src/hooks/useOuvertureGroupage';
 import { useProducts } from '@/src/hooks/useProducts';
 import { useSettings } from '@/src/hooks/useSettings';
@@ -136,7 +136,7 @@ export function Hero() {
                 {' '}
                 Voiles de soie de Médine, abayas raffinées, parfums et soins du corps.
               </span>{' '}
-              Commandez en FCFA ou confiez-nous vos commandes SHEIN &amp; ALIBABA.
+              Commandez en FCFA ou confiez-nous vos commandes {SERVICES_ET}.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
@@ -155,7 +155,7 @@ export function Hero() {
                 className="flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-3 text-[11px] font-semibold text-[#FCE8EE] backdrop-blur-md transition-all hover:bg-white/20 sm:px-5 sm:py-3.5 sm:text-xs"
               >
                 <Package className="size-4 text-[#F4C7D3]" />
-                <span>SHEIN &amp; ALIBABA</span>
+                <span>{SERVICES_ET}</span>
               </button>
             </div>
 
@@ -205,7 +205,7 @@ export function Hero() {
           <div className="flex flex-wrap items-center gap-2 text-white/95">
             <span className="size-2 animate-pulse rounded-full bg-emerald-400" />
             <span className="text-[11.5px] font-semibold text-[#FCE8EE] sm:text-xs">
-              Validation SHEIN &amp; ALIBABA au Sénégal
+              Validation {SERVICES_ET} au Sénégal
             </span>
             <span className="hidden text-white/60 sm:inline">·</span>
             <span className="hidden text-[11px] text-[#F4C7D3] sm:inline">

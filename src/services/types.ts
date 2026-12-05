@@ -36,7 +36,7 @@ export interface SheinDraft {
   /** Code promo saisi par la cliente. Vide = aucun. */
   promoCode: string;
   /** Plateforme visée : 'shein', 'alibaba' ou mixte 'mixed'. */
-  platform?: 'shein' | 'alibaba' | 'mixed';
+  platform?: 'shein' | 'alibaba' | 'temu' | 'mixed';
   /** Mode d'acheminement Alibaba si applicable : 'express_avion' ou 'fret_maritime'. */
   alibabaTransitMode?: 'express_avion' | 'fret_maritime';
   /** Total estimé en devises d'origine (USD par ex). */

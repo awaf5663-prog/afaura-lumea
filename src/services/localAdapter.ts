@@ -4,6 +4,7 @@ import {
   ORANGE_MONEY_NUMBER,
   PAYMENT_METHODS,
   WAVE_NUMBER,
+  WHATSAPP_GROUP_SUBTITLE,
   WHATSAPP_LINK,
   WHATSAPP_NUMBER,
 } from '@/src/config/site';
@@ -61,7 +62,7 @@ export function defaultSettings(): StoreSettings {
     whatsappGroupLink: '',
     whatsappGroupTitle: 'Communauté Privée WhatsApp AFAURA',
     whatsappGroupSubtitle:
-      'Rejoignez notre groupe pour découvrir les arrivages en avant-première, profiter des achats groupés SHEIN & ALIBABA au tarif grossiste et échanger en direct avec notre équipe.',
+      WHATSAPP_GROUP_SUBTITLE,
     whatsappGroupBadge: 'Groupe VIP & Grossistes',
     whatsappGroupActive: true,
     sheinUsdRate: 650,

@@ -1,4 +1,5 @@
 import { ArrowRight, CircleHelp, Globe, Info, Package, Plane, Ship, Sparkles } from 'lucide-react';
+import { SERVICES_ET, SERVICES_OU } from '@/src/config/site';
 import { GroupingCapacity } from '@/src/components/shein/GroupingCapacity';
 import { PromotionNotice } from '@/src/components/shein/PromotionNotice';
 import { HowItWorks } from '@/src/components/home/HowItWorks';
@@ -12,7 +13,7 @@ import { useRouter } from '@/src/lib/router';
 import { useSeo } from '@/src/lib/seo';
 
 const WHAT_WE_NEED = [
-  'Le lien de l’article (ou bouton « Partager » sur l’application SHEIN ou ALIBABA)',
+  `Le lien de l’article (ou bouton « Partager » sur l’application ${SERVICES_OU})`,
   'La taille, variante et couleur exactes',
   'La quantité souhaitée (à l’unité ou en gros pour Alibaba)',
   'Le prix affiché sur la plateforme (en FCFA, USD $ ou EUR €)',
@@ -26,9 +27,9 @@ export function SheinPage() {
   const pricing = settings?.pricing;
 
   useSeo({
-    title: 'Commandes Groupées SHEIN & ALIBABA — Espace AFAURA',
+    title: `Commandes Groupées ${SERVICES_ET} — Espace AFAURA`,
     description:
-      'Transmettez-nous vos articles SHEIN ou ALIBABA : validation officielle, groupage mutualisé, prise en charge de A à Z sans transitaire et livraison à Saint-Louis, Dakar, Thiès et Louga.',
+      `Transmettez-nous vos articles ${SERVICES_OU} : validation officielle, groupage mutualisé, prise en charge de A à Z sans transitaire et livraison à Saint-Louis, Dakar, Thiès et Louga.`,
   });
 
   return (
@@ -36,10 +37,10 @@ export function SheinPage() {
       <section className="container-page">
         <p className="eyebrow inline-flex items-center gap-1.5">
           <Sparkles className="size-3.5" />
-          Service de commande groupée officiel · SHEIN & ALIBABA
+          Service de commande groupée officiel · {SERVICES_ET}
         </p>
         <h1 className="mt-3 max-w-3xl text-[36px] leading-[1.06] sm:text-[52px]">
-          Tu choisis sur SHEIN ou ALIBABA. Nous, on s'occupe de TOUT.
+          Tu choisis sur {SERVICES_OU}. Nous, on s'occupe de TOUT.
         </h1>
         <p className="mt-5 max-w-2xl text-[15.5px] leading-relaxed text-graphite">
           Pas de carte bancaire internationale, pas de compte en devises, et surtout{' '}
@@ -50,7 +51,7 @@ export function SheinPage() {
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Button size="lg" onClick={() => navigate('/shein/demande')}>
-            Transmettre mon panier SHEIN / ALIBABA
+            Transmettre mon panier
             <ArrowRight className="size-4" />
           </Button>
           <Button size="lg" variant="secondary" onClick={() => navigate('/suivi')}>
@@ -58,7 +59,7 @@ export function SheinPage() {
           </Button>
         </div>
 
-        {/* Atouts clés SHEIN & ALIBABA */}
+        {/* Ce que chaque boutique veut dire, côté délai */}
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-[--radius-md] border border-mauve/20 bg-cream/70 p-4">
             <div className="flex items-center gap-2 text-[14px] font-medium text-rosedark">
@@ -87,6 +88,23 @@ export function SheinPage() {
             </div>
             <p className="mt-1 text-[12.5px] text-graphite">
               Ultra économique pour les gros volumes & cartons, délai 2 à 3 mois maximum.
+            </p>
+          </div>
+
+          {/*
+            TEMU. Aucun délai annoncé : la boutique en valide les paniers,
+            mais le temps d'acheminement n'est pas encore arrêté. Annoncer
+            un chiffre que la commande ne tiendrait pas coûterait plus
+            qu'une ligne prudente.
+          */}
+          <div className="rounded-[--radius-md] border border-mauve/20 bg-cream/70 p-4">
+            <div className="flex items-center gap-2 text-[14px] font-medium text-rosedark">
+              <Package className="size-4 text-brand" />
+              <span>TEMU</span>
+            </div>
+            <p className="mt-1 text-[12.5px] text-graphite">
+              Validation et achat de votre panier. Le délai vous est confirmé sur WhatsApp
+              <strong className="font-medium text-ink"> avant tout paiement</strong>.
             </p>
           </div>
         </div>

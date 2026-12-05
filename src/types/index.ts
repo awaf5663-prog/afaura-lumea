@@ -298,7 +298,14 @@ export interface SheinRequest {
   /** Code promo saisi par la cliente, tel quel. Vide = aucun. */
   promoCode: string;
   /** Plateforme visée : 'shein', 'alibaba' ou mixte 'mixed' (shein & alibaba). */
-  platform?: 'shein' | 'alibaba' | 'mixed';
+  /**
+   * La boutique d'origine des articles.
+   *
+   * `mixed` veut dire « plusieurs boutiques », pas « SHEIN + ALIBABA » :
+   * il y en a trois depuis que TEMU est arrivé, et le mot ne doit pas
+   * recommencer à en nommer deux.
+   */
+  platform?: 'shein' | 'alibaba' | 'temu' | 'mixed';
   /** Mode d'acheminement Alibaba si applicable : 'express_avion' ou 'fret_maritime'. */
   alibabaTransitMode?: 'express_avion' | 'fret_maritime';
   /** Total estimé en devises d'origine (USD par ex). */
@@ -340,6 +347,38 @@ export interface SheinDeliveryOption {
   type: 'pickup' | 'delivery';
 }
 
+/**
+ * UNE RUBRIQUE DE SERVICE — une façon de commander, et ce qu'elle coûte.
+ *
+ * « SHEIN Express », « ALIBABA Fret Maritime », « TEMU Standard »… Chaque
+ * boutique peut en avoir plusieurs, et la boutique en crée une nouvelle
+ * depuis Administration → Tarification sans qu'on remette le site en
+ * ligne. Elles étaient écrites en dur dans la page des services : le jour
+ * où TEMU est arrivé, il a fallu rouvrir le code pour une ligne de prix.
+ *
+ * TROIS CHAMPS PEUVENT ÊTRE VIDES, ET C'EST VOULU. Un délai, un tarif au
+ * kilo ou des frais non renseignés ne s'inventent pas : la page affiche
+ * « confirmé sur WhatsApp avant tout paiement » à la place. Mieux vaut
+ * une phrase prudente qu'un chiffre que la commande ne tiendrait pas.
+ */
+export interface ServiceRubric {
+  id: string;
+  /** La boutique concernée — une des valeurs de `SERVICES`. */
+  service: string;
+  /** Le titre affiché : « TEMU Standard », « ALIBABA Fret Avion »… */
+  label: string;
+  /** Délai annoncé, en toutes lettres. Vide = confirmé sur WhatsApp. */
+  delay: string;
+  /** FCFA par kilo. null = pas encore arrêté. */
+  perKilo: number | null;
+  /** Frais fixes en FCFA, comptés une fois. null = pas encore arrêté. */
+  flatFee: number | null;
+  /** Une phrase libre sous le titre. Facultative. */
+  note: string;
+  /** Décochée, la rubrique n'apparaît pas sur le site. */
+  active: boolean;
+}
+
 /** Identifiant de la stratégie de calcul des frais de traitement. */
 export type ServiceFeeStrategyId = 'item_tiers' | 'value_percent';
 
@@ -357,6 +396,13 @@ export interface PricingConfig {
   };
   /** Options de livraison propres au service SHEIN. */
   deliveryOptions: SheinDeliveryOption[];
+  /**
+   * Les rubriques de service et leurs tarifs d'acheminement.
+   *
+   * Facultatif : une boutique installée avant l'arrivée de ce champ n'a
+   * pas la clé, et reprend la liste de départ.
+   */
+  serviceRubrics?: ServiceRubric[];
   /**
    * Taux de conversion vers le FCFA. XOF = 1.
    * EUR = 655,957 (parité fixe officielle du franc CFA).

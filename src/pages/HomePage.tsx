@@ -41,7 +41,10 @@ export function HomePage() {
           voir tout de suite qu'on ne vend pas que des voiles. */}
       <Rayons products={products} />
       <FeaturedProducts products={products} loading={loading} />
-      <HowItWorks />
+      {/* Les quatre étapes se replient : 1 252 pixels sur un téléphone,
+          pour une explication qu'une cliente fidèle a déjà lue. Le titre
+          et la flèche restent, le texte aussi — pour les moteurs. */}
+      <HowItWorks repliable />
       <GroupingSection />
       <section className="container-page mt-20">
         <WhatsAppCommunityCard />

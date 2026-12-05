@@ -1,5 +1,7 @@
 import { BadgeCheck, CreditCard, MessageCircle, PackageCheck, ShoppingBag, Sparkles, Truck } from 'lucide-react';
+import { BlocRepliable } from '@/src/components/ui/BlocRepliable';
 import { Reveal } from '@/src/components/ui/Reveal';
+import { SERVICES_OU } from '@/src/config/site';
 import { cn } from '@/src/lib/cn';
 
 const STORE_STEPS = [
@@ -9,14 +11,54 @@ const STORE_STEPS = [
   { icon: Truck, title: 'Je reçois', text: 'La pièce part au prochain groupage, puis livraison ou retrait.' },
 ];
 
+/*
+ * Les étapes du groupage. Elles ne nomment plus une seule boutique :
+ * la colonne s'appelait « Commande SHEIN » et la première étape « Je
+ * choisis sur SHEIN » alors que la boutique en valide trois. Les noms
+ * viennent de `SERVICES`, écrits une seule fois dans la configuration.
+ */
 const SHEIN_STEPS = [
-  { icon: Sparkles, title: 'Je choisis sur SHEIN', text: 'Je fais mon repérage tranquillement sur l’application.' },
+  { icon: Sparkles, title: 'Je choisis ma boutique', text: `Je fais mon repérage tranquillement sur ${SERVICES_OU}.` },
   { icon: MessageCircle, title: 'Je transmets', text: 'Lien, taille, couleur, quantité — le formulaire fait le reste.' },
   { icon: CreditCard, title: 'Je paie le montant confirmé', text: 'Vous recevez le total en FCFA avant de payer quoi que ce soit.' },
   { icon: PackageCheck, title: 'Je reçois au groupage', text: 'La commande part avec le prochain départ, suivi communiqué.' },
 ];
 
-export function HowItWorks({ variant = 'both' }: { variant?: 'both' | 'store' | 'shein' }) {
+export function HowItWorks({
+  variant = 'both',
+  repliable = false,
+}: {
+  variant?: 'both' | 'store' | 'shein';
+  /**
+   * Replié, le bloc ne montre que son titre et sa flèche.
+   *
+   * Les quatre étapes coûtaient 1 252 pixels sur l'accueil et 688 sur la
+   * page des services — pour une explication qu'une habituée a déjà lue.
+   * Elle reste à une pression, et dans la page pour les moteurs.
+   */
+  repliable?: boolean;
+}) {
+  const colonnes = (
+    <div className={cn('grid gap-12', variant === 'both' && 'lg:grid-cols-2 lg:gap-16')}>
+      {variant !== 'shein' && <StepColumn label="Boutique Afaura Luméa" steps={STORE_STEPS} />}
+      {variant !== 'store' && <StepColumn label="Commande groupée" steps={SHEIN_STEPS} accent />}
+    </div>
+  );
+
+  if (repliable) {
+    return (
+      <section id="comment" className="container-page mt-16">
+        <BlocRepliable
+          taille="section"
+          titre="Comment ça marche"
+          resume="Deux façons de commander, aucune mauvaise surprise. Appuyez pour voir les étapes."
+        >
+          {colonnes}
+        </BlocRepliable>
+      </section>
+    );
+  }
+
   return (
     <section id="comment" className="container-page mt-24">
       <Reveal>
@@ -26,10 +68,7 @@ export function HowItWorks({ variant = 'both' }: { variant?: 'both' | 'store' | 
         </h2>
       </Reveal>
 
-      <div className={cn('mt-10 grid gap-12', variant === 'both' && 'lg:grid-cols-2 lg:gap-16')}>
-        {variant !== 'shein' && <StepColumn label="Boutique Afaura Luméa" steps={STORE_STEPS} />}
-        {variant !== 'store' && <StepColumn label="Commande SHEIN" steps={SHEIN_STEPS} accent />}
-      </div>
+      <div className="mt-10">{colonnes}</div>
     </section>
   );
 }

@@ -103,6 +103,34 @@ export const SITE_URL: string = reglage(
 );
 
 /**
+ * ─────────────────────────────────────────────────────────────
+ *  LES BOUTIQUES QUE NOUS COMMANDONS POUR VOUS
+ * ─────────────────────────────────────────────────────────────
+ *  Écrites ICI, une seule fois.
+ *
+ *  Le couple « SHEIN & ALIBABA » était recopié à la main dans une
+ *  vingtaine d'endroits. Le jour où un troisième service est arrivé, il
+ *  a fallu les retrouver tous — et celui qu'on oublie annonce encore
+ *  deux services là où la boutique en rend trois.
+ *
+ *  L'ordre est celui de l'ancienneté dans la boutique : il décide de
+ *  l'affichage partout.
+ */
+export const SERVICES: readonly string[] = ['SHEIN', 'ALIBABA', 'TEMU'];
+
+/** « SHEIN, ALIBABA & TEMU » — pour un titre ou une phrase. */
+export const SERVICES_ET: string =
+  SERVICES.length < 2
+    ? (SERVICES[0] ?? '')
+    : `${SERVICES.slice(0, -1).join(', ')} & ${SERVICES[SERVICES.length - 1]}`;
+
+/** « SHEIN, ALIBABA ou TEMU » — quand la cliente n'en choisit qu'un. */
+export const SERVICES_OU: string =
+  SERVICES.length < 2
+    ? (SERVICES[0] ?? '')
+    : `${SERVICES.slice(0, -1).join(', ')} ou ${SERVICES[SERVICES.length - 1]}`;
+
+/**
  * Lien d'invitation au groupe privé WhatsApp (VIP & Grossistes).
  *
  * AUCUN lien de repli. Il y en avait un, écrit en dur, et il n'était pas
@@ -117,7 +145,7 @@ export const WHATSAPP_GROUP_LINK: string = reglage(env.VITE_WHATSAPP_GROUP_LINK,
 export const WHATSAPP_GROUP_TITLE: string =
   "Communauté Privée WhatsApp AFAURA";
 export const WHATSAPP_GROUP_SUBTITLE: string =
-  "Rejoignez notre groupe pour découvrir les arrivages en avant-première, profiter des achats groupés SHEIN & ALIBABA au tarif grossiste et échanger en direct avec notre équipe.";
+  `Rejoignez notre groupe pour découvrir les arrivages en avant-première, profiter des achats groupés ${SERVICES_ET} au tarif grossiste et échanger en direct avec notre équipe.`;
 export const WHATSAPP_GROUP_BADGE: string = "Groupe VIP & Grossistes";
 
 /** Taux de conversion USD -> FCFA par défaut pour les estimations de paniers. */
@@ -131,7 +159,7 @@ export const BRAND = {
    * Une phrase = tout le concept. Affichée dans le hero.
    */
   pitch:
-    "Voiles d'exception, soies de Médine, jerseys frisés, abayas, soins et beauté — et service officiel de validation & groupage SHEIN et ALIBABA. Commandé pour vous, sans chercher de transitaire, et livré sur Saint-Louis, Dakar, Thiès et Louga.",
+    `Voiles d'exception, soies de Médine, jerseys frisés, abayas, soins et beauté — et service officiel de validation & groupage ${SERVICES_ET}. Commandé pour vous, sans chercher de transitaire, et livré sur Saint-Louis, Dakar, Thiès et Louga.`,
   city: "Saint-Louis, Sénégal",
   currency: "FCFA",
 } as const;

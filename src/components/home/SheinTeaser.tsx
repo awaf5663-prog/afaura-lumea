@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { SERVICES_ET, SERVICES_OU } from '@/src/config/site';
 import { Button } from '@/src/components/ui/Button';
 import { Reveal } from '@/src/components/ui/Reveal';
 import { useRouter } from '@/src/lib/router';
@@ -11,10 +12,10 @@ export function SheinTeaser() {
       <Reveal>
         <div className="overflow-hidden rounded-[--radius-xl] bg-rosedark px-6 py-12 text-ivory sm:px-12 sm:py-16">
           <p className="text-[11px] uppercase tracking-[0.2em] text-ivory/60">
-            Service de commande groupée · SHEIN & ALIBABA
+            Service de commande groupée · {SERVICES_ET}
           </p>
           <h2 className="mt-4 max-w-2xl text-[30px] text-ivory sm:text-[40px]">
-            Tu as repéré des articles sur SHEIN ou ALIBABA ? Envoie-les-nous.
+            Tu as repéré des articles sur {SERVICES_OU} ? Envoie-les-nous.
           </h2>
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ivory/75">
             Tu nous transmets les liens, tailles et couleurs. On vérifie la disponibilité, on te donne
@@ -27,7 +28,7 @@ export function SheinTeaser() {
               variant="light"
               onClick={() => navigate('/shein')}
             >
-              Transmettre mon panier SHEIN / ALIBABA
+              Transmettre mon panier
               <ArrowRight className="size-4" />
             </Button>
             <Button

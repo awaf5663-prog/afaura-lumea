@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useSettings } from '@/src/hooks/useSettings';
 import { useToast } from '@/src/hooks/useToast';
 import {
+  SERVICES_ET,
   WHATSAPP_GROUP_BADGE,
   WHATSAPP_GROUP_LINK,
   WHATSAPP_GROUP_SUBTITLE,
@@ -131,7 +132,7 @@ export function WhatsAppCommunityCard({ compact = false, className = '' }: Whats
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="size-1 rounded-full bg-emerald-400" />
-              Commandes groupées SHEIN & ALIBABA
+              Commandes groupées {SERVICES_ET}
             </span>
           </div>
         </div>

@@ -2,7 +2,7 @@ import { ArrowRight, Sparkles, ShieldCheck, Truck, Package, MessageCircle, Exter
 import symbole from '@/src/assets/brand/logo-afaura.webp';
 import heroImage from '@/src/assets/products/dentelle-noir-blanc.webp';
 import secondHeroImage from '@/src/assets/products/abaya-leopard-fauve.webp';
-import { WHATSAPP_NUMBER } from '@/src/config/site';
+import { SERVICES_ET, WHATSAPP_NUMBER } from '@/src/config/site';
 import { useOuvertureGroupage } from '@/src/hooks/useOuvertureGroupage';
 import { useProducts } from '@/src/hooks/useProducts';
 import { useSettings } from '@/src/hooks/useSettings';
@@ -61,12 +61,10 @@ export function Hero() {
         className={[
           'relative isolate overflow-hidden rounded-[26px] sm:rounded-[36px] text-white',
           'p-4 sm:p-8 lg:p-10',
-          'border border-[#E296A9]/40',
-          // Le relief : une ombre portée large, une ombre rapprochée, et
-          // un filet clair en haut — la lumière tombe d'en haut, le cadre
-          // se décolle de la page au lieu d'y être collé.
-          'shadow-[0_30px_60px_-18px_rgba(88,17,39,0.45),0_10px_24px_-10px_rgba(61,18,32,0.35),inset_0_1px_0_rgba(255,255,255,0.18)]',
-          'bg-gradient-to-br from-[#581127] via-[#7E1E3C] to-[#3D1220]',
+          // Le dégradé, le filet clair et les trois ombres : voir
+          // `.cadre-3d-bordeaux` dans index.css. La page des services
+          // porte le même cadre, et une seule définition pour les deux.
+          'cadre-3d-bordeaux',
         ].join(' ')}
       >
         {/* Photo d'arrière-plan, quand la boutique en a déposé une. */}
@@ -87,11 +85,32 @@ export function Hero() {
               src={fond}
               alt=""
               aria-hidden
-              className="animate-fade absolute inset-0 -z-10 size-full scale-105 object-cover blur-[3px] brightness-[0.62]"
+              className="animate-fade absolute inset-0 -z-10 size-full scale-105 object-cover blur-[3px] brightness-[0.55]"
             />
+            {/*
+              La teinte de la maison, posée plus légèrement qu'avant du
+              côté de la photo : elle était à 0,82 / 0,70 / 0,86 partout,
+              ce qui noyait la photo sans garantir le texte pour autant.
+            */}
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(88,17,39,0.82),rgba(126,30,60,0.70)_45%,rgba(61,18,32,0.86))]"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(88,17,39,0.74),rgba(126,30,60,0.48)_55%,rgba(61,18,32,0.80))]"
+            />
+            {/*
+              LE VOILE DU TEXTE — là où il y a de l'écriture, et seulement là.
+
+              Un voile uniforme a un défaut : pour garantir le titre sur
+              une photo claire, il faut l'épaissir partout, et la photo
+              disparaît. Celui-ci est sombre à l'endroit exact où se tient
+              le texte — en haut sur téléphone, à gauche dès l'ordinateur,
+              là où la colonne de texte se range — et transparent du côté
+              des deux pièces en vitrine. Le titre gagne en lisibilité, la
+              photo se voit mieux : les deux à la fois, pas l'un contre
+              l'autre.
+            */}
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(28,8,15,0.58),rgba(28,8,15,0.34)_52%,rgba(28,8,15,0)_82%)] lg:bg-[linear-gradient(to_right,rgba(28,8,15,0.58),rgba(28,8,15,0.30)_55%,rgba(28,8,15,0)_78%)]"
             />
           </>
         )}
@@ -128,7 +147,7 @@ export function Hero() {
               <span className="font-semibold text-[#FCE8EE]">l'Espace AFAURA</span>
             </h1>
 
-            <p className="mb-5 max-w-lg text-[13.5px] font-light leading-relaxed text-[#FCE8EE]/95 drop-shadow-xs sm:mb-7 sm:text-base">
+            <p className="mb-5 max-w-lg text-[13.5px] font-light leading-relaxed text-[#FCE8EE] drop-shadow-sm sm:mb-7 sm:text-base">
               Maison de confection &amp; sélection modeste.
               {/* Le détail des rayons passe en seconde ligne sur téléphone :
                   la phrase reste vraie, elle tient en trois lignes au lieu de cinq. */}
@@ -136,7 +155,7 @@ export function Hero() {
                 {' '}
                 Voiles de soie de Médine, abayas raffinées, parfums et soins du corps.
               </span>{' '}
-              Commandez en FCFA ou confiez-nous vos commandes SHEIN &amp; ALIBABA.
+              Commandez en FCFA ou confiez-nous vos commandes {SERVICES_ET}.
             </p>
 
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
@@ -155,7 +174,7 @@ export function Hero() {
                 className="flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-3 text-[11px] font-semibold text-[#FCE8EE] backdrop-blur-md transition-all hover:bg-white/20 sm:px-5 sm:py-3.5 sm:text-xs"
               >
                 <Package className="size-4 text-[#F4C7D3]" />
-                <span>SHEIN &amp; ALIBABA</span>
+                <span>{SERVICES_ET}</span>
               </button>
             </div>
 
@@ -205,7 +224,7 @@ export function Hero() {
           <div className="flex flex-wrap items-center gap-2 text-white/95">
             <span className="size-2 animate-pulse rounded-full bg-emerald-400" />
             <span className="text-[11.5px] font-semibold text-[#FCE8EE] sm:text-xs">
-              Validation SHEIN &amp; ALIBABA au Sénégal
+              Validation {SERVICES_ET} au Sénégal
             </span>
             <span className="hidden text-white/60 sm:inline">·</span>
             <span className="hidden text-[11px] text-[#F4C7D3] sm:inline">

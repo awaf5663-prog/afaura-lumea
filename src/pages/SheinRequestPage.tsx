@@ -74,7 +74,7 @@ export function SheinRequestPage() {
   const currencies = useMemo(() => Object.keys(pricing?.conversionRates ?? { XOF: 1 }), [pricing]);
   const defaultCurrency = pricing?.defaultCurrency ?? 'XOF';
 
-  const [platform, setPlatform] = useState<'shein' | 'alibaba' | 'mixed'>('shein');
+  const [platform, setPlatform] = useState<'shein' | 'alibaba' | 'temu' | 'mixed'>('shein');
   const [alibabaTransitMode, setAlibabaTransitMode] = useState<'express_avion' | 'fret_maritime'>('express_avion');
   const [usdAmount, setUsdAmount] = useState('');
   const [city, setCity] = useState('Saint-Louis');
@@ -209,7 +209,7 @@ export function SheinRequestPage() {
       const noteParts = [
         note.trim(),
         `Ville de livraison : ${city}`,
-      platform !== 'shein'
+      platform === 'alibaba' || platform === 'mixed'
         ? `Acheminement Alibaba : ${
             alibabaTransitMode === 'express_avion'
               ? 'Fret Express Avion (15-20j)'
@@ -231,7 +231,8 @@ export function SheinRequestPage() {
       isStudent,
       promoCode,
       platform,
-      alibabaTransitMode: platform !== 'shein' ? alibabaTransitMode : undefined,
+      alibabaTransitMode:
+        platform === 'alibaba' || platform === 'mixed' ? alibabaTransitMode : undefined,
       currencyAmount: usdAmount ? parseFloat(usdAmount) : null,
       usdRateApplied: usdRate,
       items: items.filter((item) => item.productUrl.trim() || item.reference.trim()),
@@ -265,7 +266,7 @@ const recapitulatif: LigneRecap[] = [
   { label: 'Téléphone', value: prettyPhone(phone) || '—', cle: true },
   {
     label: 'Plateforme',
-    value: platform === 'shein' ? 'SHEIN' : platform === 'alibaba' ? 'ALIBABA' : 'SHEIN & ALIBABA',
+    value: platform === 'mixed' ? 'Plusieurs boutiques' : platform.toUpperCase(),
   },
   { label: 'Ville', value: city },
   { label: 'Livraison', value: optionLivraison?.label ?? '—' },
@@ -288,7 +289,7 @@ const recapitulatif: LigneRecap[] = [
         pixels plus bas, et la cliente remplit sans jamais voir ce qu'elle paie.
       */}
       <div className="mx-auto max-w-3xl lg:mx-0 lg:max-w-none">
-        <p className="eyebrow">Commande SHEIN</p>
+        <p className="eyebrow">Commande groupée</p>
         <h1 className="mt-3 text-[32px] sm:text-[42px]">Transmettre mon panier</h1>
         <p className="mt-3 max-w-xl text-[15px] text-graphite">
           Un article = un bloc. Le lien suffit dans la plupart des cas ; le reste nous aide à commander
@@ -310,7 +311,7 @@ const recapitulatif: LigneRecap[] = [
 
         <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-start lg:gap-14">
           <div>
-            {/* 1. Choix de la plateforme : SHEIN / ALIBABA / MIXTE */}
+            {/* 1. Choix de la boutique d'origine */}
             <section className="mt-8 rounded-[--radius-lg] border border-mauve/25 bg-gradient-to-br from-cream/90 via-blush/25 to-cream/80 p-5 shadow-xs">
               <div className="flex items-center gap-2">
                 <Sparkles className="size-4 text-brand" />
@@ -321,7 +322,7 @@ const recapitulatif: LigneRecap[] = [
                 le fret sans transitaire tiers.
               </p>
 
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                 <button
                   type="button"
                   onClick={() => setPlatform('shein')}
@@ -354,6 +355,29 @@ const recapitulatif: LigneRecap[] = [
                   <span className="mt-1 text-[11.5px] text-stone">Grossiste & lots usine</span>
                 </button>
 
+                {/*
+                  TEMU. Aucun délai n'est annoncé ici : la boutique en
+                  valide les paniers, mais le temps d'acheminement n'est
+                  pas encore arrêté. Mieux vaut le confirmer sur WhatsApp
+                  que d'afficher un chiffre inventé que la commande ne
+                  tiendrait pas.
+                */}
+                <button
+                  type="button"
+                  onClick={() => setPlatform('temu')}
+                  className={`press flex flex-col items-start rounded-[--radius-md] border p-3 text-left transition ${
+                    platform === 'temu'
+                      ? 'border-[#ff6a00] bg-orange-50/60 shadow-xs ring-2 ring-orange-500/20'
+                      : 'border-line bg-white/70 hover:bg-white'
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between">
+                    <span className="font-semibold text-[14px] text-[#c94d00]">TEMU</span>
+                    {platform === 'temu' && <Check className="size-4 text-[#c94d00]" />}
+                  </div>
+                  <span className="mt-1 text-[11.5px] text-stone">Délai confirmé sur WhatsApp</span>
+                </button>
+
                 <button
                   type="button"
                   onClick={() => setPlatform('mixed')}
@@ -364,10 +388,10 @@ const recapitulatif: LigneRecap[] = [
                   }`}
                 >
                   <div className="flex w-full items-center justify-between">
-                    <span className="font-semibold text-[14px] text-mauve">Mixte (2 en 1)</span>
+                    <span className="font-semibold text-[14px] text-mauve">Plusieurs boutiques</span>
                     {platform === 'mixed' && <Check className="size-4 text-mauve" />}
                   </div>
-                  <span className="mt-1 text-[11.5px] text-stone">Articles Shein + Alibaba</span>
+                  <span className="mt-1 text-[11.5px] text-stone">Articles de deux boutiques ou plus</span>
                 </button>
               </div>
 
@@ -706,7 +730,14 @@ const recapitulatif: LigneRecap[] = [
                       className="mt-1 accent-[#8e2961]"
                     />
                     <span className="flex-1">
-                      <span className="flex items-baseline justify-between gap-3">
+                      {/*
+                        La mention « Tarif communiqué après validation »
+                        mesure 195 px et refusait de rétrécir : sur un
+                        écran de 320 px elle poussait toute la page de
+                        huit pixels. Elle passe à la ligne au lieu de
+                        forcer le passage.
+                      */}
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                         <span className="text-[15px] font-medium">{option.label}</span>
                         <span className="shrink-0 text-[13.5px] tabular-nums text-graphite">
                           {option.fee === null

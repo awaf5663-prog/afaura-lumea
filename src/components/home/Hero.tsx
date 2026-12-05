@@ -87,11 +87,32 @@ export function Hero() {
               src={fond}
               alt=""
               aria-hidden
-              className="animate-fade absolute inset-0 -z-10 size-full scale-105 object-cover blur-[3px] brightness-[0.62]"
+              className="animate-fade absolute inset-0 -z-10 size-full scale-105 object-cover blur-[3px] brightness-[0.55]"
             />
+            {/*
+              La teinte de la maison, posée plus légèrement qu'avant du
+              côté de la photo : elle était à 0,82 / 0,70 / 0,86 partout,
+              ce qui noyait la photo sans garantir le texte pour autant.
+            */}
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(88,17,39,0.82),rgba(126,30,60,0.70)_45%,rgba(61,18,32,0.86))]"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(88,17,39,0.74),rgba(126,30,60,0.48)_55%,rgba(61,18,32,0.80))]"
+            />
+            {/*
+              LE VOILE DU TEXTE — là où il y a de l'écriture, et seulement là.
+
+              Un voile uniforme a un défaut : pour garantir le titre sur
+              une photo claire, il faut l'épaissir partout, et la photo
+              disparaît. Celui-ci est sombre à l'endroit exact où se tient
+              le texte — en haut sur téléphone, à gauche dès l'ordinateur,
+              là où la colonne de texte se range — et transparent du côté
+              des deux pièces en vitrine. Le titre gagne en lisibilité, la
+              photo se voit mieux : les deux à la fois, pas l'un contre
+              l'autre.
+            */}
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(28,8,15,0.58),rgba(28,8,15,0.34)_52%,rgba(28,8,15,0)_82%)] lg:bg-[linear-gradient(to_right,rgba(28,8,15,0.58),rgba(28,8,15,0.30)_55%,rgba(28,8,15,0)_78%)]"
             />
           </>
         )}
@@ -128,7 +149,7 @@ export function Hero() {
               <span className="font-semibold text-[#FCE8EE]">l'Espace AFAURA</span>
             </h1>
 
-            <p className="mb-5 max-w-lg text-[13.5px] font-light leading-relaxed text-[#FCE8EE]/95 drop-shadow-xs sm:mb-7 sm:text-base">
+            <p className="mb-5 max-w-lg text-[13.5px] font-light leading-relaxed text-[#FCE8EE] drop-shadow-sm sm:mb-7 sm:text-base">
               Maison de confection &amp; sélection modeste.
               {/* Le détail des rayons passe en seconde ligne sur téléphone :
                   la phrase reste vraie, elle tient en trois lignes au lieu de cinq. */}

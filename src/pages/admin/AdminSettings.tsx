@@ -11,6 +11,7 @@ import { AlertEditor } from '@/src/components/admin/AlertEditor';
 import { ReviewEditor } from '@/src/components/admin/ReviewEditor';
 import { FaqEditor } from '@/src/components/admin/FaqEditor';
 import { ImageSiteEditor } from '@/src/components/admin/ImageSiteEditor';
+import { VoixAccueilEditor } from '@/src/components/admin/VoixAccueilEditor';
 import { GroupeWhatsappEditor } from '@/src/components/admin/GroupeWhatsappEditor';
 import { IMAGE_ACCUEIL, IMAGE_HISTOIRE, IMAGE_LOGO } from '@/src/hooks/useSiteImage';
 import { normalizePhone } from '@/src/lib/format';
@@ -348,11 +349,19 @@ export function AdminSettings() {
               <img
                 src={image}
                 alt="Arrière-plan de l'accueil"
-                className="size-full scale-105 object-cover blur-[3px] brightness-[0.62]"
+                className="size-full scale-105 object-cover blur-[3px] brightness-[0.55]"
               />
               <div
                 aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(135deg,rgba(88,17,39,0.82),rgba(126,30,60,0.70)_45%,rgba(61,18,32,0.86))]"
+                className="absolute inset-0 bg-[linear-gradient(135deg,rgba(88,17,39,0.74),rgba(126,30,60,0.48)_55%,rgba(61,18,32,0.80))]"
+              />
+              {/* Le voile du texte, comme sur le site. Sans lui, cet
+                  aperçu montrait une photo plus claire que la vraie : la
+                  boutique choisissait d'après une image qu'aucune
+                  cliente ne verrait. */}
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-[linear-gradient(to_right,rgba(28,8,15,0.58),rgba(28,8,15,0.30)_55%,rgba(28,8,15,0)_78%)]"
               />
               <p className="absolute inset-x-0 bottom-0 p-3 font-serif text-[15px] text-white">
                 Bienvenue sur l'Espace AFAURA
@@ -360,6 +369,18 @@ export function AdminSettings() {
             </div>
           )}
         />
+      </CarteRepliable>
+
+      {/*
+        La voix d'accueil s'enregistre elle aussi par son propre chemin :
+        comme les photos, le bouton « Enregistrer les réglages » ne la
+        concerne pas.
+      */}
+      <CarteRepliable
+        titre="Voix d'accueil"
+        resume="Jouée à l'ouverture du site, pendant que le nom s'écrit"
+      >
+        <VoixAccueilEditor />
       </CarteRepliable>
 
       <CarteRepliable titre="Logo de la boutique" resume="En-tête du site et pastille de l'accueil">

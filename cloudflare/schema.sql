@@ -222,6 +222,20 @@ create table if not exists site_images (
   updated_at text not null
 );
 
+-- ── Sons du site ───────────────────────────────────────────────────────
+--  La voix d'accueil, déposée depuis l'administration. Table à part des
+--  images pour la même raison qu'elles sont à part des réglages : seule
+--  la page qui la joue la télécharge, et jamais les autres.
+--
+--  Le contrôle `data:audio/%` est un second rideau derrière celui du
+--  Worker : si jamais une méthode oubliait de vérifier le type, c'est
+--  ici que « data:text/html;... » serait refusé.
+create table if not exists site_sons (
+  cle        text primary key check (length(cle) between 1 and 40),
+  data       text not null check (data like 'data:audio/%'),
+  updated_at text not null
+);
+
 -- ── Fréquentation ──────────────────────────────────────────────────────
 create table if not exists visits (
   id         text primary key,

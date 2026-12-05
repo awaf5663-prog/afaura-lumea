@@ -560,6 +560,20 @@ export const localAdapter: DataSource = {
     await delay(undefined);
   },
 
+  async getSiteSon(cle: string) {
+    return delay(readJson<string | null>(`lumea.son.${cle}`, null));
+  },
+
+  async saveSiteSon(cle: string, son: string) {
+    writeJson(`lumea.son.${cle}`, son);
+    await delay(undefined);
+  },
+
+  async deleteSiteSon(cle: string) {
+    writeJson(`lumea.son.${cle}`, null);
+    await delay(undefined);
+  },
+
   async getAlertSettings() {
     return delay(
       readJson<AlertSettings>(STORAGE_KEYS.alerts, {

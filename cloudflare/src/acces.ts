@@ -72,6 +72,15 @@ export const ACCES: Record<string, Exigence> = {
   saveSiteImage: 'boutique',
   deleteSiteImage: 'boutique',
 
+  // ── Les sons du site ─────────────────────────────────────────────────
+  //  Même règle que les images, et pour la même raison : une visiteuse
+  //  doit pouvoir entendre l'accueil sans se connecter, mais une voix
+  //  déposée par n'importe qui sur la page d'entrée, c'est la boutique
+  //  qui en répond.
+  getSiteSon: 'public',
+  saveSiteSon: 'boutique',
+  deleteSiteSon: 'boutique',
+
   // ── La fréquentation ─────────────────────────────────────────────────
   //  Signaler sa visite : tout le monde. La consulter : la boutique.
   //  C'était déjà la règle dans Postgres, on la garde telle quelle.

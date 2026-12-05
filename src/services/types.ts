@@ -217,6 +217,17 @@ export interface DataSource {
   saveSiteImage(cle: string, image: string): Promise<void>;
   deleteSiteImage(cle: string): Promise<void>;
 
+  /**
+   * Les sons du site — aujourd'hui la seule voix d'accueil.
+   *
+   * Même partage que les images : `getSiteSon` est publique, puisqu'une
+   * visiteuse doit pouvoir l'entendre sans se connecter ; le dépôt et le
+   * retrait sont réservés à la boutique.
+   */
+  getSiteSon(cle: string): Promise<string | null>;
+  saveSiteSon(cle: string, son: string): Promise<void>;
+  deleteSiteSon(cle: string): Promise<void>;
+
   /* Alerte « nouvelle commande ». Réservée à l'administration connectée. */
   getAlertSettings(): Promise<AlertSettings>;
   saveAlertSettings(settings: AlertSettings): Promise<AlertSettings>;

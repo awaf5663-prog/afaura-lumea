@@ -483,6 +483,59 @@ console.log('\n── Les images de décor ──');
 }
 
 // ═══════════════════════════════════════════════════════════════════════
+console.log('\n── La voix d\'accueil ──');
+
+{
+  /* Deux octets de MP3, écrits ici : la recette ne télécharge rien. */
+  const SON = 'data:audio/mpeg;base64,SUQzAwAAAAAAAA==';
+
+  const vide = await appeler('getSiteSon', { cle: 'bienvenue' });
+  verifier('une visiteuse peut demander la voix', vide.statut === 200, `reçu ${vide.statut}`);
+
+  const refus = await appeler('saveSiteSon', { cle: 'bienvenue', son: SON });
+  verifier('une visiteuse ne peut PAS déposer de voix', refus.statut === 401, `reçu ${refus.statut}`);
+
+  /* Le contrôle du type n'est pas une politesse : sans lui, on pourrait
+     ranger « data:text/html;... » sous une clé que la page d'entrée lit. */
+  const pasUnSon = await boutique('saveSiteSon', { cle: 'bienvenue', son: 'bonjour' });
+  verifier("un texte n'est pas accepté comme son", pasUnSon.statut === 400, `reçu ${pasUnSon.statut}`);
+
+  const uneImage = await boutique('saveSiteSon', {
+    cle: 'bienvenue',
+    son: 'data:image/png;base64,AAAA',
+  });
+  verifier("une image n'est pas acceptée comme son", uneImage.statut === 400,
+    `reçu ${uneImage.statut}`);
+
+  const enorme = 'data:audio/mpeg;base64,' + 'A'.repeat(500_000);
+  const tropLourd = await boutique('saveSiteSon', { cle: 'bienvenue', son: enorme });
+  verifier('un son trop lourd est refusé', tropLourd.statut === 400, `reçu ${tropLourd.statut}`);
+
+  const depose = await boutique('saveSiteSon', { cle: 'bienvenue', son: SON });
+  verifier('la boutique dépose sa voix', depose.statut === 200, `reçu ${depose.statut}`);
+
+  const relu = await appeler('getSiteSon', { cle: 'bienvenue' });
+  verifier('la voix revient telle qu\'elle est partie', relu.resultat?.son === SON);
+
+  const autre = await appeler('getSiteSon', { cle: 'inconnue' });
+  verifier('une clé inconnue rend « pas de son », pas une erreur',
+    autre.statut === 200 && autre.resultat?.son === null, `reçu ${autre.statut}`);
+
+  /* Le son et l'image ne doivent pas se marcher dessus : deux tables. */
+  const imageIntacte = await appeler('getSiteImage', { cle: 'bienvenue' });
+  verifier("déposer un son ne crée pas d'image du même nom",
+    imageIntacte.resultat?.image === null);
+
+  const retraitRefuse = await appeler('deleteSiteSon', { cle: 'bienvenue' });
+  verifier('une visiteuse ne peut PAS retirer la voix', retraitRefuse.statut === 401,
+    `reçu ${retraitRefuse.statut}`);
+
+  await boutique('deleteSiteSon', { cle: 'bienvenue' });
+  const apres = await appeler('getSiteSon', { cle: 'bienvenue' });
+  verifier('retirée, elle ne revient plus', apres.resultat?.son === null);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
 console.log('\n── Les alertes portent des secrets ──');
 
 {

@@ -143,29 +143,61 @@ export async function saveSettings(corps: Record<string, unknown>, env: Env) {
  */
 const TAILLE_MAX_IMAGE = 900_000;
 
-export async function getSiteImage(corps: Record<string, unknown>, env: Env) {
+/*
+ * LE SON D'ACCUEIL — plus court qu'une photo, et pour cause.
+ *
+ * Quatre cent mille caractères en base64 font environ 300 Ko, soit une
+ * trentaine de secondes de voix en mono. C'est largement au-dessus d'un
+ * « bienvenue », et bien en dessous de ce qui ferait attendre un
+ * téléphone en 3G. Une boutique qui dépose un morceau de musique entier
+ * se verra refuser le dépôt, avec la raison.
+ */
+const TAILLE_MAX_SON = 400_000;
+
+/*
+ * Les trois mêmes gestes, pour les images comme pour les sons.
+ *
+ * Ils étaient écrits une fois pour les images. Les recopier pour les
+ * sons aurait doublé la borne de taille, la vérification du type et la
+ * requête d'écriture — trois endroits où deux copies finissent par
+ * diverger. Le nom de la table et le préfixe attendu suffisent à les
+ * distinguer.
+ *
+ * LE PRÉFIXE EST UNE VÉRIFICATION DE SÛRETÉ, PAS UNE POLITESSE. Sans
+ * lui, on pourrait ranger « data:text/html;... » sous une clé que la
+ * page d'accueil affiche. La base porte le même contrôle, en second
+ * rideau : si jamais une méthode oubliait celui-ci, SQLite refuserait.
+ */
+async function lireMedia(table: string, corps: Record<string, unknown>, env: Env) {
   const cle = texte(corps.cle, 40);
-  exige(cle, 'Image sans nom.', 400);
+  exige(cle, 'Média sans nom.', 400);
   const ligne = await env.DB
-    .prepare('select data from site_images where cle = ?1')
+    .prepare(`select data from ${table} where cle = ?1`)
     .bind(cle)
     .first<{ data: string }>();
-  return { image: ligne?.data ?? null };
+  return ligne?.data ?? null;
 }
 
-export async function saveSiteImage(corps: Record<string, unknown>, env: Env) {
+async function ecrireMedia(
+  table: string,
+  prefixe: string,
+  tailleMax: number,
+  quoi: string,
+  corps: Record<string, unknown>,
+  env: Env,
+) {
   const cle = texte(corps.cle, 40);
-  exige(cle, 'Image sans nom.', 400);
-  const data = typeof corps.image === 'string' ? corps.image : '';
-  exige(data.startsWith('data:image/'), "Ce n'est pas une image.", 400);
+  exige(cle, 'Média sans nom.', 400);
+  const data = typeof corps.data === 'string' ? corps.data : '';
+  exige(data.startsWith(prefixe), `Ce n'est pas ${quoi}.`, 400);
   exige(
-    data.length <= TAILLE_MAX_IMAGE,
-    'Image trop lourde : réduisez-la avant de l\'enregistrer.',
+    data.length <= tailleMax,
+    `${quoi.charAt(0).toUpperCase()}${quoi.slice(1)} trop lourd : réduisez-le avant de l'enregistrer.`,
     400,
   );
   await env.DB
     .prepare(
-      'insert into site_images (cle, data, updated_at) values (?1,?2,?3)' +
+      `insert into ${table} (cle, data, updated_at) values (?1,?2,?3)` +
       ' on conflict (cle) do update set data = ?2, updated_at = ?3',
     )
     .bind(cle, data, maintenant())
@@ -173,11 +205,46 @@ export async function saveSiteImage(corps: Record<string, unknown>, env: Env) {
   return { enregistre: true };
 }
 
-export async function deleteSiteImage(corps: Record<string, unknown>, env: Env) {
+async function effacerMedia(table: string, corps: Record<string, unknown>, env: Env) {
   const cle = texte(corps.cle, 40);
-  exige(cle, 'Image sans nom.', 400);
-  await env.DB.prepare('delete from site_images where cle = ?1').bind(cle).run();
+  exige(cle, 'Média sans nom.', 400);
+  await env.DB.prepare(`delete from ${table} where cle = ?1`).bind(cle).run();
   return { retire: true };
+}
+
+export async function getSiteImage(corps: Record<string, unknown>, env: Env) {
+  return { image: await lireMedia('site_images', corps, env) };
+}
+
+export async function saveSiteImage(corps: Record<string, unknown>, env: Env) {
+  /* L'ancien nom du champ reste accepté : le site en ligne envoie encore
+     `image`, et une publication du Worker précède toujours celle du site. */
+  const data = typeof corps.image === 'string' ? corps.image : corps.data;
+  return ecrireMedia(
+    'site_images',
+    'data:image/',
+    TAILLE_MAX_IMAGE,
+    'une image',
+    { ...corps, data },
+    env,
+  );
+}
+
+export async function getSiteSon(corps: Record<string, unknown>, env: Env) {
+  return { son: await lireMedia('site_sons', corps, env) };
+}
+
+export async function saveSiteSon(corps: Record<string, unknown>, env: Env) {
+  const data = typeof corps.son === 'string' ? corps.son : corps.data;
+  return ecrireMedia('site_sons', 'data:audio/', TAILLE_MAX_SON, 'un son', { ...corps, data }, env);
+}
+
+export async function deleteSiteSon(corps: Record<string, unknown>, env: Env) {
+  return effacerMedia('site_sons', corps, env);
+}
+
+export async function deleteSiteImage(corps: Record<string, unknown>, env: Env) {
+  return effacerMedia('site_images', corps, env);
 }
 
 // ── Fréquentation ──────────────────────────────────────────────────────

@@ -1138,6 +1138,18 @@ export const supabaseAdapter: DataSource = {
     throw new Error("Les images de décor ne sont pas gérées par l'ancien hébergement.");
   },
 
+  async getSiteSon() {
+    return null;
+  },
+
+  async saveSiteSon() {
+    throw new Error("Les sons du site ne sont pas gérés par l'ancien hébergement.");
+  },
+
+  async deleteSiteSon() {
+    throw new Error("Les sons du site ne sont pas gérés par l'ancien hébergement.");
+  },
+
   async getAlertSettings() {
     try {
       const rows = await rest<Row[]>('alert_settings?select=*&id=eq.1');

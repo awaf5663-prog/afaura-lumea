@@ -342,12 +342,17 @@ export function AdminSettings() {
           intitulePlein="Changer la photo"
           apercu={(image) => (
             <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[--radius-md] border border-line bg-cream">
-              <img src={image} alt="Arrière-plan de l'accueil" className="size-full object-cover" />
-              {/* Le même voile que sur le site : ce qu'on voit ici est ce
-                  que verra la cliente, pas la photo nue. */}
+              {/* Le même flou, le même assombrissement et le même voile
+                  que sur le site : ce qu'on voit ici est ce que verra la
+                  cliente, pas la photo nue. */}
+              <img
+                src={image}
+                alt="Arrière-plan de l'accueil"
+                className="size-full scale-105 object-cover blur-[3px] brightness-[0.62]"
+              />
               <div
                 aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(135deg,rgba(88,17,39,0.90),rgba(126,30,60,0.80)_45%,rgba(61,18,32,0.90))]"
+                className="absolute inset-0 bg-[linear-gradient(135deg,rgba(88,17,39,0.82),rgba(126,30,60,0.70)_45%,rgba(61,18,32,0.86))]"
               />
               <p className="absolute inset-x-0 bottom-0 p-3 font-serif text-[15px] text-white">
                 Bienvenue sur l'Espace AFAURA

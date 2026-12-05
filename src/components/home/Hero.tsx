@@ -1,5 +1,5 @@
 import { ArrowRight, Sparkles, ShieldCheck, Truck, Package, MessageCircle, ExternalLink } from 'lucide-react';
-import symbole from '@/src/assets/brand/symbole-sombre.webp';
+import symbole from '@/src/assets/brand/logo-afaura.webp';
 import heroImage from '@/src/assets/products/dentelle-noir-blanc.webp';
 import secondHeroImage from '@/src/assets/products/abaya-leopard-fauve.webp';
 import { WHATSAPP_NUMBER } from '@/src/config/site';
@@ -72,17 +72,26 @@ export function Hero() {
         {/* Photo d'arrière-plan, quand la boutique en a déposé une. */}
         {fond && (
           <>
+            {/*
+              La photo, légèrement floutée et assombrie.
+              Trois raisons, pas une :
+                • le texte reste lisible sur n'importe quelle photo, y
+                  compris très claire, y compris en plein soleil ;
+                • un motif net derrière un titre fatigue l'œil, qui
+                  essaie de lire les deux ;
+                • et surtout, les pétales qui tombent ne se voient pas
+                  sur un fond aussi contrasté qu'eux. Assombrir le fond,
+                  c'est ce qui les fait apparaître.
+            */}
             <img
               src={fond}
               alt=""
               aria-hidden
-              className="animate-fade absolute inset-0 -z-10 size-full object-cover"
+              className="animate-fade absolute inset-0 -z-10 size-full scale-105 object-cover blur-[3px] brightness-[0.62]"
             />
-            {/* Le voile qui garde le texte lisible. Sans lui, un titre
-                blanc sur une photo claire devient illisible au soleil. */}
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(88,17,39,0.90),rgba(126,30,60,0.80)_45%,rgba(61,18,32,0.90))]"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(88,17,39,0.82),rgba(126,30,60,0.70)_45%,rgba(61,18,32,0.86))]"
             />
           </>
         )}

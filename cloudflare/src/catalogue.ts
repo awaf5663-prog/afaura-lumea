@@ -111,6 +111,26 @@ export async function updateProductVariants(corps: Record<string, unknown>, env:
   return { enregistre: true };
 }
 
+/**
+ * Rattache un nuancier à une fiche, ou le détache. Et rien d'autre.
+ *
+ * Même raison que pour les variantes : la liste du catalogue ne porte
+ * pas les photos, et `saveProduct` les réécrirait. Une chaîne vide
+ * détache — toutes les pièces n'ont pas de nuancier, et ne doivent pas
+ * en avoir un.
+ */
+export async function updateProductColorChart(corps: Record<string, unknown>, env: Env) {
+  const id = texte(corps.id, 80);
+  exige(id, 'Fiche sans identifiant.', 400);
+  const nuancier = texte(corps.color_chart_id, 60);
+  const r = await env.DB
+    .prepare('update products set color_chart_id = ?2 where id = ?1')
+    .bind(id, nuancier || null)
+    .run();
+  exige((r.meta.changes ?? 0) > 0, 'Fiche introuvable.', 404);
+  return { enregistre: true };
+}
+
 export async function deleteProduct(corps: Record<string, unknown>, env: Env) {
   const id = texte(corps.id, 80);
   exige(id, 'Article non désigné.');

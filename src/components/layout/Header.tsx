@@ -1,6 +1,6 @@
 import { Heart, Lock, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import symbole from '@/src/assets/brand/symbole-sombre.webp';
+import symbole from '@/src/assets/brand/logo-afaura.webp';
 import { IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import { AnnouncementTicker } from '@/src/components/layout/AnnouncementTicker';
 import { BRAND } from '@/src/config/site';

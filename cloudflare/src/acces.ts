@@ -29,6 +29,7 @@ export const ACCES: Record<string, Exigence> = {
   getProductImages: 'public',
   saveProduct: 'boutique',
   updateProductVariants: 'boutique',
+  updateProductColorChart: 'boutique',
   deleteProduct: 'boutique',
 
   // ── Les commandes ────────────────────────────────────────────────────

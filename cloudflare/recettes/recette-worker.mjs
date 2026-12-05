@@ -379,6 +379,22 @@ console.log('\n── Les disponibilités se changent sans toucher aux photos �
     (photosApres.resultat ?? []).length === nbPhotos,
     `${nbPhotos} avant, ${(photosApres.resultat ?? []).length} après`);
 
+  /* Le nuancier photo : on le rattache, on le relit, on le détache.
+     Toutes les pièces n'en ont pas — « aucun » doit donc tenir. */
+  const refusNuancier = await appeler('updateProductColorChart', { id: fiche.id, color_chart_id: 'jersey23' });
+  verifier('une visiteuse ne rattache PAS de nuancier', refusNuancier.statut === 401,
+    `reçu ${refusNuancier.statut}`);
+
+  await boutique('updateProductColorChart', { id: fiche.id, color_chart_id: 'jersey23' });
+  const avecNuancier = (await appeler('listProducts')).resultat.find((p) => p.id === fiche.id);
+  verifier('le nuancier est rattaché', avecNuancier?.color_chart_id === 'jersey23',
+    String(avecNuancier?.color_chart_id));
+
+  await boutique('updateProductColorChart', { id: fiche.id, color_chart_id: '' });
+  const sansNuancier = (await appeler('listProducts')).resultat.find((p) => p.id === fiche.id);
+  verifier('et il se détache', sansNuancier?.color_chart_id === null,
+    String(sansNuancier?.color_chart_id));
+
   const inconnue = await boutique('updateProductVariants', { id: 'fiche-qui-n-existe-pas', variants: [] });
   verifier('une fiche inconnue est refusée', inconnue.statut === 404, `reçu ${inconnue.statut}`);
 

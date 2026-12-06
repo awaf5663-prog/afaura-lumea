@@ -25,8 +25,28 @@ const SORTIE = 420;
  */
 const ATTENTE_VOIX = 900;
 
-/** Et combien de temps au maximum on la laisse parler, si elle part. */
-const VOIX_MAX = 6000;
+/**
+ * Combien de temps le rideau accepte de RETENIR la boutique.
+ *
+ * La première version attendait la fin de la voix, avec un plafond à six
+ * secondes. L'enregistrement de la boutique en fait presque huit : il
+ * aurait donc été coupé net, et surtout la cliente serait restée huit
+ * secondes devant un écran rose avant de voir un seul article. Un
+ * catalogue qu'on fait attendre se referme.
+ *
+ * Le rideau se lève donc à 2,6 s au plus tard, et LA VOIX CONTINUE
+ * par-dessus la boutique — c'est d'ailleurs ce qui se passe dans une
+ * vraie boutique : on entre, et l'accueil finit sa phrase pendant qu'on
+ * regarde. Tant qu'elle parle, le bouton « Couper le son » reste
+ * affiché.
+ */
+const RIDEAU_MAX = 2600;
+
+/**
+ * Garde-fou : un fichier abîmé qui ne finirait jamais laisserait le
+ * bouton à l'écran pour toujours. Passé ce délai, on coupe.
+ */
+const VOIX_MAX = 30000;
 
 function dejaVu(): boolean {
   // Téléphone réglé sur « animations réduites » : on entre directement.
@@ -104,9 +124,16 @@ export function EcranEntree() {
   const [parle, setParle] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
 
-  /* Arrêter la voix et lever le rideau : le même geste, d'où une seule
-     fonction. Elle sert au toucher, au bouton, et à la fin du minuteur. */
-  const sortir = useRef(() => {
+  /*
+   * DEUX GESTES, ET NON PLUS UN SEUL.
+   *
+   * Ils étaient confondus : toucher l'écran coupait la voix. Avec un
+   * accueil de huit secondes ce n'est plus tenable — une cliente pressée
+   * d'entrer perdrait la phrase, et la boutique aurait enregistré sa
+   * voix pour rien. Entrer et faire taire sont maintenant deux choses
+   * distinctes, et la seconde a son bouton.
+   */
+  const arreterLaVoix = useRef(() => {
     const a = audio.current;
     if (a) {
       a.pause();
@@ -114,8 +141,11 @@ export function EcranEntree() {
       audio.current = null;
     }
     setParle(false);
-    setEtat((precedent) => (precedent === 'ecrit' ? 'sort' : precedent));
   });
+
+  /* Rempli par l'effet ci-dessous ; déclaré ici pour que le rendu puisse
+     s'y référer sans dépendre de l'ordre des déclarations. */
+  const leverLeRideau = useRef(() => {});
 
   useEffect(() => {
     if (etat === 'fini') return;
@@ -127,15 +157,14 @@ export function EcranEntree() {
     const depart = Date.now();
 
     /**
-     * Le rideau s'en va : fondu, puis retrait.
+     * Le rideau s'en va : fondu, puis retrait. La voix, elle, continue.
      *
      * JAMAIS AVANT QUE LE NOM SOIT ÉCRIT. La voix peut répondre en zéro
      * milliseconde — elle est souvent déjà dans le navigateur — et un
      * refus du navigateur, lui, est instantané. Sans ce garde-fou, le
      * rideau se levait à 886 ms sur un iPhone, c'est-à-dire en plein
      * milieu de « Afaura » : la boutique perdait son entrée pour avoir
-     * voulu y ajouter une voix. Le toucher, lui, passe outre — c'est un
-     * geste délibéré de la visiteuse, pas un hasard de minuterie.
+     * voulu y ajouter une voix.
      */
     const lever = () => {
       if (!vivant) return;
@@ -144,9 +173,10 @@ export function EcranEntree() {
         minuteurs.push(window.setTimeout(lever, reste));
         return;
       }
-      sortir.current();
+      setEtat((precedent) => (precedent === 'ecrit' ? 'sort' : precedent));
       minuteurs.push(window.setTimeout(() => vivant && setEtat('fini'), SORTIE));
     };
+    leverLeRideau.current = lever;
 
     if (sonCoupe()) {
       /* Son coupé : exactement le comportement d'avant la voix. */
@@ -184,14 +214,20 @@ export function EcranEntree() {
           return;
         }
         setParle(true);
-        a.addEventListener('ended', lever, { once: true });
-        /* Garde-fou : un fichier abîmé qui ne finit jamais ne doit pas
-           retenir la boutique derrière un rideau rose. */
-        minuteurs.push(window.setTimeout(lever, VOIX_MAX));
+        a.addEventListener(
+          'ended',
+          () => {
+            arreterLaVoix.current();
+            lever();
+          },
+          { once: true },
+        );
+        /* Le rideau part à l'heure dite, que la voix ait fini ou non. */
+        minuteurs.push(window.setTimeout(lever, Math.max(0, RIDEAU_MAX - (Date.now() - depart))));
+        /* Et un fichier qui ne finirait jamais ne laisse pas le bouton
+           à l'écran pour l'éternité. */
+        minuteurs.push(window.setTimeout(() => arreterLaVoix.current(), VOIX_MAX));
       });
-
-      /* Si la voix n'est pas encore là, le mot reste affiché le temps de
-         l'attente ; passé ce délai, la course ci-dessus lève le rideau. */
     }
 
     return () => {
@@ -207,11 +243,51 @@ export function EcranEntree() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (etat === 'fini') return null;
+  /* Le bouton pour faire taire la voix — le même sur le rideau et, une
+     fois le rideau parti, posé en bas de la boutique. */
+  const boutonCouper = (classe: string) => (
+    <button
+      type="button"
+      onClick={(evenement) => {
+        /* Sans cela, le clic traverserait jusqu'au rideau, qui se
+           lèverait : couper le son fermerait l'écran d'entrée. */
+        evenement.stopPropagation();
+        couperLeSon(true);
+        arreterLaVoix.current();
+      }}
+      className={classe}
+    >
+      <VolumeX className="size-4" aria-hidden />
+      Couper le son
+    </button>
+  );
+
+  /* Le rideau est parti mais la voix finit sa phrase : il ne reste que
+     de quoi la faire taire. */
+  if (etat === 'fini') {
+    if (!parle) return null;
+    /*
+     * En bas À GAUCHE, et non au centre : au centre la pastille se
+     * posait en plein sur les deux pièces en vitrine, c'est-à-dire sur
+     * la première chose que la boutique veut montrer. À droite, elle
+     * aurait buté sur le bouton WhatsApp. Au-dessus de la barre du bas,
+     * qui lui passe dessous.
+     */
+    return (
+      <div className="fixed bottom-20 left-3 z-[115] sm:left-4 lg:bottom-6">
+        {boutonCouper(
+          'press inline-flex items-center gap-1.5 rounded-full border border-[#E296A9]/40 bg-[#581127]/92 px-3 py-2 text-[11.5px] font-medium text-[#FCE8EE] shadow-lg backdrop-blur-md transition-colors hover:bg-[#581127]',
+        )}
+      </div>
+    );
+  }
+
 
   return (
     <div
-      onClick={() => sortir.current()}
+      /* Toucher l'écran fait entrer, et n'arrête PAS la voix : pour la
+         faire taire il y a un bouton qui le dit. */
+      onClick={() => leverLeRideau.current()}
       className={cn(
         'fixed inset-0 z-[120] grid place-items-center bg-[linear-gradient(160deg,#c1498b_0%,#a33370_45%,#5b203f_100%)]',
         etat === 'sort' && 'entree-sortie pointer-events-none',
@@ -239,22 +315,10 @@ export function EcranEntree() {
         </p>
       </div>
 
-      {parle && (
-        <button
-          type="button"
-          onClick={(evenement) => {
-            /* Sans cela, le clic traverserait jusqu'au rideau, qui se
-               lèverait : couper le son fermerait l'écran d'entrée. */
-            evenement.stopPropagation();
-            couperLeSon(true);
-            sortir.current();
-          }}
-          className="press absolute bottom-8 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-2.5 text-[12px] font-medium text-[#f6d7e6] backdrop-blur-md transition-colors hover:bg-black/45"
-        >
-          <VolumeX className="size-4" aria-hidden />
-          Couper le son
-        </button>
-      )}
+      {parle &&
+        boutonCouper(
+          'press absolute bottom-8 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-2.5 text-[12px] font-medium text-[#f6d7e6] backdrop-blur-md transition-colors hover:bg-black/45',
+        )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/src/components/ui/Button';
 import { useToast } from '@/src/hooks/useToast';
 import { SON_BIENVENUE } from '@/src/hooks/useSiteSon';
+import { allegerSon } from '@/src/lib/audio';
 import { db } from '@/src/services';
 
 /**
@@ -54,28 +55,26 @@ export function VoixAccueilEditor() {
     if (!fichier) return;
     setOccupe(true);
     try {
-      const data = await new Promise<string>((resoudre, rejeter) => {
-        const lecteur = new FileReader();
-        lecteur.onload = () => resoudre(String(lecteur.result));
-        lecteur.onerror = () => rejeter(new Error('Fichier illisible.'));
-        lecteur.readAsDataURL(fichier);
-      });
-
-      if (!data.startsWith('data:audio/')) {
-        notify("Ce fichier n'est pas un son.", 'error');
-        return;
-      }
-      if (data.length > POIDS_MAX) {
-        notify(
-          `Son trop lourd (${enKo(data)}). Gardez un enregistrement court — « Bienvenue » suffit.`,
-          'error',
-        );
-        return;
-      }
+      /*
+       * On ALLÈGE au lieu de refuser.
+       *
+       * La première version renvoyait « Son trop lourd, gardez un
+       * enregistrement court » dès 400 Ko. Le message était faux deux
+       * fois : la durée n'y était pour rien — un WAV de huit secondes
+       * pèse 700 Ko quand le même son en pèse 53 autrement —, et il
+       * renvoyait la boutique réenregistrer sa voix alors que le
+       * navigateur sait l'alléger tout seul. C'est exactement ce qu'on
+       * fait déjà pour les photos.
+       */
+      const { data, duree, allege } = await allegerSon(fichier, POIDS_MAX);
 
       await db.saveSiteSon(SON_BIENVENUE, data);
       setSon(data);
-      notify(`Voix enregistrée (${enKo(data)}).`);
+      notify(
+        allege
+          ? `Voix enregistrée et allégée : ${enKo(data)} pour ${duree.toFixed(1)} s.`
+          : `Voix enregistrée (${enKo(data)}).`,
+      );
     } catch (erreur) {
       notify(
         erreur instanceof Error ? erreur.message : "La voix n'a pas pu être enregistrée.",
@@ -105,7 +104,9 @@ export function VoixAccueilEditor() {
       <p className="text-[12.5px] leading-relaxed text-stone">
         Un court message de bienvenue, joué pendant que le nom s'écrit à l'ouverture du site.
         Enregistrez-le avec votre téléphone — votre propre voix vaut mieux qu'une voix de
-        synthèse. <strong className="font-medium text-ink">Deux à trois secondes suffisent.</strong>
+        synthèse. <strong className="font-medium text-ink">Déposez le fichier tel quel :</strong>{' '}
+        s'il est trop lourd, il est allégé ici avant d'être envoyé, comme le sont les photos.
+        Au-delà d'une quinzaine de secondes, en revanche, il faudra raccourcir la phrase.
       </p>
 
       {chargement ? (
@@ -117,7 +118,7 @@ export function VoixAccueilEditor() {
               <audio src={son} controls className="w-full max-w-sm" />
               <p className="mt-2 text-[12px] text-stone">
                 Poids envoyé : {enKo(son)}. Si ce lecteur ne joue rien, les iPhone ne le liront pas
-                non plus : réenregistrez en m4a ou en mp3.
+                non plus : réenregistrez votre voix et redéposez-la.
               </p>
             </div>
           )}

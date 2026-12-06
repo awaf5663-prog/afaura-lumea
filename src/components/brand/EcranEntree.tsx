@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { VolumeX } from 'lucide-react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/src/lib/cn';
 import { SON_BIENVENUE, couperLeSon, demanderSon, sonCoupe } from '@/src/hooks/useSiteSon';
 
@@ -41,6 +41,16 @@ const ATTENTE_VOIX = 900;
  * affiché.
  */
 const RIDEAU_MAX = 2600;
+
+/**
+ * Combien de temps l'invitation « Appuyez pour entrer » reste offerte,
+ * quand le navigateur a refusé de parler tout seul.
+ *
+ * Assez pour être vue et touchée, assez peu pour ne pas retenir celle
+ * qui ne veut pas de son. Sans voix déposée, cette invitation n'existe
+ * pas et le rideau garde sa seconde et demie.
+ */
+const INVITE_MAX = 2400;
 
 /**
  * Garde-fou : un fichier abîmé qui ne finirait jamais laisserait le
@@ -105,10 +115,16 @@ function noter(): void {
  *  ordinateur et aux visites suivantes, rarement à la toute première
  *  ouverture sur iPhone.
  *
- *  Quand le navigateur refuse, on ne tente rien d'autre : pas de
- *  bouton qui clignote, pas de voix qui démarre trois écrans plus
- *  loin alors que la cliente lit tranquillement. Le rideau se lève en
- *  silence, exactement comme avant.
+ *  QUAND LE NAVIGATEUR REFUSE, LE RIDEAU PROPOSE D'APPUYER. Un doigt
+ *  sur l'écran est précisément le geste qui manque : une fois qu'il a
+ *  eu lieu, le son est autorisé, et le même fichier part sans
+ *  discussion. L'invitation attend 2,4 s, pas davantage — qui ne la
+ *  voit pas entre dans la boutique en silence, comme avant.
+ *
+ *  Ce qu'on ne fait PAS : démarrer la voix trois écrans plus loin,
+ *  quand la cliente lit tranquillement, sous prétexte qu'elle vient de
+ *  toucher quelque chose. Une voix qui surgit d'une page de catalogue
+ *  n'est pas un accueil, c'est une surprise désagréable.
  *
  *  LE BOUTON « COUPER LE SON » EST UN VRAI BOUTON. Le reste du rideau
  *  est décoratif et masqué aux lecteurs d'écran — le nom du site est
@@ -122,6 +138,9 @@ export function EcranEntree() {
   /* Le bouton ne s'affiche que si une voix est effectivement en train de
      parler : proposer de couper un silence n'aurait aucun sens. */
   const [parle, setParle] = useState(false);
+  /* Le navigateur a refusé de parler tout seul : on propose le geste
+     qui l'autoriserait. */
+  const [invite, setInvite] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
 
   /*
@@ -203,10 +222,16 @@ export function EcranEntree() {
         try {
           await a.play();
         } catch {
-          /* Le navigateur refuse de parler sans geste de la visiteuse.
-             On se tait, et le rideau se lève comme d'habitude. */
-          audio.current = null;
-          lever();
+          /*
+           * Le navigateur refuse de parler sans geste de la visiteuse.
+           * On GARDE l'élément audio — c'est lui qu'un toucher pourra
+           * démarrer — et on laisse le rideau proposer le geste.
+           */
+          if (!vivant) return;
+          setInvite(true);
+          minuteurs.push(
+            window.setTimeout(lever, Math.max(0, INVITE_MAX - (Date.now() - depart))),
+          );
           return;
         }
         if (!vivant) {
@@ -242,6 +267,29 @@ export function EcranEntree() {
     // Volontairement au montage seulement : la minuterie ne se relance pas.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  /*
+   * ENTRER — et, si la voix attendait ce geste, la démarrer.
+   *
+   * `play()` est appelé DIRECTEMENT dans le gestionnaire du toucher, et
+   * non après une attente : c'est la condition qu'Apple et Google
+   * posent. Démarrée depuis une promesse résolue plus tard, la lecture
+   * serait refusée une seconde fois.
+   */
+  const entrer = () => {
+    const a = audio.current;
+    if (invite && a) {
+      setInvite(false);
+      a.play().then(
+        () => setParle(true),
+        () => {
+          /* Refusée même après le geste : on n'insiste pas. */
+          audio.current = null;
+        },
+      );
+    }
+    leverLeRideau.current();
+  };
 
   /* Le bouton pour faire taire la voix — le même sur le rideau et, une
      fois le rideau parti, posé en bas de la boutique. */
@@ -287,7 +335,7 @@ export function EcranEntree() {
     <div
       /* Toucher l'écran fait entrer, et n'arrête PAS la voix : pour la
          faire taire il y a un bouton qui le dit. */
-      onClick={() => leverLeRideau.current()}
+      onClick={entrer}
       className={cn(
         'fixed inset-0 z-[120] grid place-items-center bg-[linear-gradient(160deg,#c1498b_0%,#a33370_45%,#5b203f_100%)]',
         etat === 'sort' && 'entree-sortie pointer-events-none',
@@ -314,6 +362,25 @@ export function EcranEntree() {
           Luméa
         </p>
       </div>
+
+      {/*
+        L'invitation : un vrai bouton, et non une phrase décorative. Le
+        rideau entier répond déjà au toucher, mais une cliente au clavier
+        ou au lecteur d'écran doit pouvoir l'atteindre elle aussi.
+      */}
+      {invite && (
+        <button
+          type="button"
+          onClick={(evenement) => {
+            evenement.stopPropagation();
+            entrer();
+          }}
+          className="press absolute bottom-8 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-5 py-3 text-[13px] font-semibold text-[#fdeef5] backdrop-blur-md transition-colors hover:bg-white/25"
+        >
+          <Volume2 className="size-[18px]" aria-hidden />
+          Appuyez pour entrer
+        </button>
+      )}
 
       {parle &&
         boutonCouper(

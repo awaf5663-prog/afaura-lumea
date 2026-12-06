@@ -331,6 +331,19 @@ export const cloudflareAdapter: DataSource = {
     await appeler('deleteSiteImage', { cle });
   },
 
+  async getSiteSon(cle: string): Promise<string | null> {
+    const r = await appeler<{ son: string | null }>('getSiteSon', { cle });
+    return r.son;
+  },
+
+  async saveSiteSon(cle: string, son: string): Promise<void> {
+    await appeler('saveSiteSon', { cle, son });
+  },
+
+  async deleteSiteSon(cle: string): Promise<void> {
+    await appeler('deleteSiteSon', { cle });
+  },
+
   async getAlertSettings(): Promise<AlertSettings> {
     const r = await appeler<Ligne>('getAlertSettings');
     /*

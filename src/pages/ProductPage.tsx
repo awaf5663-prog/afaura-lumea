@@ -4,6 +4,7 @@ import { WhatsAppLink } from '@/src/components/whatsapp/WhatsAppLink';
 import { Gallery } from '@/src/components/product/Gallery';
 import { ProductCard } from '@/src/components/product/ProductCard';
 import { VariantPicker } from '@/src/components/product/VariantPicker';
+import { GrilleColoris, type Coloris } from '@/src/components/product/GrilleColoris';
 import { WholesalePricingCard } from '@/src/components/product/WholesalePricingCard';
 import { Badge } from '@/src/components/ui/Badge';
 import { Button } from '@/src/components/ui/Button';
@@ -138,6 +139,50 @@ export function ProductPage({ slug }: { slug: string }) {
     const rang = vueDeLaTeinte(colorCode);
     if (rang >= 0) setPhotoIndex(rang);
   }, [colorCode, photos.length, teintesEnPhoto.length]);
+
+  /*
+   * ─────────────────────────────────────────────────────────────
+   *  LA PLANCHE DES COLORIS
+   * ─────────────────────────────────────────────────────────────
+   *  Le groupe aligné sur les photos — « Modèle », « Couleur », selon
+   *  ce que la boutique a écrit — s'affiche en vignettes nommées plutôt
+   *  qu'en pastilles de texte : « BORDEAUX » dans une pastille ne dit
+   *  pas si le bordeaux tire sur le prune ou sur le rouge, la photo le
+   *  dit. Les autres groupes gardent leurs pastilles : une taille n'a
+   *  rien à montrer.
+   *
+   *  DEUX PHOTOS AU MOINS, SINON RIEN. Une planche d'une seule vignette
+   *  n'apprend rien et prend la place de ce qui compte. Dans ce cas on
+   *  retombe sur les pastilles, exactement comme avant.
+   */
+  const coloris: Coloris[] = (() => {
+    if (!photoGroup) return [];
+    return photoGroup.options
+      .map((option) => {
+        const rang = photoAtOption(option);
+        return {
+          cle: option,
+          nom: option,
+          photo: rang >= 0 ? photos[rang] : undefined,
+          epuise: (photoGroup.soldOutOptions ?? []).includes(option),
+        };
+      })
+      .filter((c) => c.photo);
+  })();
+
+  const enPlanche = coloris.length >= 2;
+
+  /** « Modèle » → « Modèles disponibles », « Couleur » → « Coloris disponibles ». */
+  const titrePlanche = (() => {
+    const nom = photoGroup?.name ?? '';
+    if (/couleur|coloris|teinte|nuance/i.test(nom)) return 'Coloris disponibles';
+    const sansS = nom.replace(/s$/i, '');
+    return sansS ? `${sansS}s disponibles` : 'Disponibles';
+  })();
+
+  const groupesEnPastilles = product
+    ? product.variants.filter((g) => !(enPlanche && g.name === photoGroup?.name))
+    : [];
 
   const isSoldOutOption = (group: { soldOutOptions?: string[] }, option: string) =>
     (group.soldOutOptions ?? []).includes(option);
@@ -369,8 +414,17 @@ export function ProductPage({ slug }: { slug: string }) {
           <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-graphite">{product.description}</p>
 
           <div className="mt-7 space-y-6">
-            {product.variants.length > 0 && (
-              <VariantPicker groups={product.variants} value={options} onChange={handleOptions} />
+            {enPlanche && photoGroup && (
+              <GrilleColoris
+                titre={titrePlanche}
+                coloris={coloris}
+                valeur={options[photoGroup.name]}
+                onChange={(cle) => handleOptions({ ...options, [photoGroup.name]: cle })}
+              />
+            )}
+
+            {groupesEnPastilles.length > 0 && (
+              <VariantPicker groups={groupesEnPastilles} value={options} onChange={handleOptions} />
             )}
 
             {colorChart && (

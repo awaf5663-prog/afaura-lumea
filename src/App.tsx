@@ -89,6 +89,7 @@ const EssaiIndex = lazy(() =>
 const EssaiA = lazy(() => import("@/src/pages/essais/EssaiA").then((m) => ({ default: m.EssaiA })));
 const EssaiB = lazy(() => import("@/src/pages/essais/EssaiB").then((m) => ({ default: m.EssaiB })));
 const EssaiC = lazy(() => import("@/src/pages/essais/EssaiC").then((m) => ({ default: m.EssaiC })));
+const EssaiD = lazy(() => import("@/src/pages/essais/EssaiD").then((m) => ({ default: m.EssaiD })));
 
 const AdminPage = lazy(() =>
   import("@/src/pages/admin/AdminPage").then((m) => ({ default: m.AdminPage })),
@@ -146,6 +147,8 @@ function Routes() {
       return <EssaiB />;
     case "/essai/c":
       return <EssaiC />;
+    case "/essai/d":
+      return <EssaiD />;
     case "/admin":
       return <AdminPage />;
     default:

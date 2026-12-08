@@ -17,6 +17,13 @@ const ESSAIS = [
       'Ouverture coupée en deux, puis chaque service avec son tarif et son délai, lus dans la Tarification. La plus informative, la moins silencieuse.',
   },
   {
+    lettre: 'D',
+    nom: 'Défilé',
+    phrase: 'Celle des vidéos. Chaque pièce possède tout l’écran.',
+    detail:
+      'On glisse, et le monde entier bascule : la couleur du fond est lue dans la photo de la pièce, son nom passe en immense derrière elle, les pétales tombent par-dessus. Compteur 01 — 06, comme dans les vidéos. À regarder debout, sur un téléphone.',
+  },
+  {
     lettre: 'C',
     nom: 'Immersive',
     phrase: 'La profondeur au défilement, fond sombre.',

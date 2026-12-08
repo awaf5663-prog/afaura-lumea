@@ -123,6 +123,58 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
     };
   }, [editing, variantText]);
 
+  /*
+   * ─────────────────────────────────────────────────────────────
+   *  QUELLE PHOTO MONTRE QUEL COLORIS
+   * ─────────────────────────────────────────────────────────────
+   *  Cette correspondance existait depuis toujours dans les données
+   *  (`photoOptions`) mais ne se saisissait NULLE PART : elle était
+   *  conservée si elle existait déjà, et c'est tout. Résultat, elle
+   *  n'apparaissait que par accident — le jour où il y avait autant de
+   *  photos que d'options. La planche de coloris de la fiche en dépend,
+   *  et la galerie qui suit le modèle choisi aussi.
+   *
+   *  Elle se range dans `editing.variants`, pas dans un état à part :
+   *  c'est précisément là que `save()` va la rechercher, et elle y passe
+   *  le même contrôle que si elle venait de la base.
+   */
+  const groupesNommables = useMemo(() => {
+    const groupes = apercu?.groups ?? editing?.variants ?? [];
+    return groupes.filter((g) => g.options.length >= 2);
+  }, [apercu, editing]);
+
+  const groupePhotos = useMemo(() => {
+    if (!editing || groupesNommables.length === 0) return undefined;
+    const dejaNomme = groupesNommables.find(
+      (g) => editing.variants.find((v) => v.name === g.name)?.photoOptions?.length,
+    );
+    return dejaNomme ?? groupesNommables[0];
+  }, [editing, groupesNommables]);
+
+  /** Le coloris de chaque photo, « » quand il reste à nommer. */
+  const correspondance: string[] = (() => {
+    if (!editing || !groupePhotos) return [];
+    const enregistre = editing.variants.find((v) => v.name === groupePhotos.name)?.photoOptions ?? [];
+    return editing.images.map((_, i) => {
+      const valeur = enregistre[i] ?? '';
+      return groupePhotos.options.includes(valeur) ? valeur : '';
+    });
+  })();
+
+  const nommerPhoto = (index: number, option: string) => {
+    if (!editing || !groupePhotos) return;
+    const suite = [...correspondance];
+    suite[index] = option;
+    const autres = editing.variants.filter((v) => v.name !== groupePhotos.name);
+    const actuel = editing.variants.find((v) => v.name === groupePhotos.name) ?? groupePhotos;
+    setEditing({
+      ...editing,
+      variants: [...autres, { ...actuel, options: groupePhotos.options, photoOptions: suite }],
+    });
+  };
+
+  const aNommer = correspondance.filter((c) => !c).length;
+
   const save = async () => {
     if (!editing) return;
     if (!editing.name.trim()) return notify('Le nom est obligatoire.', 'error');
@@ -700,21 +752,44 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
               <Label>Photos</Label>
               <div className="flex flex-wrap gap-2">
                 {editing.images.map((image, index) => (
-                  <div key={index} className="relative size-20 overflow-hidden rounded-[--radius-xs] bg-cream">
-                    <img src={image} alt="" className="size-full object-cover" />
-                    <button
-                      type="button"
-                      aria-label="Retirer la photo"
-                      onClick={() =>
-                        setEditing({ ...editing, images: editing.images.filter((_, i) => i !== index) })
-                      }
-                      className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-ink/80 text-ivory"
-                    >
-                      <X className="size-3" />
-                    </button>
+                  <div key={index} className="w-20">
+                    <div className="relative size-20 overflow-hidden rounded-[--radius-xs] bg-cream">
+                      <img src={image} alt="" className="size-full object-cover" />
+                      <button
+                        type="button"
+                        aria-label="Retirer la photo"
+                        onClick={() =>
+                          setEditing({
+                            ...editing,
+                            images: editing.images.filter((_, i) => i !== index),
+                          })
+                        }
+                        className="absolute right-1 top-1 grid size-5 place-items-center rounded-full bg-ink/80 text-ivory"
+                      >
+                        <X className="size-3" />
+                      </button>
+                    </div>
+
+                    {/* Le coloris que cette photo montre. Voir plus haut :
+                        c'est cette ligne qui fait exister la planche. */}
+                    {groupePhotos && (
+                      <select
+                        aria-label={`Coloris de la photo ${index + 1}`}
+                        value={correspondance[index] ?? ''}
+                        onChange={(e) => nommerPhoto(index, e.target.value)}
+                        className="mt-1 w-full rounded-[--radius-xs] border border-line bg-white px-1 py-1 text-[11px] text-graphite"
+                      >
+                        <option value="">— à nommer</option>
+                        {groupePhotos.options.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
                 ))}
-                <label className="press grid size-20 cursor-pointer place-items-center rounded-[--radius-xs] border border-dashed border-line bg-white text-stone">
+                <label className="press grid size-20 shrink-0 cursor-pointer place-items-center self-start rounded-[--radius-xs] border border-dashed border-line bg-white text-stone">
                   <ImagePlus className="size-5" />
                   <input
                     type="file"
@@ -724,6 +799,27 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
                   />
                 </label>
               </div>
+
+              {groupePhotos && editing.images.length > 0 && (
+                <p className="mt-2.5 rounded-[--radius-md] bg-cream px-3.5 py-3 text-[12px] leading-relaxed text-stone">
+                  <strong className="font-medium text-ink">
+                    Nommez le coloris de chaque photo
+                  </strong>{' '}
+                  (groupe « {groupePhotos.name} ») et la fiche affichera la planche des coloris :
+                  une vignette par teinte, avec son nom dessous, comme une planche envoyée en
+                  message privé.{' '}
+                  {aNommer > 0 ? (
+                    <strong className="font-medium text-[#8a2f2f]">
+                      Il reste {aNommer} photo{aNommer > 1 ? 's' : ''} à nommer — tant qu'il en
+                      reste une, la planche ne s'affiche pas.
+                    </strong>
+                  ) : (
+                    <strong className="font-medium text-emerald-800">
+                      Toutes les photos sont nommées : la planche s'affichera.
+                    </strong>
+                  )}
+                </p>
+              )}
 
               {editing.images.length > 0 && (
                 <div className="mt-2.5">

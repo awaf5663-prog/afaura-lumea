@@ -78,19 +78,6 @@ const NotFoundPage = lazy(() =>
   import("@/src/pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage })),
 );
 
-/*
- * Les trois propositions d'accueil. Chargées à part : elles ne pèsent
- * rien sur la boutique, qui ne les importe jamais et dont aucun lien ne
- * mène à elles. On y arrive en tapant l'adresse, et c'est tout.
- */
-const EssaiIndex = lazy(() =>
-  import("@/src/pages/essais/EssaiIndex").then((m) => ({ default: m.EssaiIndex })),
-);
-const EssaiA = lazy(() => import("@/src/pages/essais/EssaiA").then((m) => ({ default: m.EssaiA })));
-const EssaiB = lazy(() => import("@/src/pages/essais/EssaiB").then((m) => ({ default: m.EssaiB })));
-const EssaiC = lazy(() => import("@/src/pages/essais/EssaiC").then((m) => ({ default: m.EssaiC })));
-const EssaiD = lazy(() => import("@/src/pages/essais/EssaiD").then((m) => ({ default: m.EssaiD })));
-
 const AdminPage = lazy(() =>
   import("@/src/pages/admin/AdminPage").then((m) => ({ default: m.AdminPage })),
 );
@@ -139,16 +126,6 @@ function Routes() {
       return <AboutPage />;
     case "/guide-des-tailles":
       return <SizeGuidePage />;
-    case "/essai":
-      return <EssaiIndex />;
-    case "/essai/a":
-      return <EssaiA />;
-    case "/essai/b":
-      return <EssaiB />;
-    case "/essai/c":
-      return <EssaiC />;
-    case "/essai/d":
-      return <EssaiD />;
     case "/admin":
       return <AdminPage />;
     default:
@@ -160,17 +137,6 @@ function Shell() {
   const { path } = useRouter();
   const [cartOpen, setCartOpen] = useState(false);
   const isAdmin = path.startsWith("/admin");
-  /*
-   * Les propositions d'accueil s'affichent SANS l'habillage du site.
-   *
-   * On ne peut pas juger une page dépouillée avec l'en-tête, le pied de
-   * page, la barre du bas et le bouton WhatsApp par-dessus : c'est
-   * précisément ce que ces propositions mettent en question. Elles se
-   * montrent donc nues, comme un visiteur les verrait si on les
-   * adoptait.
-   */
-  const estUneProposition = path === "/essai" || path.startsWith("/essai/");
-  const sansHabillage = isAdmin || estUneProposition;
   /*
    * Le bouton WhatsApp flotte au-dessus de la page, à hauteur fixe. Sur le
    * panier et la commande, il tombait pile sur le récapitulatif et masquait
@@ -216,11 +182,11 @@ function Shell() {
         Aller au contenu
       </a>
 
-      {!sansHabillage && <Header onOpenCart={() => setCartOpen(true)} />}
+      {!isAdmin && <Header onOpenCart={() => setCartOpen(true)} />}
 
       <main
         id="contenu"
-        className={sansHabillage ? "flex-1" : "flex-1 pb-safe-nav lg:pb-0"}
+        className={isAdmin ? "flex-1" : "flex-1 pb-safe-nav lg:pb-0"}
       >
         {/* Le reste de la page (entête, menu, panier) survit à une erreur de
             rendu : la cliente garde de quoi naviguer au lieu d'une page vide. */}
@@ -247,7 +213,7 @@ function Shell() {
         </ErrorBoundary>
       </main>
 
-      {!sansHabillage && (
+      {!isAdmin && (
         <>
           <Footer />
           {!pageDeMontants && <WhatsAppFab />}

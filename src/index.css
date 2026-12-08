@@ -473,3 +473,78 @@
     opacity: 1;
   }
 }
+
+/* ────────────────────────────────────────────────────────────────
+   IMPRESSION D'UN DEVIS OU D'UNE FACTURE
+   ────────────────────────────────────────────────────────────────
+   La boutique imprime depuis son navigateur, ou enregistre en PDF.
+
+   ON MASQUE TOUT, PUIS ON REMONTRE LE DOCUMENT. Premiere version :
+   on cachait l'entete, la navigation et la saisie une par une. Le PDF
+   est sorti avec « ESPACE ADMINISTRATEUR », « Tableau de bord » et
+   « Actualiser » en haut de la facture — il suffit d'un bloc oublie.
+   `visibility` se herite, donc tout disparait d'un coup et seul le
+   document revient ; et contrairement a `display:none`, elle n'enleve
+   rien de la mise en page, ce qui evite de tout casser a l'impression.
+   ──────────────────────────────────────────────────────────────── */
+@media print {
+  /*
+   * TOUT CE QUI N'EST NI LE DOCUMENT, NI SON CHEMIN, NI SON CONTENU
+   * DISPARAIT — et disparait VRAIMENT.
+   *
+   * Premiere version : on cachait l'entete, la navigation et la saisie
+   * une par une. Le PDF est sorti avec « ESPACE ADMINISTRATEUR » et
+   * « Tableau de bord » en haut de la facture : il suffit d'un bloc
+   * oublie.
+   *
+   * Deuxieme version, `visibility: hidden` sur tout : plus rien ne
+   * s'imprimait, mais la place restait prise. Le document faisait
+   * 587 px, le corps de page 1 211, et chaque facture sortait avec une
+   * page blanche derriere elle.
+   *
+   * Celle-ci enleve la place aussi. Un element est garde s'il CONTIENT
+   * le document (ses ancetres), s'il EST le document, ou s'il est
+   * DEDANS. Tout le reste tombe, a n'importe quelle profondeur, sans
+   * avoir a connaitre la structure de la page.
+   */
+  *:not(:has(.doc-imprimable)):not(.doc-imprimable):not(.doc-imprimable *) {
+    display: none !important;
+  }
+
+  /*
+   * Les ancetres sont gardes, mais leur mise en page ne l'est pas : le
+   * document vivait dans la colonne droite d'une grille et sortait sur
+   * 562 px de large au lieu de la page entiere.
+   */
+  :has(.doc-imprimable) {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+  }
+
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .doc-imprimable {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+    /* Les fonds et les couleurs partent a l'impression par defaut :
+       un document sans son filet ni son logo n'est plus le document. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  @page { margin: 12mm; }
+}

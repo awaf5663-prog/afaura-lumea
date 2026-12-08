@@ -1,5 +1,5 @@
 import {
-  BarChart3, Calendar, LayoutGrid, LogOut, Package, RefreshCw, Settings2,
+  BarChart3, Calendar, FileText, LayoutGrid, LogOut, Package, RefreshCw, Settings2,
   Palette, ShieldAlert, ShoppingBag, Tag, TrendingUp, Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -19,6 +19,7 @@ import { countSince, lastSeen, markSeen } from '@/src/lib/adminSeen';
 import type { Grouping, Order, Product, SheinRequest } from '@/src/types';
 import { AdminGroupings, computeGroupingStats } from './AdminGroupings';
 import { AdminNuanciers } from './AdminNuanciers';
+import { AdminDocuments } from './AdminDocuments';
 import { AdminLogin } from './AdminLogin';
 import { ServeurStatus } from '@/src/components/admin/ServeurStatus';
 import { AdminPricing } from './AdminPricing';
@@ -42,6 +43,7 @@ const TABS = [
   { id: 'shein', label: 'SHEIN', icone: Tag, compte: 'shein' },
   { id: 'groupages', label: 'Groupages', icone: Calendar, compte: 'groupages' },
   { id: 'tarification', label: 'Tarification', icone: LayoutGrid, compte: null },
+  { id: 'documents', label: 'Devis & factures', icone: FileText, compte: null },
   { id: 'produits', label: 'Catalogue', icone: Package, compte: 'produits' },
   { id: 'nuanciers', label: 'Nuanciers', icone: Palette, compte: 'epuisees' },
   { id: 'visites', label: 'Visites', icone: BarChart3, compte: null },
@@ -385,6 +387,7 @@ export function AdminPage() {
           />
         )}
         {tab === 'tarification' && <AdminPricing groupings={groupings} />}
+        {tab === 'documents' && <AdminDocuments sheinRequests={requestsActives} />}
         {tab === 'produits' && <AdminProducts products={products} reload={loadAll} />}
         {tab === 'nuanciers' && <AdminNuanciers products={products} reload={loadAll} />}
         {tab === 'visites' && <AdminVisits refreshToken={refreshToken} />}

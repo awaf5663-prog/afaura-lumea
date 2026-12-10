@@ -86,7 +86,7 @@ export function SheinPage() {
             <Sparkles className="size-3.5 shrink-0 text-[#F4C7D3]" />
             Service de commande groupée officiel · {SERVICES_ET}
           </p>
-          <h1 className="relative z-10 mt-4 max-w-3xl font-serif text-[30px] leading-[1.08] text-white drop-shadow-md sm:text-[52px]">
+          <h1 className="relative z-10 mt-4 max-w-3xl font-display text-[30px] leading-[1.08] text-white drop-shadow-md sm:text-[52px]">
             Tu choisis sur {SERVICES_OU}.{' '}
             <span className="font-semibold text-[#FCE8EE]">Nous, on s'occupe de TOUT.</span>
           </h1>

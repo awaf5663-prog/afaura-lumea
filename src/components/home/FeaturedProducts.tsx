@@ -23,7 +23,7 @@ export function FeaturedProducts({
               <Sparkles className="size-3.5 text-[#E296A9]" />
               <span>Nouveautés & Coups de Cœur</span>
             </div>
-            <h2 className="mt-2 text-[26px] sm:text-[34px] font-serif font-bold text-[#3D1220]">
+            <h2 className="mt-2 text-[26px] sm:text-[34px] font-display font-bold text-[#3D1220]">
               La sélection du moment
             </h2>
           </div>

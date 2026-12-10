@@ -149,7 +149,7 @@ export function GrilleColoris({
 
               <span
                 className={cn(
-                  'mt-2 block font-serif text-[14px] font-semibold uppercase tracking-wide',
+                  'mt-2 block font-display text-[14px] font-semibold uppercase tracking-wide',
                   c.epuise ? 'text-stone line-through' : 'text-ink',
                 )}
               >

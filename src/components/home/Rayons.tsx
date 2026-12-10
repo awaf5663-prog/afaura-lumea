@@ -53,38 +53,44 @@ export function Rayons({ products }: { products: Product[] }) {
           </Link>
         </div>
 
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
+        {/*
+         * Les rayons en pastilles rondes.
+         *
+         * C'étaient des cartes blanches à bordure et ombre, posées sur
+         * un fond rose : huit cadres qui se battaient pour l'attention
+         * de la même visiteuse. Un cercle n'a pas de cadre à dessiner —
+         * la photo EST la forme — et le nom se lit dessous, au calme.
+         */}
+        <ul className="mt-8 grid grid-cols-3 gap-x-3 gap-y-6 sm:grid-cols-4 sm:gap-x-5 lg:grid-cols-6">
           {rayons.map((rayon) => (
             <li key={rayon.id}>
               <Link
                 to={`/boutique?famille=${rayon.id}`}
-                className="card-3d-soft group block p-2.5 sm:p-3 bg-white border border-[#F4C7D3]/60 hover:border-[#E296A9] rounded-2xl sm:rounded-3xl transition-all shadow-xs hover:shadow-md"
+                className="group block text-center"
               >
-                <div className="relative overflow-hidden rounded-[14px] sm:rounded-[18px] bg-[#FAF3F4] border border-[#F4C7D3]/30">
+                <div className="relative mx-auto aspect-square w-full max-w-[112px] overflow-hidden rounded-full bg-ivory ring-1 ring-blush/70 transition-[transform,box-shadow] duration-300 group-hover:-translate-y-0.5 group-hover:ring-brand/40">
                   {rayon.photo ? (
                     <img
                       src={rayon.photo}
                       alt={rayon.name}
                       loading="lazy"
                       decoding="async"
-                      className="aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                   ) : (
-                    <div className="grid aspect-square w-full place-items-center px-3 text-center bg-[#FAF3F4]">
-                      <span className="font-display text-[17px] leading-tight text-[#7E1E3C]">
+                    <div className="grid size-full place-items-center px-2 text-center">
+                      <span className="font-display text-[13px] leading-tight text-brand">
                         {rayon.name}
                       </span>
                     </div>
                   )}
                 </div>
-                <div className="mt-2.5 px-1">
-                  <p className="font-serif font-semibold text-[15px] sm:text-[16px] leading-tight text-[#3D1220] group-hover:text-[#7E1E3C] transition-colors truncate">
-                    {rayon.name}
-                  </p>
-                  <p className="mt-0.5 text-[11px] sm:text-[12px] text-[#8A6470] font-medium">
-                    {rayon.nombre} modèle{rayon.nombre > 1 ? 's' : ''}
-                  </p>
-                </div>
+                <p className="mt-2.5 truncate text-[12.5px] font-medium leading-tight text-ink transition-colors group-hover:text-brand sm:text-[13.5px]">
+                  {rayon.name}
+                </p>
+                <p className="mt-0.5 text-[11px] text-stone">
+                  {rayon.nombre} modèle{rayon.nombre > 1 ? 's' : ''}
+                </p>
               </Link>
             </li>
           ))}

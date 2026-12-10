@@ -42,6 +42,8 @@
   --font-display: 'Playfair Display', 'Fraunces', Georgia, serif;
   --font-sans: 'Jost', 'Inter', system-ui, -apple-system, sans-serif;
   --font-entree: 'Playfair Display', serif;
+  /* Accent manuscrit, réservé à un mot ou deux : jamais une phrase. */
+  --font-plume: 'Dancing Script', 'Playfair Display', cursive;
 
   --radius-xs: 6px;
   --radius-sm: 10px;
@@ -547,4 +549,53 @@
   }
 
   @page { margin: 12mm; }
+}
+
+/* ───────────────────────────────────────────────────────────────
+   LE BANDEAU DÉFILANT
+   Une bande qui fait glisser la même suite de mots sans fin. Le
+   contenu est écrit DEUX fois côte à côte et la piste recule de la
+   moitié de sa largeur : au moment où la première copie sort, la
+   seconde est exactement à sa place, donc la boucle ne saute pas.
+   Les lecteurs d'écran n'en lisent qu'une (l'autre est aria-hidden).
+   ─────────────────────────────────────────────────────────────── */
+.bandeau-piste {
+  display: flex;
+  width: max-content;
+  animation: bandeau-glisse 38s linear infinite;
+}
+
+@keyframes bandeau-glisse {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Quelqu'un qui a demandé moins d'animations voit la bande immobile :
+   le texte reste lisible, c'est le mouvement qui disparaît. */
+@media (prefers-reduced-motion: reduce) {
+  .bandeau-piste { animation: none; }
+}
+
+/* ───────────────────────────────────────────────────────────────
+   LE FESTON
+   Le bord ondulé entre deux bandes de couleur. Un dégradé radial
+   répété découpe des demi-cercles : aucune image, aucun SVG à
+   charger, et la couleur suit la variable qu'on lui donne.
+   ─────────────────────────────────────────────────────────────── */
+.feston {
+  --feston-taille: 22px;
+  height: calc(var(--feston-taille) / 2);
+  background-image: radial-gradient(
+    circle at 50% 0,
+    var(--feston-couleur, #faf3f4) calc(var(--feston-taille) / 2),
+    transparent calc(var(--feston-taille) / 2 + 0.5px)
+  );
+  background-size: var(--feston-taille) var(--feston-taille);
+  background-repeat: repeat-x;
+  background-position: center top;
+}
+
+/* Le même, tourné : les bosses rentrent dans la bande du dessus. */
+.feston-haut {
+  transform: scaleY(-1);
 }

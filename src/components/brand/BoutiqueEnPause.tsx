@@ -64,7 +64,7 @@ export function BoutiqueEnPause() {
         className="h-16 w-16 rounded-2xl shadow-sm"
       />
 
-      <h1 className="mt-7 font-serif text-[30px] leading-tight text-ink">
+      <h1 className="mt-7 font-display text-[30px] leading-tight text-ink">
         {BRAND.name}
       </h1>
       <p className="mt-1 text-[12px] uppercase tracking-[0.34em] text-stone">

@@ -73,7 +73,18 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
       <header
         className={cn(
           'sticky top-0 z-50 transition-all duration-300',
-          scrolled ? 'border-b border-[#F4C7D3]/60 bg-[#FAF3F4]/95 backdrop-blur-xl shadow-xs' : 'bg-[#FAF3F4]/90 backdrop-blur-md',
+          /*
+           * L'entête est OPAQUE dès qu'on fait défiler.
+           *
+           * À 90 % de voile, un titre de section ou une photo d'article
+           * passait dessous et se lisait à travers : « ESPACE CATALOGUE »
+           * se superposait à un visage. Le flou ne suffit pas quand le
+           * contraste derrière est fort. En haut de page il n'y a rien
+           * derrière, donc le voile peut rester.
+           */
+          scrolled
+            ? 'border-b border-[#F4C7D3]/60 bg-[#FAF3F4] shadow-xs'
+            : 'bg-[#FAF3F4]/90 backdrop-blur-md',
         )}
       >
         {/*
@@ -109,7 +120,7 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
                 className="size-8 sm:size-9 shrink-0 object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
               />
               <span className="flex min-w-0 flex-col items-start text-left">
-                <span className="text-xl sm:text-2xl font-serif tracking-[0.16em] text-[#581127] font-bold leading-none">
+                <span className="text-xl sm:text-2xl font-display tracking-[0.16em] text-[#581127] font-bold leading-none">
                   AFAURA
                 </span>
                 <span className="mt-0.5 max-w-full truncate text-[9px] font-sans font-medium uppercase tracking-[0.25em] text-[#8A6470]">

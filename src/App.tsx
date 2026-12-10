@@ -149,6 +149,16 @@ function Shell() {
    * partout ailleurs, où il n'a rien d'important à recouvrir.
    */
   const pageDeMontants = path === "/panier" || path === "/commander";
+  /*
+   * La bulle WhatsApp ne flotte pas sur l'accueil.
+   *
+   * L'accueil propose déjà « En parler sur WhatsApp » en toutes lettres,
+   * sous le bouton principal. La bulle verte faisait doublon, et comme
+   * elle est fixée à l'écran elle recouvrait le lien vers le catalogue
+   * puis, plus bas, les photos des articles. Elle reste partout
+   * ailleurs, où c'est le seul rappel du numéro.
+   */
+  const pageAvecSonWhatsApp = path === "/";
   // Une version plus récente est en ligne : on recharge sur les pages
   // tranquilles, on propose sur celles où quelqu'un est en train de saisir.
   const { nouvelleVersion, recharger } = useVersionCheck(path);
@@ -216,7 +226,7 @@ function Shell() {
       {!isAdmin && (
         <>
           <Footer />
-          {!pageDeMontants && <WhatsAppFab />}
+          {!pageDeMontants && !pageAvecSonWhatsApp && <WhatsAppFab />}
           <BottomNav />
           <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
         </>

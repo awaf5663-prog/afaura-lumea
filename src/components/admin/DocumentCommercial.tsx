@@ -46,7 +46,7 @@ export function DocumentCommercial({ doc }: { doc: Document }) {
         <div className="flex items-center gap-4">
           <img src={logo} alt="" className="size-16 shrink-0 object-contain" />
           <div>
-            <p className="font-serif text-[24px] font-semibold leading-tight">{BRAND.name}</p>
+            <p className="font-display text-[24px] font-semibold leading-tight">{BRAND.name}</p>
             <p className="mt-1 text-[12.5px] text-stone">{BRAND.city}</p>
             {whatsapp.number && (
               <p className="text-[12.5px] text-stone">WhatsApp {prettyPhone(whatsapp.number)}</p>
@@ -56,7 +56,7 @@ export function DocumentCommercial({ doc }: { doc: Document }) {
         </div>
 
         <div className="text-right">
-          <p className="font-serif text-[30px] font-semibold tracking-wide">{titre}</p>
+          <p className="font-display text-[30px] font-semibold tracking-wide">{titre}</p>
           <p className="mt-1 text-[13px] tabular-nums text-graphite">{doc.numero}</p>
           <p className="text-[12.5px] text-stone">{jolieDate}</p>
         </div>

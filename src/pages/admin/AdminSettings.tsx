@@ -363,7 +363,7 @@ export function AdminSettings() {
                 aria-hidden
                 className="absolute inset-0 bg-[linear-gradient(to_right,rgba(28,8,15,0.58),rgba(28,8,15,0.30)_55%,rgba(28,8,15,0)_78%)]"
               />
-              <p className="absolute inset-x-0 bottom-0 p-3 font-serif text-[15px] text-white">
+              <p className="absolute inset-x-0 bottom-0 p-3 font-display text-[15px] text-white">
                 Bienvenue sur l'Espace AFAURA
               </p>
             </div>
@@ -393,7 +393,7 @@ export function AdminSettings() {
           apercu={(image) => (
             <div className="flex items-center gap-4 rounded-[--radius-md] border border-line bg-[#FAF3F4] p-4">
               <img src={image} alt="Logo de la boutique" className="size-12 shrink-0 object-contain" />
-              <span className="font-serif text-[20px] font-bold tracking-[0.16em] text-[#581127]">
+              <span className="font-display text-[20px] font-bold tracking-[0.16em] text-[#581127]">
                 AFAURA
               </span>
             </div>

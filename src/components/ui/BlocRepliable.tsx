@@ -95,7 +95,7 @@ export function BlocRepliable({
               className={[
                 'flex items-center gap-2',
                 section
-                  ? 'font-serif text-[23px] leading-tight text-ink sm:text-[30px]'
+                  ? 'font-display text-[23px] leading-tight text-ink sm:text-[30px]'
                   : 'text-[14px] font-medium text-rosedark',
               ].join(' ')}
             >

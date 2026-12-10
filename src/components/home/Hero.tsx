@@ -6,7 +6,6 @@ import { useOuvertureGroupage } from '@/src/hooks/useOuvertureGroupage';
 import { useSettings } from '@/src/hooks/useSettings';
 import { IMAGE_ACCUEIL, IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import { Link, useRouter } from '@/src/lib/router';
-import { CadreTrace } from '@/src/components/brand/Encre';
 import { Convertisseur } from './Convertisseur';
 import { GroupingBadge } from './GroupingBadge';
 
@@ -61,15 +60,25 @@ export function Hero() {
          * colonnes se lisent côte à côte, la photo n'a plus besoin de
          * passer devant.
          */}
-        <div className="mb-7 px-3 lg:hidden">
-          <CadreTrace decalage={8}>
-            <img
-              src={photo}
-              alt=""
-              aria-hidden="true"
-              className="aspect-[5/4] w-full rounded-[3px] object-cover sm:aspect-[16/9]"
-            />
-          </CadreTrace>
+        {/*
+         * LA PHOTO SANS CADRE, ET SANS MARGE.
+         *
+         * Le filet d'or lui allait mal : autour d'une photo de mode
+         * pleine largeur il faisait encadrement de salon, pas boutique.
+         * Il reste là où il a du sens — autour d'une pièce, sur la
+         * fiche article.
+         *
+         * Ici la photo sort de la gouttière et touche les deux bords de
+         * l'écran. C'est le geste des belles boutiques : l'image occupe
+         * toute la largeur disponible, sans rien autour.
+         */}
+        <div className="-mx-5 mb-6 lg:hidden">
+          <img
+            src={photo}
+            alt=""
+            aria-hidden="true"
+            className="aspect-[4/3] w-full object-cover sm:aspect-[16/9]"
+          />
         </div>
 
         <div className="grid items-center gap-7 lg:grid-cols-12 lg:gap-12">
@@ -156,15 +165,13 @@ export function Hero() {
             <div className="mx-auto max-w-[460px] lg:max-w-none">
               {/* px-4 pour 9 px de débord : sans marge, le filet sort du
                   cadre de la section, qui le coupe net à droite. */}
-              <div className="mb-7 hidden px-4 lg:block">
-                <CadreTrace decalage={9}>
-                  <img
-                    src={photo}
-                    alt=""
-                    aria-hidden="true"
-                    className="aspect-[16/9] w-full rounded-[3px] object-cover"
-                  />
-                </CadreTrace>
+              <div className="mb-6 hidden lg:block">
+                <img
+                  src={photo}
+                  alt=""
+                  aria-hidden="true"
+                  className="aspect-[16/9] w-full rounded-[12px] object-cover"
+                />
               </div>
               <Convertisseur />
             </div>

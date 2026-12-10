@@ -11,17 +11,19 @@ import { Reveal } from '@/src/components/ui/Reveal';
  *  Elle était réduite à trois petites pastilles de texte perdues sous
  *  l'accueil ; c'en est maintenant une bande à part entière.
  *
- *  ── POURQUOI PAS LES LOGOS D'ORIGINE, POUR L'INSTANT ──
+ *  ── LES LOGOS ──
  *
- *  Les logos de ces boutiques sont orange vif et rouge. Posés sur du
- *  bordeaux et du rose poudré, ils feraient exactement ce que la
- *  bulle WhatsApp verte faisait à l'accueil : une tache. Quand les
- *  fichiers seront là, ils seront affichés en UNE SEULE ENCRE, comme
- *  une page « ils en parlent » — c'est la façon propre de montrer des
- *  marques tierces sans casser la sienne.
+ *  Ce sont les icônes officielles des quatre boutiques, détourées du
+ *  fond sur lequel elles étaient prises et ramenées au même carré aux
+ *  angles arrondis, pour qu'elles s'alignent au lieu de se bousculer.
+ *  Celle de Temu portait la pastille rouge des notifications du
+ *  téléphone : elle a été effacée, elle n'appartient pas au logo.
  *
- *  En attendant, le nom est écrit dans la typographie de la maison.
- *  Un carré vide aurait été pire que pas de logo du tout.
+ *  Le NOM reste écrit à côté du logo. À 40 px, un « S » blanc sur noir
+ *  ou un idéogramme ne se reconnaissent pas d'un coup d'œil — et une
+ *  cliente qui cherche sa boutique doit la trouver en une seconde.
+ *  Le logo est donc décoratif (`aria-hidden`) : ce qui est lu, et ce
+ *  qu'annonce un lecteur d'écran, c'est le nom.
  *
  *  ── CE QUE ÇA NE DIT PAS ──
  *
@@ -43,20 +45,22 @@ export function BandeMarques() {
               <Link
                 to="/shein"
                 aria-label={`Faire valider un panier ${marque.nom}`}
-                className="press group flex h-[72px] items-center justify-center rounded-[14px] border border-blush bg-rosecreme px-3 transition-colors hover:border-brand hover:bg-cream sm:h-[84px]"
+                className="press group flex h-[64px] items-center justify-center gap-2.5 rounded-[14px] border border-blush bg-rosecreme px-3 transition-colors hover:border-brand hover:bg-cream sm:h-[72px]"
               >
-                {marque.logo ? (
+                {marque.logo && (
                   <img
                     src={marque.logo}
-                    alt={marque.nom}
+                    alt=""
+                    aria-hidden="true"
                     loading="lazy"
-                    className="max-h-8 w-auto object-contain opacity-80 transition-opacity group-hover:opacity-100"
+                    width={128}
+                    height={128}
+                    className="size-9 shrink-0 rounded-[10px] object-contain sm:size-10"
                   />
-                ) : (
-                  <span className="font-display text-[19px] leading-none text-brand sm:text-[22px]">
-                    {marque.nom}
-                  </span>
                 )}
+                <span className="truncate font-display text-[16px] leading-none text-brand sm:text-[18px]">
+                  {marque.nom}
+                </span>
               </Link>
             </li>
           ))}

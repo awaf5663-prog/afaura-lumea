@@ -1,3 +1,7 @@
+import logo1688 from '@/src/assets/marques/1688.webp';
+import logoAlibaba from '@/src/assets/marques/alibaba.webp';
+import logoShein from '@/src/assets/marques/shein.webp';
+import logoTemu from '@/src/assets/marques/temu.webp';
 /**
  * ─────────────────────────────────────────────────────────────
  *  CONFIGURATION UNIQUE DU SITE
@@ -142,10 +146,10 @@ export interface Marque {
 }
 
 export const MARQUES: readonly Marque[] = [
-  { id: 'SHEIN', nom: 'SHEIN' },
-  { id: 'ALIBABA', nom: 'Alibaba' },
-  { id: 'TEMU', nom: 'Temu' },
-  { id: '1688', nom: '1688' },
+  { id: 'SHEIN', nom: 'SHEIN', logo: logoShein },
+  { id: 'ALIBABA', nom: 'Alibaba', logo: logoAlibaba },
+  { id: 'TEMU', nom: 'Temu', logo: logoTemu },
+  { id: '1688', nom: '1688', logo: logo1688 },
 ];
 
 /** « SHEIN, ALIBABA & TEMU » — pour un titre ou une phrase. */

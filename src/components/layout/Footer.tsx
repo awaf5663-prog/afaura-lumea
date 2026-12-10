@@ -50,9 +50,19 @@ export function Footer() {
   const contactHref = whatsapp.url('Bonjour, j’ai une question.');
 
   return (
-    <footer className="mt-20 border-t border-line bg-blush/35">
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
+    <footer className="mt-16 border-t border-line bg-blush/35">
+      {/*
+         * LE BAS DE PAGE TIENT EN DEUX COLONNES, MÊME SUR TÉLÉPHONE.
+         *
+         * Empilé, il faisait trois écrans et demi à traverser avant
+         * d'atteindre la signature : seize liens les uns sous les
+         * autres. En deux colonnes il en fait un peu plus d'un.
+         *
+         * Le bloc de présentation garde toute la largeur (col-span-2) :
+         * c'est une phrase, elle ne se lit pas en colonne étroite.
+         */}
+      <div className="container-page grid grid-cols-2 gap-x-5 gap-y-8 py-10 sm:gap-10 sm:py-14 lg:grid-cols-4">
+        <div className="col-span-2 lg:col-span-1">
           {/*
             Le même logo que l'en-tête, et celui déposé depuis
             l'administration s'il y en a un. Le bas de page gardait encore
@@ -66,7 +76,7 @@ export function Footer() {
             height={720}
             className="h-28 w-auto object-contain drop-shadow-[0_6px_14px_rgba(23,17,15,0.16)]"
           />
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-stone">{BRAND.tagline}</p>
+          <p className="mt-3 max-w-xs text-[13.5px] leading-relaxed text-stone">{BRAND.tagline}</p>
           <p className="mt-4 flex items-center gap-2 text-sm text-stone">
             <MapPin className="size-4" /> {BRAND.city}
           </p>
@@ -75,7 +85,7 @@ export function Footer() {
         {COLUMNS.map((column) => (
           <nav key={column.title} aria-label={column.title}>
             <p className="eyebrow mb-4">{column.title}</p>
-            <ul className="space-y-2.5">
+            <ul className="space-y-2">
               {column.links.map((link) => (
                 <li key={link.to}>
                   <Link to={link.to} className="link-underline text-sm text-graphite">
@@ -89,7 +99,7 @@ export function Footer() {
 
         <div>
           <p className="eyebrow mb-4">Contact</p>
-          <ul className="space-y-2.5 text-sm text-graphite">
+          <ul className="space-y-2 text-[13.5px] text-graphite">
             {contactHref && (
               <li>
                 <a
@@ -138,7 +148,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Instagram @${INSTAGRAM_HANDLE}`}
-                  className="press grid size-11 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
+                  className="press grid size-10 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
                 >
                   <Instagram className="size-[19px]" strokeWidth={1.7} />
                 </a>
@@ -155,7 +165,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`TikTok @${TIKTOK_HANDLE}`}
-                  className="press grid size-11 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
+                  className="press grid size-10 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
                 >
                   <TikTokIcon className="size-[19px]" />
                 </a>
@@ -168,7 +178,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Pinterest"
-                  className="press grid size-11 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
+                  className="press grid size-10 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
                 >
                   <PinterestIcon className="size-[19px]" />
                 </a>
@@ -192,7 +202,7 @@ export function Footer() {
        * dernier geste soit le même que le premier : le nom, écrit.
        * Le paraphe doré referme la page comme on referme une lettre.
        */}
-      <div className="container-page pb-2 pt-10">
+      <div className="container-page pb-2 pt-8">
         <Paraphe />
         <p className="mt-5 text-center font-plume text-[30px] leading-none text-brand sm:text-[36px]">
           {BRAND.name}
@@ -202,7 +212,7 @@ export function Footer() {
         </p>
       </div>
 
-      <div className="container-page mt-8">
+      <div className="container-page mt-6">
         {/* Un filet d'or qui s'efface à ses deux bouts, à la place du
             trait gris pleine largeur. */}
         <hr className="filet-or" />

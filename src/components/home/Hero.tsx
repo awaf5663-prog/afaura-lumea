@@ -1,7 +1,7 @@
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import symbole from '@/src/assets/brand/logo-afaura.webp';
 import heroImage from '@/src/assets/products/dentelle-noir-blanc.webp';
-import { SERVICES, SERVICES_OU, WHATSAPP_NUMBER } from '@/src/config/site';
+import { SERVICES_OU, WHATSAPP_NUMBER } from '@/src/config/site';
 import { useOuvertureGroupage } from '@/src/hooks/useOuvertureGroupage';
 import { useSettings } from '@/src/hooks/useSettings';
 import { IMAGE_ACCUEIL, IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
@@ -48,6 +48,30 @@ export function Hero() {
   return (
     <section className="relative overflow-hidden pt-4 sm:pt-8">
       <div className="container-page">
+        {/*
+         * ── LA PHOTO D'ABORD ──
+         *
+         * Sur un téléphone, on n'ouvrait que sur de l'écriture : il
+         * fallait descendre d'un écran entier avant de voir une seule
+         * image, dans une boutique de mode. La photo passe donc en
+         * tête, dans son filet d'or, et le titre vient dessous.
+         *
+         * Sur grand écran elle reprend sa place à droite (`lg:hidden`
+         * ici, et réaffichée dans la colonne de droite) : les deux
+         * colonnes se lisent côte à côte, la photo n'a plus besoin de
+         * passer devant.
+         */}
+        <div className="mb-7 px-3 lg:hidden">
+          <CadreTrace decalage={8}>
+            <img
+              src={photo}
+              alt=""
+              aria-hidden="true"
+              className="aspect-[5/4] w-full rounded-[3px] object-cover sm:aspect-[16/9]"
+            />
+          </CadreTrace>
+        </div>
+
         <div className="grid items-center gap-7 lg:grid-cols-12 lg:gap-12">
           {/* ── Le texte ── */}
           <div className="lg:col-span-6">
@@ -124,44 +148,30 @@ export function Hero() {
             </p>
           </div>
 
-          {/* ── LA RÉPONSE, PAS UNE PHOTO ──
-              Une belle boutique met ici une image. Mais une cliente qui
-              arrive avec un panier SHEIN ne cherche pas une image : elle
-              cherche un chiffre. On lui donne le chiffre, et la photo
-              passe juste en dessous — plus petite, mais toujours là. */}
+          {/* ── La photo, puis la réponse ──
+              Sur grand écran la photo tient en haut de la colonne et le
+              convertisseur dessous : on voit la pièce ET le chiffre
+              sans rien faire défiler. */}
           <div className="lg:col-span-6">
             <div className="mx-auto max-w-[460px] lg:max-w-none">
-              <Convertisseur />
               {/* px-4 pour 9 px de débord : sans marge, le filet sort du
                   cadre de la section, qui le coupe net à droite. */}
-              <div className="mt-7 hidden px-4 sm:block">
+              <div className="mb-7 hidden px-4 lg:block">
                 <CadreTrace decalage={9}>
                   <img
                     src={photo}
                     alt=""
                     aria-hidden="true"
-                    className="aspect-[16/7] w-full rounded-[3px] object-cover"
+                    className="aspect-[16/9] w-full rounded-[3px] object-cover"
                   />
                 </CadreTrace>
               </div>
+              <Convertisseur />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Les trois services, nommés. Une cliente doit voir le sien. */}
-      <ul className="container-page mt-10 flex flex-wrap items-center gap-x-3 gap-y-2">
-        {SERVICES.map((service) => (
-          <li key={service}>
-            <Link
-              to="/shein"
-              className="inline-flex rounded-full border border-blush px-4 py-1.5 text-[12px] font-medium uppercase tracking-[0.14em] text-brand transition-colors hover:border-brand hover:bg-cream"
-            >
-              {service}
-            </Link>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

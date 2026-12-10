@@ -116,7 +116,37 @@ export const SITE_URL: string = reglage(
  *  L'ordre est celui de l'ancienneté dans la boutique : il décide de
  *  l'affichage partout.
  */
-export const SERVICES: readonly string[] = ['SHEIN', 'ALIBABA', 'TEMU'];
+export const SERVICES: readonly string[] = ['SHEIN', 'ALIBABA', 'TEMU', '1688'];
+
+/**
+ * Les boutiques d'origine, telles qu'on les montre.
+ *
+ * Deux choses distinctes, volontairement séparées : `SERVICES` donne
+ * les NOMS, écrits une seule fois et repris dans toutes les phrases du
+ * site ; cette liste-ci donne ce qu'il faut pour les AFFICHER — le nom
+ * tel qu'il s'écrit vraiment (1688 n'est pas « 1688 » en capitales, et
+ * SHEIN l'est) et, le jour où Awa les fournit, le fichier du logo.
+ *
+ * Tant qu'un logo manque, le nom s'affiche en toutes lettres. Ce n'est
+ * pas un pis-aller : un nom posé dans la typographie de la maison vaut
+ * mieux qu'un logo criard dans une autre couleur, et surtout mieux
+ * qu'un carré vide.
+ */
+export interface Marque {
+  /** Doit correspondre à une valeur de SERVICES. */
+  id: string;
+  /** Le nom tel qu'il s'écrit, pour l'affichage. */
+  nom: string;
+  /** Le fichier du logo, quand il existe. */
+  logo?: string;
+}
+
+export const MARQUES: readonly Marque[] = [
+  { id: 'SHEIN', nom: 'SHEIN' },
+  { id: 'ALIBABA', nom: 'Alibaba' },
+  { id: 'TEMU', nom: 'Temu' },
+  { id: '1688', nom: '1688' },
+];
 
 /** « SHEIN, ALIBABA & TEMU » — pour un titre ou une phrase. */
 export const SERVICES_ET: string =

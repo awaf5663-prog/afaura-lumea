@@ -1,3 +1,4 @@
+import { BandeMarques } from '@/src/components/home/BandeMarques';
 import { FeaturedProducts } from '@/src/components/home/FeaturedProducts';
 import { GroupingSection } from '@/src/components/home/GroupingSection';
 import { Hero } from '@/src/components/home/Hero';
@@ -38,6 +39,7 @@ export function HomePage() {
   return (
     <>
       <Hero />
+      <BandeMarques />
 
       {/*
        * L'ORDRE DE LA PAGE SUIT L'ORDRE DU MÉTIER.

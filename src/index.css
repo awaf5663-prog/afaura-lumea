@@ -108,6 +108,34 @@
     padding-inline: 1.25rem;
   }
 
+  /*
+   * LA GRILLE À BORD PERDU
+   *
+   * Sur téléphone, la grille d'articles sort de la gouttière de 20 px :
+   * les photos touchent les bords de l'écran et ne laissent qu'un fin
+   * joint entre elles. C'est ce qui donne aux belles boutiques leur air
+   * dégagé — la photo gagne 40 px de large, soit 11 % sur un écran de
+   * 390, là où la marge ne portait rien.
+   *
+   * Dès qu'il y a de la place (640 px), la grille rentre dans la
+   * gouttière comme le reste : à bord perdu sur un écran large, les
+   * photos deviendraient énormes et la page perdrait son cadre.
+   */
+  .grille-bord-perdu {
+    /* On sort de la gouttière de 20 px, puis on en rend 8 : les photos
+       respirent jusqu'au bord sans que le nom ni le prix ne viennent
+       toucher la tranche de l'écran, ce qui se lit comme un défaut. */
+    margin-inline: -1.25rem;
+    padding-inline: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .grille-bord-perdu {
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+  }
+
   .eyebrow {
     font-size: 0.6875rem;
     letter-spacing: 0.18em;

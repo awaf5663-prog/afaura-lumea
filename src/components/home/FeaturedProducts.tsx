@@ -37,7 +37,7 @@ export function FeaturedProducts({
         </div>
       </Reveal>
 
-      <div className="mt-6 sm:mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:gap-6 lg:grid-cols-4">
+      <div className="grille-bord-perdu mt-6 grid grid-cols-2 gap-x-1 gap-y-6 sm:mt-8 sm:gap-4 md:gap-6 lg:grid-cols-4">
         {loading
           ? Array.from({ length: 4 }).map((_, index) => <ProductCardSkeleton key={index} />)
           : selection.map((product, index) => (

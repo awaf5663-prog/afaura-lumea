@@ -9,6 +9,7 @@ import { PremierGroupage } from '@/src/components/home/PremierGroupage';
 import { SheinTeaser } from '@/src/components/home/SheinTeaser';
 import { WhatsAppCommunityCard } from '@/src/components/brand/WhatsAppCommunityCard';
 import { TrustRow } from '@/src/components/home/TrustRow';
+import { Paraphe, TraitEcrit } from '@/src/components/brand/Encre';
 import { Bandeau } from '@/src/components/ui/Bandeau';
 import { Feston } from '@/src/components/ui/Feston';
 import { BRAND, SERVICES, SITE_URL } from '@/src/config/site';
@@ -63,6 +64,7 @@ export function HomePage() {
         <Feston couleur="#FCE8EE" />
         <div className="bg-cream pb-16 pt-12">
           <header className="container-page text-center">
+            <Paraphe className="mb-5" />
             <p className="text-[11px] uppercase tracking-[0.26em] text-stone">
               L'autre côté de la maison
             </p>
@@ -70,7 +72,8 @@ export function HomePage() {
               Le{' '}
               <span className="font-plume text-[1.2em] font-semibold text-brand">catalogue</span>
             </h2>
-            <p className="mx-auto mt-3 max-w-md text-[14.5px] leading-relaxed text-graphite">
+            <TraitEcrit className="mx-auto mt-2" largeur="w-[150px]" />
+            <p className="mx-auto mt-4 max-w-md text-[14.5px] leading-relaxed text-graphite">
               Les pièces déjà choisies et déjà tarifées : voiles, abayas, beauté. Rien à faire
               valider — tu commandes directement.
             </p>

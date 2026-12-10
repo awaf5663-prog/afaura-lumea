@@ -1,3 +1,4 @@
+import { TraitEcrit } from '@/src/components/brand/Encre';
 import { ArrowRight } from 'lucide-react';
 import { apercuDe } from '@/src/lib/apercu';
 import { cn } from '@/src/lib/cn';
@@ -44,8 +45,10 @@ export function Rayons({ products }: { products: Product[] }) {
           <div>
             <p className="eyebrow">Les rayons</p>
             <h2 className="mt-3 max-w-xl text-[28px] leading-tight sm:text-[34px]">
-              Tout ce qu'une jeune femme cherche, au même endroit.
+              Tout ce qu'une jeune femme cherche, au{' '}
+              <span className="font-plume text-[1.18em] font-semibold text-brand">même endroit</span>.
             </h2>
+            <TraitEcrit className="mt-2.5" largeur="w-[170px] sm:w-[205px]" />
           </div>
           <Link to="/boutique" className="link-underline inline-flex items-center gap-1.5 text-[13.5px]">
             Voir toute la boutique

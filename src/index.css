@@ -611,12 +611,15 @@
    charger, et la couleur suit la variable qu'on lui donne.
    ─────────────────────────────────────────────────────────────── */
 .feston {
-  --feston-taille: 22px;
+  /* 34 px : en dessous, les creux entre deux bosses se rejoignent en
+     pointes et la bordure se lit comme une dentelure, pas comme un
+     feston. C'est le diamètre qui fait la douceur. */
+  --feston-taille: 34px;
   height: calc(var(--feston-taille) / 2);
   background-image: radial-gradient(
-    circle at 50% 0,
-    var(--feston-couleur, #faf3f4) calc(var(--feston-taille) / 2),
-    transparent calc(var(--feston-taille) / 2 + 0.5px)
+    circle at 50% 50%,
+    var(--feston-couleur, #faf3f4) calc(var(--feston-taille) / 2 - 0.5px),
+    transparent calc(var(--feston-taille) / 2)
   );
   background-size: var(--feston-taille) var(--feston-taille);
   background-repeat: repeat-x;
@@ -626,4 +629,111 @@
 /* Le même, tourné : les bosses rentrent dans la bande du dessus. */
 .feston-haut {
   transform: scaleY(-1);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   L'ENCRE — l'animation des tracés
+   ═══════════════════════════════════════════════════════════════
+   Un trait SVG se « dessine » en cachant toute sa longueur
+   (stroke-dashoffset) puis en la rendant. Chaque chemin déclare sa
+   propre longueur approchée : une valeur trop courte laisserait un
+   bout de trait visible avant le départ, une valeur trop longue
+   ajouterait un temps mort — d'où des longueurs mesurées chemin par
+   chemin plutôt qu'un chiffre unique au jugé.
+   ═══════════════════════════════════════════════════════════════ */
+
+.encre-trait svg path {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+}
+
+.encre-trait.is-visible svg path {
+  animation: encre-tracer 900ms cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+}
+
+.encre-trait.is-visible svg path.encre-trait-second {
+  animation-duration: 650ms;
+  animation-delay: 420ms;
+}
+
+/* La longueur (--encre-tour) est posée par le composant, qui la mesure
+   sur le cadre réellement affiché. Voir CadreTrace. */
+.encre-cadre svg path {
+  stroke-dashoffset: var(--encre-tour, 3200);
+}
+
+.encre-cadre.is-visible svg path {
+  animation: encre-cadre-tracer 1400ms cubic-bezier(0.32, 0.72, 0.28, 1) forwards;
+}
+
+@keyframes encre-cadre-tracer {
+  from { stroke-dashoffset: var(--encre-tour, 3200); }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes encre-tracer {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Le paraphe : les deux filets s'ouvrent depuis l'étoile. */
+.encre-paraphe-filet {
+  transform: scaleX(0);
+  transition: transform 700ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.encre-paraphe.is-visible .encre-paraphe-filet {
+  transform: scaleX(1);
+}
+
+/* Le dessin reste, c'est le geste qui disparaît. */
+@media (prefers-reduced-motion: reduce) {
+  .encre-trait svg path,
+  .encre-cadre svg path {
+    stroke-dashoffset: 0 !important;
+    animation: none;
+  }
+  .encre-paraphe-filet {
+    transform: scaleX(1);
+    transition: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LE PAPIER
+   ═══════════════════════════════════════════════════════════════
+   Un aplat de couleur parfaitement lisse se lit comme un gabarit ;
+   la même couleur avec un grain se lit comme une matière. Le grain
+   est un bruit SVG de 160 px qui se répète, posé à 3,5 % par-dessus
+   le fond, fixé à l'écran pour ne pas « défiler » avec la page.
+
+   Il est DERRIÈRE tout le reste (z-index négatif) et ne reçoit
+   aucun clic : rien du site ne change de comportement à cause de
+   lui. Une seule image de quelques centaines d'octets, décodée une
+   fois.
+   ═══════════════════════════════════════════════════════════════ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LE FILET D'OR
+   Une séparation d'un pixel, en or, qui s'efface à ses deux bouts.
+   Remplace les traits gris pleine largeur.
+   ═══════════════════════════════════════════════════════════════ */
+.filet-or {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--color-gold) 55%, transparent) 18%,
+    color-mix(in srgb, var(--color-gold) 55%, transparent) 82%,
+    transparent
+  );
 }

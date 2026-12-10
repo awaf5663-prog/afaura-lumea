@@ -6,6 +6,7 @@ import { useOuvertureGroupage } from '@/src/hooks/useOuvertureGroupage';
 import { useSettings } from '@/src/hooks/useSettings';
 import { IMAGE_ACCUEIL, IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import { Link, useRouter } from '@/src/lib/router';
+import { CadreTrace } from '@/src/components/brand/Encre';
 import { Convertisseur } from './Convertisseur';
 import { GroupingBadge } from './GroupingBadge';
 
@@ -131,13 +132,17 @@ export function Hero() {
           <div className="lg:col-span-6">
             <div className="mx-auto max-w-[460px] lg:max-w-none">
               <Convertisseur />
-              <div className="relative mt-4 hidden sm:block">
-                <img
-                  src={photo}
-                  alt=""
-                  aria-hidden="true"
-                  className="aspect-[16/7] w-full rounded-[14px] object-cover"
-                />
+              {/* px-4 pour 9 px de débord : sans marge, le filet sort du
+                  cadre de la section, qui le coupe net à droite. */}
+              <div className="mt-7 hidden px-4 sm:block">
+                <CadreTrace decalage={9}>
+                  <img
+                    src={photo}
+                    alt=""
+                    aria-hidden="true"
+                    className="aspect-[16/7] w-full rounded-[3px] object-cover"
+                  />
+                </CadreTrace>
               </div>
             </div>
           </div>

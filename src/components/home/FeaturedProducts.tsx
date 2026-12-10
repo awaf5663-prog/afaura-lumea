@@ -1,3 +1,4 @@
+import { TraitEcrit } from '@/src/components/brand/Encre';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import { ProductCard } from '@/src/components/product/ProductCard';
 import { ProductCardSkeleton } from '@/src/components/ui/Skeleton';
@@ -23,9 +24,11 @@ export function FeaturedProducts({
               <Sparkles className="size-3.5 text-[#E296A9]" />
               <span>Nouveautés & Coups de Cœur</span>
             </div>
-            <h2 className="mt-2 text-[26px] sm:text-[34px] font-display font-bold text-[#3D1220]">
-              La sélection du moment
+            <h2 className="mt-2 text-[26px] font-display font-bold text-[#3D1220] sm:text-[34px]">
+              La sélection du{' '}
+              <span className="font-plume text-[1.18em] font-semibold text-brand">moment</span>
             </h2>
+            <TraitEcrit className="mt-2" largeur="w-[160px] sm:w-[190px]" />
           </div>
           <Link
             to="/boutique"

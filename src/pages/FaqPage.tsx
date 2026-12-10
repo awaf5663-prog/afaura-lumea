@@ -1,3 +1,4 @@
+import { TraitEcrit } from '@/src/components/brand/Encre';
 import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { WhatsAppLink } from '@/src/components/whatsapp/WhatsAppLink';
@@ -76,6 +77,7 @@ export function FaqPage() {
       <div className="mx-auto max-w-2xl">
         <p className="eyebrow">FAQ</p>
         <h1 className="mt-3 text-[34px] sm:text-[44px]">Questions fréquentes</h1>
+        <TraitEcrit className="mt-2.5" largeur="w-[160px] sm:w-[195px]" />
 
         {/* Une seule rubrique ne mérite pas de barre : elle n'offrirait
             aucun choix et prendrait la place d'une question. */}

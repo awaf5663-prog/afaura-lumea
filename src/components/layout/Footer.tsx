@@ -1,3 +1,4 @@
+import { Paraphe } from '@/src/components/brand/Encre';
 import { Instagram, Mail, MapPin } from 'lucide-react';
 import { IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import logoLivre from '@/src/assets/brand/logo-afaura.webp';
@@ -183,7 +184,31 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="container-page hairline flex flex-col gap-2 py-6 text-[12px] text-stone sm:flex-row sm:items-center sm:justify-between">
+      {/*
+       * LA MAISON SIGNE.
+       *
+       * Le bas de page se terminait sur une mention légale et un trait
+       * gris — la même fin que n'importe quel site. L'Encre veut que le
+       * dernier geste soit le même que le premier : le nom, écrit.
+       * Le paraphe doré referme la page comme on referme une lettre.
+       */}
+      <div className="container-page pb-2 pt-10">
+        <Paraphe />
+        <p className="mt-5 text-center font-plume text-[30px] leading-none text-brand sm:text-[36px]">
+          {BRAND.name}
+        </p>
+        <p className="mt-2.5 text-center text-[11px] uppercase tracking-[0.3em] text-stone">
+          Saint-Louis, Sénégal
+        </p>
+      </div>
+
+      <div className="container-page mt-8">
+        {/* Un filet d'or qui s'efface à ses deux bouts, à la place du
+            trait gris pleine largeur. */}
+        <hr className="filet-or" />
+      </div>
+
+      <div className="container-page flex flex-col gap-2 py-6 text-[12px] text-stone sm:flex-row sm:items-center sm:justify-between">
         <p>
           © {new Date().getFullYear()} {BRAND.name}. Tous droits réservés.
         </p>

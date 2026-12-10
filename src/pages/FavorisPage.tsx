@@ -1,3 +1,4 @@
+import { TraitEcrit } from '@/src/components/brand/Encre';
 import { Heart } from 'lucide-react';
 import { ProductCard } from '@/src/components/product/ProductCard';
 import { Button } from '@/src/components/ui/Button';
@@ -50,6 +51,7 @@ export function FavorisPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[34px] sm:text-[42px]">Mes favoris</h1>
+          <TraitEcrit className="mt-2.5" largeur="w-[130px] sm:w-[160px]" />
           <p className="mt-2 text-[14px] text-stone">
             {count} pièce{count > 1 ? 's' : ''} mise{count > 1 ? 's' : ''} de côté — gardée
             {count > 1 ? 's' : ''} sur cet appareil.

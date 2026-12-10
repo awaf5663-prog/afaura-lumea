@@ -1,3 +1,4 @@
+import { TraitEcrit } from '@/src/components/brand/Encre';
 import { ArrowRight, CircleHelp, Info, Package, Plane, Ship, Sparkles } from 'lucide-react';
 import { SERVICES_ET, SERVICES_OU } from '@/src/config/site';
 import { BlocRepliable } from '@/src/components/ui/BlocRepliable';
@@ -90,6 +91,11 @@ export function SheinPage() {
             Tu choisis sur {SERVICES_OU}.{' '}
             <span className="font-semibold text-[#FCE8EE]">Nous, on s'occupe de TOUT.</span>
           </h1>
+          <TraitEcrit
+            className="relative z-10 mt-3"
+            largeur="w-[170px] sm:w-[210px]"
+            couleur="text-[#FCE8EE]"
+          />
           <p className="relative z-10 mt-5 max-w-2xl text-[14.5px] font-light leading-relaxed text-[#FCE8EE] drop-shadow-sm sm:text-base">
             Pas de carte bancaire internationale, pas de compte en devises, et surtout{' '}
             <strong className="font-medium text-white">aucun transitaire à chercher</strong>.

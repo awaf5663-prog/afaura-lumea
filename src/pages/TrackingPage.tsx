@@ -1,3 +1,4 @@
+import { TraitEcrit } from '@/src/components/brand/Encre';
 import { PackageSearch, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { WhatsAppLink } from '@/src/components/whatsapp/WhatsAppLink';
@@ -84,6 +85,7 @@ export function TrackingPage() {
       <div className="mx-auto max-w-2xl">
         <p className="eyebrow">Suivi</p>
         <h1 className="mt-3 text-[34px] sm:text-[44px]">Où en est ma commande ?</h1>
+        <TraitEcrit className="mt-2.5" largeur="w-[165px] sm:w-[200px]" />
         <p className="mt-3 text-[15px] text-graphite">
           Entrez le numéro reçu à la validation (CMD-… ou SHEIN-…) et le numéro WhatsApp utilisé.
         </p>

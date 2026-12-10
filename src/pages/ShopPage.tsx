@@ -1,3 +1,4 @@
+import { TraitEcrit } from '@/src/components/brand/Encre';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ProductCard } from '@/src/components/product/ProductCard';
@@ -158,6 +159,7 @@ export function ShopPage() {
       <header>
         <p className="eyebrow">Boutique</p>
         <h1 className="mt-3 text-[34px] sm:text-[44px]">Notre sélection</h1>
+        <TraitEcrit className="mt-2.5" largeur="w-[150px] sm:w-[180px]" />
         <p className="mt-3 max-w-xl text-[15px] text-graphite">
           La plupart des pièces sont <strong className="font-medium text-ink">sur commande</strong> :
           vous choisissez ici, nous commandons pour vous, et votre pièce part avec le prochain

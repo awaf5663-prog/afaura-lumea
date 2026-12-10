@@ -1,3 +1,4 @@
+import { CadreTrace } from '@/src/components/brand/Encre';
 import { useEffect, useRef } from 'react';
 import { cn } from '@/src/lib/cn';
 
@@ -127,7 +128,13 @@ export function Gallery({
      * toute la fiche produit rétrécit. Le défilement horizontal doit rester à
      * l'intérieur de la galerie, jamais sur la page.
      */
-    <div className="min-w-0">
+    /*
+     * Le filet d'or entoure la galerie, pas chaque photo : on encadre la
+     * pièce, pas le diaporama. Les 10 px de marge intérieure lui laissent
+     * la place de déborder sans être coupé par la colonne.
+     */
+    <div className="min-w-0 px-2.5 pt-2.5">
+      <CadreTrace decalage={9} className="relative">
       <div className="relative overflow-hidden rounded-[--radius-lg] bg-blush">
         <div
           ref={scrollerRef}
@@ -229,6 +236,7 @@ export function Gallery({
           </div>
         </>
       )}
+      </CadreTrace>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { TraitEcrit } from '@/src/components/brand/Encre';
 import { Info, Ruler, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { WhatsAppLink } from '@/src/components/whatsapp/WhatsAppLink';
@@ -67,6 +68,7 @@ export function SizeGuidePage() {
       <div className="mx-auto max-w-3xl">
         <p className="eyebrow">Guide</p>
         <h1 className="mt-2 text-[34px] sm:text-[42px]">Trouver ma taille</h1>
+        <TraitEcrit className="mt-2.5" largeur="w-[145px] sm:w-[175px]" />
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-graphite">
           Deux façons de faire : avec un mètre ruban, c'est fiable. Sans mètre ruban, votre taille
           et votre poids donnent une première idée. Plus bas, le guide des mesures et celui des

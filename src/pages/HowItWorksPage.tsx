@@ -1,3 +1,4 @@
+import { TraitEcrit } from '@/src/components/brand/Encre';
 import { GroupingSection } from '@/src/components/home/GroupingSection';
 import { HowItWorks } from '@/src/components/home/HowItWorks';
 import { MoyenPaiementIcone } from '@/src/components/order/MoyenPaiementIcone';
@@ -41,6 +42,7 @@ export function HowItWorksPage() {
         <h1 className="mt-3 max-w-2xl text-[36px] leading-[1.07] sm:text-[50px]">
           Vous savez à chaque instant ce qui se passe.
         </h1>
+        <TraitEcrit className="mt-3" largeur="w-[175px] sm:w-[210px]" />
         <p className="mt-5 max-w-2xl text-[15.5px] leading-relaxed text-graphite">
           Rien n'est caché : voici exactement comment on commande, comment on paie, ce que coûte la
           livraison et comment suivre son colis.

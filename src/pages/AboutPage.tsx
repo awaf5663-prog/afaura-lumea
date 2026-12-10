@@ -1,3 +1,4 @@
+import { TraitEcrit } from '@/src/components/brand/Encre';
 import { Eye, HeartHandshake, MapPin, Sparkles, TrendingUp } from 'lucide-react';
 import { IMAGE_HISTOIRE, useSiteImage } from '@/src/hooks/useSiteImage';
 import mjRose from '@/src/assets/products/mj-rose-poudre.webp';
@@ -90,6 +91,7 @@ export function AboutPage() {
         <h1 className="mt-3 max-w-3xl text-[36px] leading-[1.07] sm:text-[50px]">
           Une marque qui commence petit, mais qui pense grand.
         </h1>
+        <TraitEcrit className="mt-3" largeur="w-[180px] sm:w-[215px]" />
         <p className="mt-5 max-w-2xl text-[15.5px] leading-relaxed text-graphite">
           Afaura Luméa est née d’une idée simple : rendre l’achat en ligne plus facile, plus
           accessible et plus fiable, ici, au Sénégal. Pas seulement vendre — accompagner, depuis

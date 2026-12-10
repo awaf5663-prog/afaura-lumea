@@ -6,6 +6,7 @@ import { useOuvertureGroupage } from '@/src/hooks/useOuvertureGroupage';
 import { useSettings } from '@/src/hooks/useSettings';
 import { IMAGE_ACCUEIL, IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import { Link, useRouter } from '@/src/lib/router';
+import { Convertisseur } from './Convertisseur';
 import { GroupingBadge } from './GroupingBadge';
 
 /**
@@ -122,21 +123,22 @@ export function Hero() {
             </p>
           </div>
 
-          {/* ── La photo ──
-              Un seul filet rose décalé derrière le cliché, au lieu d'une
-              ombre : ça pose l'image sans la salir. */}
+          {/* ── LA RÉPONSE, PAS UNE PHOTO ──
+              Une belle boutique met ici une image. Mais une cliente qui
+              arrive avec un panier SHEIN ne cherche pas une image : elle
+              cherche un chiffre. On lui donne le chiffre, et la photo
+              passe juste en dessous — plus petite, mais toujours là. */}
           <div className="lg:col-span-6">
-            <div className="relative mx-auto max-w-[420px] lg:max-w-none">
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 translate-x-3 translate-y-3 rounded-[14px] border border-blush"
-              />
-              <img
-                src={photo}
-                alt=""
-                aria-hidden="true"
-                className="relative aspect-[4/5] w-full rounded-[14px] object-cover"
-              />
+            <div className="mx-auto max-w-[460px] lg:max-w-none">
+              <Convertisseur />
+              <div className="relative mt-4 hidden sm:block">
+                <img
+                  src={photo}
+                  alt=""
+                  aria-hidden="true"
+                  className="aspect-[16/7] w-full rounded-[14px] object-cover"
+                />
+              </div>
             </div>
           </div>
         </div>

@@ -51,7 +51,29 @@ async function fetchMediaDepuisToken(token: string): Promise<GraphMediaItem[]> {
     return body.data ?? [];
   }
 
-  // 2. Jeton Unified Login / Facebook Graph API (EAA...)
+  // 2a. Jeton Unified Login (SUAT EAA...) : récupérer d'abord le compte IG assigné
+  const assignedRes = await fetch(
+    `https://graph.facebook.com/v22.0/me/assigned_instagram_accounts?fields=id,username&access_token=${encoded}`,
+  );
+  const assignedBody = (await assignedRes.json()) as {
+    data?: Array<{ id?: string; username?: string }>;
+    error?: { message?: string };
+  };
+
+  if (assignedRes.ok && !assignedBody.error) {
+    for (const account of assignedBody.data ?? []) {
+      if (!account.id) continue;
+      const mediaRes = await fetch(
+        `https://graph.facebook.com/v22.0/${encodeURIComponent(account.id)}/media?fields=id,media_type,media_url,thumbnail_url&limit=8&access_token=${encoded}`,
+      );
+      const mediaBody = (await mediaRes.json()) as GraphMediaResponse;
+      if (mediaRes.ok && !mediaBody.error && (mediaBody.data?.length ?? 0) > 0) {
+        return mediaBody.data ?? [];
+      }
+    }
+  }
+
+  // 2b. Pages Facebook reliées à un compte Instagram Business
   const fbRes = await fetch(
     `https://graph.facebook.com/v22.0/me/accounts?fields=instagram_business_account{id,media.limit(8){id,media_type,media_url,thumbnail_url}}&access_token=${encoded}`,
   );
@@ -72,7 +94,7 @@ async function fetchMediaDepuisToken(token: string): Promise<GraphMediaItem[]> {
     if (items.length > 0) return items;
   }
 
-  // Fallback si le jeton pointe directement sur l'utilisateur IG ou via graph.instagram.com
+  // 3. Fallback si le jeton pointe directement sur l'utilisateur IG via graph.instagram.com
   const igRes = await fetch(
     `https://graph.instagram.com/me/media?fields=id,media_type,media_url,thumbnail_url&limit=8&access_token=${encoded}`,
   );
@@ -82,7 +104,8 @@ async function fetchMediaDepuisToken(token: string): Promise<GraphMediaItem[]> {
   }
 
   throw new Error(
-    fbBody.error?.message ||
+    assignedBody.error?.message ||
+      fbBody.error?.message ||
       igBody.error?.message ||
       "Aucune publication trouvée pour ce jeton. Vérifiez que votre compte @afau.ra est bien relié à l'application.",
   );

@@ -369,7 +369,7 @@ export function AdminSettings() {
         <ImageSiteEditor
           cle={IMAGE_ACCUEIL}
           rogner={false}
-          explication="S'affiche nettement derrière le cadre d'accueil. Seul un dégradé léger côté texte garde les titres lisibles pour laisser la photo bien ressortir."
+          explication="S'affiche nettement derrière le cadre d'accueil avec une légère atténuation pour que les écritures restent toujours bien lisibles."
           intituleVide="Choisir une photo"
           intitulePlein="Changer la photo"
           apercu={(image) => (
@@ -377,11 +377,11 @@ export function AdminSettings() {
               <img
                 src={image}
                 alt="Arrière-plan de l'accueil"
-                className="size-full object-cover object-center brightness-[0.96]"
+                className="size-full object-cover object-center brightness-[0.76] contrast-[1.03]"
               />
               <div
                 aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(to_right,rgba(36,8,18,0.72)_0%,rgba(36,8,18,0.40)_42%,rgba(36,8,18,0.06)_76%,transparent_100%)]"
+                className="absolute inset-0 bg-[linear-gradient(to_right,rgba(32,7,16,0.82)_0%,rgba(32,7,16,0.56)_50%,rgba(32,7,16,0.34)_100%)]"
               />
               <p className="absolute inset-x-0 bottom-0 p-3 font-serif text-[15px] text-white drop-shadow">
                 Bienvenue sur l'Espace AFAURA
@@ -430,18 +430,18 @@ export function AdminSettings() {
       </CarteRepliable>
 
       <CarteRepliable
-        titre="Photo de la page « À propos »"
-        resume="À côté du texte « D'où vient le nom »"
+        titre="Photo de présentation « À propos & FAQ »"
+        resume="Visuel de l'encart À propos dans l'espace FAQ et sur la page À propos"
       >
         <ImageSiteEditor
           cle={IMAGE_HISTOIRE}
           rogner={false}
-          explication="Elle s'affiche à côté du texte qui raconte la marque, sur la page « À propos ». Sans photo, le texte occupe toute la largeur comme aujourd'hui — rien ne manque."
+          explication="Elle s'affiche dans le grand encart de présentation « About AFAURA » sur l'onglet FAQ ainsi que sur la page « À propos ». Sans photo, une carte éditoriale s'affiche à la place."
           intituleVide="Choisir une photo"
           intitulePlein="Changer la photo"
           apercu={(image) => (
             <div className="aspect-[4/5] w-40 overflow-hidden rounded-[--radius-md] border border-line bg-cream">
-              <img src={image} alt="Photo de la page à propos" className="size-full object-cover" />
+              <img src={image} alt="Photo de la présentation à propos" className="size-full object-cover" />
             </div>
           )}
         />

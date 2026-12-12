@@ -1,19 +1,15 @@
-import { Home, PackageSearch, Sparkles, Store } from 'lucide-react';
+import { HelpCircle, Home, PackageSearch, Sparkles, Store } from 'lucide-react';
 import { Link, useIsActive } from '@/src/lib/router';
 
 /*
- * Quatre destinations, pas six.
- *
- * Favoris et panier vivaient ici ET dans l'en-tête, en double. Six
- * pastilles sur une barre de 390 px, c'est 55 px chacune : on touche la
- * voisine une fois sur trois. Ils restent en haut, où ils portent déjà
- * leur compteur et où la main les trouve sans réfléchir.
+ * Cinq destinations principales sur mobile : Accueil, Catalogue, Services, Suivi et FAQ.
  */
 const ITEMS = [
   { to: '/', label: 'Accueil', icon: Home, exact: true },
   { to: '/boutique', label: 'Catalogue', icon: Store },
   { to: '/shein', label: 'Services', icon: Sparkles },
   { to: '/suivi', label: 'Suivi', icon: PackageSearch },
+  { to: '/faq', label: 'FAQ', icon: HelpCircle },
 ];
 
 /** Navigation basse : floating dock raffiné style Espace AFAURA */

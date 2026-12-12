@@ -73,20 +73,20 @@ export function Hero() {
           'cadre-3d-bordeaux',
         ].join(' ')}
       >
-        {/* Photo d'arrière-plan, nette et lumineuse quand la boutique en a déposé une. */}
+        {/* Photo d'arrière-plan, nette mais légèrement atténuée pour garder les écritures bien lisibles. */}
         {fond && (
           <>
             <img
               src={fond}
               alt=""
               aria-hidden
-              className="animate-fade absolute inset-0 -z-10 size-full object-cover object-center brightness-[0.96]"
+              className="animate-fade absolute inset-0 -z-10 size-full object-cover object-center brightness-[0.76] contrast-[1.03]"
             />
-            {/* Voile localisé strictement derrière la colonne de texte pour garder les titres lisibles
-                sans cacher ni ternir le reste de la photo. */}
+            {/* Voile directionnel bordeaux qui assombrit juste assez la photo pour que le texte
+                blanc et les liens restent bien nets sans rendre l'image floue ni trop sombre. */}
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(36,8,18,0.68)_0%,rgba(36,8,18,0.38)_48%,rgba(36,8,18,0.10)_100%)] lg:bg-[linear-gradient(to_right,rgba(36,8,18,0.72)_0%,rgba(36,8,18,0.40)_42%,rgba(36,8,18,0.06)_76%,transparent_100%)]"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(32,7,16,0.78)_0%,rgba(32,7,16,0.58)_54%,rgba(32,7,16,0.42)_100%)] lg:bg-[linear-gradient(to_right,rgba(32,7,16,0.82)_0%,rgba(32,7,16,0.56)_50%,rgba(32,7,16,0.34)_100%)]"
             />
           </>
         )}

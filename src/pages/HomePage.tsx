@@ -4,7 +4,6 @@ import { InstagramFeedStrip } from '@/src/components/home/InstagramFeedStrip';
 import { Rayons } from '@/src/components/home/Rayons';
 import { Reviews } from '@/src/components/home/Reviews';
 import { InstallerApp } from '@/src/components/pwa/InstallerApp';
-import { HowItWorks } from '@/src/components/home/HowItWorks';
 import { PremierGroupage } from '@/src/components/home/PremierGroupage';
 import { SheinTeaser } from '@/src/components/home/SheinTeaser';
 import { WhatsAppCommunityCard } from '@/src/components/brand/WhatsAppCommunityCard';
@@ -38,15 +37,9 @@ export function HomePage() {
       <InstagramFeedStrip />
       <PremierGroupage />
       <TrustRow />
-      {/* L'étendue de la boutique, avant les nouveautés : une visiteuse doit
-          voir tout de suite qu'on ne vend pas que des voiles. */}
       <Rayons products={products} />
-      {/* Les quatre étapes se replient : 1 252 pixels sur un téléphone,
-          pour une explication qu'une cliente fidèle a déjà lue. Le titre
-          et la flèche restent, le texte aussi — pour les moteurs. */}
-      <HowItWorks repliable />
       <GroupingSection />
-      <section className="container-page mt-12">
+      <section className="container-page mt-10">
         <WhatsAppCommunityCard />
       </section>
       <Reviews />

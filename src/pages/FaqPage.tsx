@@ -1,9 +1,8 @@
 import { ChevronDown } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { HowItWorks } from '@/src/components/home/HowItWorks';
 import { WhatsAppLink } from '@/src/components/whatsapp/WhatsAppLink';
-import { Button } from '@/src/components/ui/Button';
 import { cn } from '@/src/lib/cn';
-import { useRouter } from '@/src/lib/router';
 import { useSeo } from '@/src/lib/seo';
 import { useSettings } from '@/src/hooks/useSettings';
 import { FAQ_PAR_DEFAUT } from '@/src/config/faq';
@@ -11,7 +10,6 @@ import { FAQ_PAR_DEFAUT } from '@/src/config/faq';
 
 export function FaqPage() {
   const [open, setOpen] = useState<number | null>(0);
-  const { navigate } = useRouter();
   const { settings } = useSettings();
 
   /*
@@ -129,18 +127,17 @@ export function FaqPage() {
             );
           })}
         </ul>
+      </div>
 
-        <div className="mt-10 rounded-[--radius-lg] border border-line bg-white p-6 text-center">
-          <h2 className="text-[22px]">Vous ne trouvez pas votre réponse ?</h2>
-          <p className="mt-2 text-[14px] text-stone">Écrivez-nous, on répond directement.</p>
-          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            <WhatsAppLink message="Bonjour, j’ai une question." className="h-12 w-auto text-[14px]">
-              Écrire sur WhatsApp
-            </WhatsAppLink>
-            <Button variant="secondary" onClick={() => navigate('/comment-ca-marche')}>
-              Voir comment ça marche
-            </Button>
-          </div>
+      <HowItWorks repliable />
+
+      <div className="mx-auto mt-10 max-w-2xl rounded-[--radius-lg] border border-line bg-white p-6 text-center">
+        <h2 className="text-[22px]">Vous ne trouvez pas votre réponse ?</h2>
+        <p className="mt-2 text-[14px] text-stone">Écrivez-nous, on répond directement.</p>
+        <div className="mt-6 flex justify-center">
+          <WhatsAppLink message="Bonjour, j’ai une question." className="h-12 w-auto text-[14px]">
+            Écrire sur WhatsApp
+          </WhatsAppLink>
         </div>
       </div>
     </div>

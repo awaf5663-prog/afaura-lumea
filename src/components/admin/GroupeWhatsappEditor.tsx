@@ -31,8 +31,9 @@ export function GroupeWhatsappEditor({
   return (
     <div>
       <p className="text-[12.5px] leading-relaxed text-stone">
-        L'encart « Communauté privée » s'affiche sur l'accueil et sur la page SHEIN. Sans lien, il
-        ne s'affiche pas — un bouton qui ne mène nulle part coûte plus que pas de bouton.
+        L'encart « Communauté privée VIP » s'affiche sur l'accueil et sur la page SHEIN. Si le
+        lien du groupe n'est pas encore saisi, le bouton dirige vers votre WhatsApp pour recevoir
+        la demande d'adhésion.
       </p>
 
       <label className="mt-4 inline-flex items-center gap-2 text-[13.5px]">

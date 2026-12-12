@@ -82,11 +82,12 @@ export function AdminSettings() {
     avis: draft.reviews.length
       ? `${draft.reviews.length} avis publié(s) sur le site`
       : 'Aucun avis publié',
-    groupe: !draft.whatsappGroupLink?.trim()
-      ? "Aucun lien : l'encart ne s'affiche pas"
-      : draft.whatsappGroupActive === false
-        ? 'Lien enregistré · encart masqué'
-        : 'Encart affiché sur le site',
+    groupe:
+      draft.whatsappGroupActive === false
+        ? 'Encart masqué sur le site'
+        : draft.whatsappGroupLink?.trim()
+          ? 'Lien de groupe actif sur le site'
+          : 'Encart VIP affiché (renvoie vers votre WhatsApp)',
     faq: draft.faq.length
       ? `${draft.faq.filter((q) => q.active).length} question(s) affichée(s) sur ${draft.faq.length}`
       : `Les ${FAQ_PAR_DEFAUT.length} questions livrées avec le site`,

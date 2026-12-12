@@ -37,51 +37,55 @@ export function Rayons({ products }: { products: Product[] }) {
   // Rien en base pour le moment : mieux vaut ne rien annoncer du tout.
   if (rayons.length === 0) return null;
 
+  const apercu = rayons.slice(0, 4);
+  const reste = rayons.length - apercu.length;
+
   return (
-    <section className="container-page mt-24">
+    <section className="container-page mt-12 sm:mt-14">
       <Reveal>
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="eyebrow">Les rayons</p>
-            <h2 className="mt-3 max-w-xl text-[28px] leading-tight sm:text-[34px]">
-              Tout ce qu'une jeune femme cherche, au même endroit.
+            <h2 className="mt-1.5 max-w-xl text-[22px] leading-tight sm:text-[26px]">
+              Un aperçu de la boutique
             </h2>
           </div>
-          <Link to="/boutique" className="link-underline inline-flex items-center gap-1.5 text-[13.5px]">
-            Voir toute la boutique
-            <ArrowRight className="size-4" />
+          <Link to="/boutique" className="link-underline inline-flex items-center gap-1.5 text-[13px] font-medium text-[#7E1E3C]">
+            Voir tout le catalogue
+            <ArrowRight className="size-3.5" />
           </Link>
         </div>
 
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
-          {rayons.map((rayon) => (
+        <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
+          {apercu.map((rayon) => (
             <li key={rayon.id}>
               <Link
                 to={`/boutique?famille=${rayon.id}`}
-                className="card-3d-soft group block p-2.5 sm:p-3 bg-white border border-[#F4C7D3]/60 hover:border-[#E296A9] rounded-2xl sm:rounded-3xl transition-all shadow-xs hover:shadow-md"
+                className="card-3d-soft group block rounded-2xl border border-[#F4C7D3]/60 bg-white p-2 transition-all hover:border-[#E296A9]"
               >
-                <div className="relative overflow-hidden rounded-[14px] sm:rounded-[18px] bg-[#FAF3F4] border border-[#F4C7D3]/30">
+                <div className="relative overflow-hidden rounded-xl border border-[#F4C7D3]/30 bg-[#FAF3F4]">
                   {rayon.photo ? (
                     <img
                       src={rayon.photo}
                       alt={rayon.name}
                       loading="lazy"
                       decoding="async"
-                      className="aspect-square w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      referrerPolicy="no-referrer"
+                      className="aspect-[4/3] w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                   ) : (
-                    <div className="grid aspect-square w-full place-items-center px-3 text-center bg-[#FAF3F4]">
-                      <span className="font-display text-[17px] leading-tight text-[#7E1E3C]">
+                    <div className="grid aspect-[4/3] w-full place-items-center bg-[#FAF3F4] px-2 text-center">
+                      <span className="font-display text-[15px] leading-tight text-[#7E1E3C]">
                         {rayon.name}
                       </span>
                     </div>
                   )}
                 </div>
-                <div className="mt-2.5 px-1">
-                  <p className="font-serif font-semibold text-[15px] sm:text-[16px] leading-tight text-[#3D1220] group-hover:text-[#7E1E3C] transition-colors truncate">
+                <div className="mt-2 px-1">
+                  <p className="truncate font-serif text-[13.5px] font-semibold leading-tight text-[#3D1220] transition-colors group-hover:text-[#7E1E3C] sm:text-[14.5px]">
                     {rayon.name}
                   </p>
-                  <p className="mt-0.5 text-[11px] sm:text-[12px] text-[#8A6470] font-medium">
+                  <p className="mt-0.5 text-[11px] font-medium text-[#8A6470]">
                     {rayon.nombre} modèle{rayon.nombre > 1 ? 's' : ''}
                   </p>
                 </div>
@@ -89,6 +93,22 @@ export function Rayons({ products }: { products: Product[] }) {
             </li>
           ))}
         </ul>
+
+        {reste > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[--radius-md] border border-line bg-cream/60 px-4 py-2.5 text-[13px] text-graphite">
+            <span>
+              + {reste} autre{reste > 1 ? 's' : ''} rayon{reste > 1 ? 's' : ''} (maquillage, parfums,
+              accessoires…) disponible{reste > 1 ? 's' : ''} dans le catalogue.
+            </span>
+            <Link
+              to="/boutique"
+              className="inline-flex items-center gap-1 font-semibold text-[#7E1E3C] hover:underline"
+            >
+              Voir le reste au catalogue
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+        )}
       </Reveal>
     </section>
   );

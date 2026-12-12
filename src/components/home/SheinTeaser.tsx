@@ -3,6 +3,47 @@ import { Button } from '@/src/components/ui/Button';
 import { Reveal } from '@/src/components/ui/Reveal';
 import { Link, useRouter } from '@/src/lib/router';
 
+const BASE = import.meta.env.BASE_URL;
+
+const PLATEFORMES = [
+  {
+    id: 'shein',
+    to: '/shein/demande?plateforme=shein',
+    nom: 'SHEIN',
+    sousTitre: 'Mode & beauté',
+    couleursTexte: 'text-[#111111]',
+    logo: `${BASE}assets/aistudio/___SHEIN_Trendy_Fashion___Affordable_Finds___Shop_Now___67234189.jpg`,
+    recadre: 'scale-[1.28]',
+  },
+  {
+    id: 'alibaba',
+    to: '/shein/demande?plateforme=alibaba',
+    nom: 'Alibaba',
+    sousTitre: 'Lots & gros',
+    couleursTexte: 'text-[#E85B00]',
+    logo: `${BASE}assets/aistudio/1132373900038676064_b6cc997e.jpg`,
+    recadre: 'scale-[1.26]',
+  },
+  {
+    id: 'temu',
+    to: '/shein/demande?plateforme=temu',
+    nom: 'TEMU',
+    sousTitre: 'Tendances & maison',
+    couleursTexte: 'text-[#FB7701]',
+    logo: `${BASE}assets/aistudio/9781324182824597_baaf7370.jpg`,
+    recadre: 'scale-[1.06]',
+  },
+  {
+    id: '1688',
+    to: '/shein/demande?plateforme=alibaba',
+    nom: '1688.com',
+    sousTitre: 'Fournisseurs Chine',
+    couleursTexte: 'text-[#EE3D00]',
+    logo: `${BASE}assets/aistudio/1010706341374017931_b7122fbd.jpg`,
+    recadre: 'scale-[1.06]',
+  },
+] as const;
+
 export function SheinTeaser() {
   const { navigate } = useRouter();
 
@@ -22,100 +63,31 @@ export function SheinTeaser() {
             Thiès et Louga.
           </p>
 
-          {/* Logos des 4 plateformes dont nous validons les paniers */}
+          {/* Logos officiels fournis des 4 plateformes dont nous validons les paniers */}
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Link
-              to="/shein/demande?plateforme=shein"
-              className="press group flex items-center gap-3 rounded-[18px] border border-white/25 bg-white px-4 py-3 text-[#1A1617] shadow-md transition-transform hover:-translate-y-0.5"
-            >
-              <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[#111111] font-sans text-[13px] font-black tracking-tighter text-white">
-                S
-              </span>
-              <span className="min-w-0">
-                <span className="block font-sans text-[16px] font-extrabold tracking-[0.14em] text-[#111111]">
-                  SHEIN
+            {PLATEFORMES.map((p) => (
+              <Link
+                key={p.id}
+                to={p.to}
+                className="press group flex items-center gap-3 rounded-[18px] border border-white/25 bg-white px-3.5 py-3 text-[#1A1617] shadow-md transition-transform hover:-translate-y-0.5 sm:px-4"
+              >
+                <span className="size-11 shrink-0 overflow-hidden rounded-[13px] bg-white shadow-xs">
+                  <img
+                    src={p.logo}
+                    alt={`Logo ${p.nom}`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className={`size-full object-cover ${p.recadre}`}
+                  />
                 </span>
-                <span className="block truncate text-[11px] text-[#6E5A60]">Mode &amp; beauté</span>
-              </span>
-            </Link>
-
-            <Link
-              to="/shein/demande?plateforme=alibaba"
-              className="press group flex items-center gap-3 rounded-[18px] border border-white/25 bg-white px-4 py-3 text-[#1A1617] shadow-md transition-transform hover:-translate-y-0.5"
-            >
-              <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[#FFF2E8]">
-                <svg viewBox="0 0 32 32" className="size-7" fill="none" aria-hidden="true">
-                  <path
-                    d="M23.5 21.8c-1.4 0-2.4-.7-2.9-1.7-1.2 1.2-3 1.9-5 1.9-3.9 0-6.6-2.4-6.6-6 0-3.8 3-6.4 7.4-6.4 2.1 0 3.9.5 5.2 1.4v-.6c0-1.1.8-1.9 1.9-1.9s1.9.8 1.9 1.9v9.3c0 .4.2.6.6.6.6 0 1 .4 1 1s-.5 1.1-1.5 1.1c-.8 0-1.5-.2-2-.6zm-7.5-9.1c-2.2 0-3.7 1.4-3.7 3.3 0 2 1.5 3.3 3.7 3.3s3.7-1.3 3.7-3.3c0-1.9-1.5-3.3-3.7-3.3z"
-                    fill="#FF6A00"
-                  />
-                  <path
-                    d="M6.5 24.4c5.5 2.4 13.3 2.5 19.2-.2"
-                    stroke="#FF6A00"
-                    strokeWidth="2.1"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
-              <span className="min-w-0">
-                <span className="block font-sans text-[15px] font-bold tracking-tight text-[#E85B00]">
-                  Alibaba
+                <span className="min-w-0">
+                  <span className={`block font-sans text-[15px] font-extrabold tracking-tight sm:text-[16px] ${p.couleursTexte}`}>
+                    {p.nom}
+                  </span>
+                  <span className="block truncate text-[11px] text-[#6E5A60]">{p.sousTitre}</span>
                 </span>
-                <span className="block truncate text-[11px] text-[#6E5A60]">Lots &amp; gros</span>
-              </span>
-            </Link>
-
-            <Link
-              to="/shein/demande?plateforme=temu"
-              className="press group flex items-center gap-3 rounded-[18px] border border-white/25 bg-white px-4 py-3 text-[#1A1617] shadow-md transition-transform hover:-translate-y-0.5"
-            >
-              <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[#FB7701] text-white">
-                <svg viewBox="0 0 32 32" className="size-6" fill="none" aria-hidden="true">
-                  <path
-                    d="M11 10.5c0-2.8 2.2-4.5 5-4.5s5 1.7 5 4.5"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                  />
-                  <rect
-                    x="6"
-                    y="10.5"
-                    width="20"
-                    height="15"
-                    rx="4"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                  />
-                  <path
-                    d="M11.5 16h9M16 16v5.5"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
-              <span className="min-w-0">
-                <span className="block font-sans text-[16px] font-black tracking-[0.06em] text-[#FB7701]">
-                  TEMU
-                </span>
-                <span className="block truncate text-[11px] text-[#6E5A60]">Tendances &amp; maison</span>
-              </span>
-            </Link>
-
-            <Link
-              to="/shein/demande?plateforme=alibaba"
-              className="press group flex items-center gap-3 rounded-[18px] border border-white/25 bg-white px-4 py-3 text-[#1A1617] shadow-md transition-transform hover:-translate-y-0.5"
-            >
-              <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-gradient-to-br from-[#FF6A00] to-[#EE3D00] font-sans text-[12px] font-black tracking-tight text-white">
-                1688
-              </span>
-              <span className="min-w-0">
-                <span className="block font-sans text-[16px] font-extrabold tracking-tight text-[#EE3D00]">
-                  1688.com
-                </span>
-                <span className="block truncate text-[11px] text-[#6E5A60]">Fournisseurs Chine</span>
-              </span>
-            </Link>
+              </Link>
+            ))}
           </div>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">

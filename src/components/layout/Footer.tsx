@@ -1,4 +1,5 @@
-import { Instagram, Mail, MapPin } from 'lucide-react';
+import { ChevronDown, Instagram, Mail, MapPin } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import logoLivre from '@/src/assets/brand/logo-afaura.webp';
 import { PinterestIcon } from '@/src/components/ui/PinterestIcon';
@@ -43,6 +44,33 @@ const COLUMNS = [
   },
 ];
 
+function FooterSectionPliee({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="rounded-[--radius-md] border border-line/80 bg-white/65">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="press flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left"
+      >
+        <span className="eyebrow">{title}</span>
+        <ChevronDown
+          className={`size-4 text-mauve transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          aria-hidden
+        />
+      </button>
+      {open && <div className="border-t border-line/60 px-3.5 py-2.5">{children}</div>}
+    </div>
+  );
+}
+
 export function Footer() {
   const logo = useSiteImage(IMAGE_LOGO) ?? logoLivre;
   const { settings } = useSettings();
@@ -52,130 +80,126 @@ export function Footer() {
   const showGroupLink = Boolean(groupLink) && settings?.whatsappGroupActive !== false;
 
   return (
-    <footer className="mt-12 border-t border-line bg-blush/35">
-      <div className="container-page grid gap-6 py-7 sm:grid-cols-2 sm:py-9 lg:grid-cols-[1.1fr_1.15fr_0.85fr_1fr] lg:gap-8">
-        {/* Marque & Réseaux immédiatement accessibles */}
-        <div>
+    <footer className="mt-10 border-t border-line bg-blush/35">
+      <div className="container-page py-6 sm:py-7">
+        {/* Marque & Réseaux sociaux immédiatement accessibles */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <img
               src={logo}
               alt={BRAND.name}
               width={720}
               height={720}
-              className="h-14 w-auto object-contain drop-shadow-[0_4px_10px_rgba(23,17,15,0.14)] sm:h-16"
+              className="h-12 w-auto object-contain drop-shadow-[0_4px_10px_rgba(23,17,15,0.14)] sm:h-14"
             />
             <div>
               <p className="font-serif text-lg font-bold tracking-[0.14em] text-[#581127]">
                 AFAURA
               </p>
               <p className="flex items-center gap-1 text-xs text-stone">
-                <MapPin className="size-3.5 shrink-0" /> {BRAND.city}
+                <MapPin className="size-3.5 shrink-0" /> {BRAND.city} · {BRAND.tagline}
               </p>
             </div>
           </div>
 
-          <p className="mt-2.5 max-w-xs text-[13px] leading-snug text-stone">{BRAND.tagline}</p>
-
-          <div className="mt-4">
-            <p className="eyebrow mb-2">Suivez-nous</p>
-            <div className="flex flex-wrap items-center gap-2">
-              {INSTAGRAM_HANDLE && (
-                <a
-                  href={`https://www.instagram.com/${INSTAGRAM_HANDLE}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Instagram @${INSTAGRAM_HANDLE}`}
-                  className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-medium text-graphite transition-colors hover:bg-cream"
-                >
-                  <Instagram className="size-4 text-[#7E1E3C]" strokeWidth={1.8} />
-                  <span>@{INSTAGRAM_HANDLE}</span>
-                </a>
-              )}
-              {TIKTOK_HANDLE && (
-                <a
-                  href={`https://www.tiktok.com/@${TIKTOK_HANDLE}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`TikTok @${TIKTOK_HANDLE}`}
-                  className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-medium text-graphite transition-colors hover:bg-cream"
-                >
-                  <TikTokIcon className="size-4 text-[#581127]" />
-                  <span>TikTok</span>
-                </a>
-              )}
-              {PINTEREST_URL && (
-                <a
-                  href={PINTEREST_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Pinterest"
-                  className="press grid size-9 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
-                >
-                  <PinterestIcon className="size-4 text-[#7E1E3C]" />
-                </a>
-              )}
-            </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {INSTAGRAM_HANDLE && (
+              <a
+                href={`https://www.instagram.com/${INSTAGRAM_HANDLE}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Instagram @${INSTAGRAM_HANDLE}`}
+                className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-medium text-graphite transition-colors hover:bg-cream"
+              >
+                <Instagram className="size-4 text-[#7E1E3C]" strokeWidth={1.8} />
+                <span>@{INSTAGRAM_HANDLE}</span>
+              </a>
+            )}
+            {TIKTOK_HANDLE && (
+              <a
+                href={`https://www.tiktok.com/@${TIKTOK_HANDLE}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`TikTok @${TIKTOK_HANDLE}`}
+                className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-medium text-graphite transition-colors hover:bg-cream"
+              >
+                <TikTokIcon className="size-4 text-[#581127]" />
+                <span>TikTok</span>
+              </a>
+            )}
+            {PINTEREST_URL && (
+              <a
+                href={PINTEREST_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Pinterest"
+                className="press grid size-9 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
+              >
+                <PinterestIcon className="size-4 text-[#7E1E3C]" />
+              </a>
+            )}
           </div>
         </div>
 
-        {/* Colonnes compactes Boutique & Services */}
-        {COLUMNS.map((column, idx) => (
-          <nav key={column.title} aria-label={column.title}>
-            <p className="eyebrow mb-2.5">{column.title}</p>
-            <ul
-              className={
-                idx === 0
-                  ? 'grid grid-cols-2 gap-x-4 gap-y-1.5'
-                  : 'grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-1'
-              }
-            >
-              {column.links.map((link) => (
-                <li key={link.to}>
-                  <Link to={link.to} className="link-underline text-[13px] text-graphite">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
+        {/* Boutique, Services, Contact en format plié (compact) */}
+        <div className="mt-5 grid gap-2 sm:grid-cols-3 sm:items-start">
+          {COLUMNS.map((column, idx) => (
+            <FooterSectionPliee key={column.title} title={column.title}>
+              <nav aria-label={column.title}>
+                <ul
+                  className={
+                    idx === 0
+                      ? 'grid grid-cols-2 gap-x-4 gap-y-1.5'
+                      : 'space-y-1.5'
+                  }
+                >
+                  {column.links.map((link) => (
+                    <li key={link.to}>
+                      <Link to={link.to} className="link-underline text-[13px] text-graphite">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </FooterSectionPliee>
+          ))}
 
-        {/* Contact direct */}
-        <div>
-          <p className="eyebrow mb-2.5">Contact</p>
-          <ul className="space-y-1.5 text-[13px] text-graphite">
-            {contactHref && (
-              <li>
-                <a
-                  href={contactHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link-underline"
-                >
-                  {whatsapp.prefill ? `WhatsApp ${prettyPhone(whatsapp.number)}` : 'Nous écrire sur WhatsApp'}
-                </a>
-              </li>
-            )}
-            {showGroupLink && (
-              <li>
-                <a
-                  href={groupLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="link-underline font-medium text-emerald-800"
-                >
-                  Communauté Privée VIP →
-                </a>
-              </li>
-            )}
-            {CONTACT_EMAIL && (
-              <li>
-                <a href={`mailto:${CONTACT_EMAIL}`} className="link-underline inline-flex items-center gap-1.5">
-                  <Mail className="size-3.5 shrink-0" /> {CONTACT_EMAIL}
-                </a>
-              </li>
-            )}
-          </ul>
+          <FooterSectionPliee title="Contact">
+            <ul className="space-y-1.5 text-[13px] text-graphite">
+              {contactHref && (
+                <li>
+                  <a
+                    href={contactHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-underline"
+                  >
+                    {whatsapp.prefill ? `WhatsApp ${prettyPhone(whatsapp.number)}` : 'Nous écrire sur WhatsApp'}
+                  </a>
+                </li>
+              )}
+              {showGroupLink && (
+                <li>
+                  <a
+                    href={groupLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link-underline font-medium text-emerald-800"
+                  >
+                    Communauté Privée VIP →
+                  </a>
+                </li>
+              )}
+              {CONTACT_EMAIL && (
+                <li>
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="link-underline inline-flex items-center gap-1.5">
+                    <Mail className="size-3.5 shrink-0" /> {CONTACT_EMAIL}
+                  </a>
+                </li>
+              )}
+            </ul>
+          </FooterSectionPliee>
         </div>
       </div>
 
@@ -218,11 +242,11 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="container-page hairline flex flex-col gap-1 py-3.5 text-[11.5px] text-stone sm:flex-row sm:items-center sm:justify-between">
+      <div className="container-page hairline flex flex-col items-center gap-1 py-3.5 text-center text-[11.5px] text-stone">
         <p>
           © {new Date().getFullYear()} {BRAND.name}. Tous droits réservés.
         </p>
-        <p className="max-w-lg sm:text-right">
+        <p className="max-w-lg">
           {BRAND.name} est un service indépendant de commande groupée ({SERVICES_ET}) et n'est
           affilié à aucune de ces marques.
         </p>

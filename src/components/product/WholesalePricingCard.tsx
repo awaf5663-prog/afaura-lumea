@@ -55,19 +55,13 @@ export function WholesalePricingCard({
     const lotPrice = type === 'dizaine' ? dizainePrice : douzainePrice;
     const lotLabel = type === 'dizaine' ? 'Lot de 10 pièces (Grossiste)' : `Lot de ${douzaineQty} pièces (Douzaine)`;
 
-    // Ajouter au panier avec option conditionnement grossiste
+    // Ajouter au panier avec option conditionnement grossiste (calculé aussi côté serveur)
     const optionsWithLot = {
       ...selectedOptions,
       Conditionnement: lotLabel,
     };
 
-    // Créer un proxy de produit avec le prix unitaire du lot
-    const productForCart: Product = {
-      ...product,
-      price: Math.round(lotPrice / qty),
-    };
-
-    add(productForCart, optionsWithLot, qty);
+    add(product, optionsWithLot, qty);
     setAddedLot(type);
     notify(`${lotLabel} ajouté au panier ! (${formatFcfa(lotPrice)})`);
     setTimeout(() => setAddedLot(null), 2200);

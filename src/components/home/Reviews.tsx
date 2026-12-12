@@ -12,11 +12,15 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
-import { useSettings } from '@/src/hooks/useSettings';
+import { useSettings, useWhatsapp } from '@/src/hooks/useSettings';
 import { useToast } from '@/src/hooks/useToast';
-import { WHATSAPP_NUMBER } from '@/src/config/site';
 import { cn } from '@/src/lib/cn';
+import { readJson, writeJson } from '@/src/lib/storage';
+import { openWhatsapp } from '@/src/lib/whatsappHandoff';
 import type { Review } from '@/src/types';
+
+const USER_REVIEWS_KEY = 'afaura.userReviews.v1';
+const USER_LIKES_KEY = 'afaura.reviewLikes.v1';
 
 export interface VerifiedReview extends Review {
   likes?: number;
@@ -59,7 +63,7 @@ export const DEFAULT_REVIEWS: VerifiedReview[] = [
     city: 'Thiès',
     rating: 5,
     date: 'Il y a 6 jours',
-    text: 'Validation de mon panier SHEIN en 10 minutes chrono à un super taux (650 F/USD) ! Zéro transitaire à chercher, mon colis est arrivé complet et bien pesé. Service logistique d’une efficacité rare.',
+    text: 'Validation de mon panier SHEIN en 10 minutes chrono ! Zéro transitaire à chercher, mon colis est arrivé complet et bien pesé. Service logistique d’une efficacité rare.',
     published: true,
     likes: 11,
     avatarBg: 'bg-[#581127]',
@@ -149,12 +153,16 @@ function Stars({ count = 5 }: { count?: number }) {
 
 export function Reviews() {
   const { settings } = useSettings();
+  const whatsapp = useWhatsapp();
   const { notify } = useToast();
   const carouselRef = useRef<HTMLDivElement>(null);
 
-  // Combine custom published reviews from settings with default verified reviews
-  const [localReviews, setLocalReviews] = useState<VerifiedReview[]>(DEFAULT_REVIEWS);
-  const [likedMap, setLikedMap] = useState<Record<string, number>>({});
+  const [submittedReviews, setSubmittedReviews] = useState<VerifiedReview[]>(() =>
+    readJson<VerifiedReview[]>(USER_REVIEWS_KEY, []),
+  );
+  const [likedMap, setLikedMap] = useState<Record<string, number>>(() =>
+    readJson<Record<string, number>>(USER_LIKES_KEY, {}),
+  );
   const [cityFilter, setCityFilter] = useState<string>('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -172,12 +180,16 @@ export function Reviews() {
         ...r,
         avatarBg: 'bg-[#7E1E3C]',
         productName: r.productId || 'Pièce AFAURA',
-        likes: 0,
+        likes: likedMap[r.id] ? 1 : 0,
       }));
-    const merged = [...custom, ...localReviews];
+    const base = [...submittedReviews, ...DEFAULT_REVIEWS].map((r) => ({
+      ...r,
+      likes: (r.likes || 0) + (likedMap[r.id] || 0),
+    }));
+    const merged = [...custom, ...base];
     if (cityFilter === 'all') return merged;
     return merged.filter((r) => r.city.toLowerCase().includes(cityFilter.toLowerCase()));
-  }, [settings?.reviews, localReviews, cityFilter]);
+  }, [settings?.reviews, submittedReviews, likedMap, cityFilter]);
 
   const scroll = (direction: 'left' | 'right') => {
     if (!carouselRef.current) return;
@@ -187,10 +199,9 @@ export function Reviews() {
 
   const handleLike = (id: string) => {
     if (likedMap[id]) return;
-    setLikedMap((prev) => ({ ...prev, [id]: 1 }));
-    setLocalReviews((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, likes: (r.likes || 0) + 1 } : r)),
-    );
+    const nextLikes = { ...likedMap, [id]: 1 };
+    setLikedMap(nextLikes);
+    writeJson(USER_LIKES_KEY, nextLikes);
     notify('Merci pour votre vote !');
   };
 
@@ -212,7 +223,9 @@ export function Reviews() {
       avatarBg: 'bg-[#7E1E3C]',
     };
 
-    setLocalReviews((prev) => [newRev, ...prev]);
+    const nextSubmitted = [newRev, ...submittedReviews];
+    setSubmittedReviews(nextSubmitted);
+    writeJson(USER_REVIEWS_KEY, nextSubmitted);
     setIsModalOpen(false);
     setFormName('');
     setFormProduct('');
@@ -223,7 +236,12 @@ export function Reviews() {
   const handleSendWhatsAppReview = () => {
     if (!formName.trim() || !formText.trim()) return;
     const msg = `Bonjour Espace AFAURA ✨\nJe souhaite déposer un avis client certifié :\n\n⭐ Note : ${formRating}/5\n👤 Nom : ${formName} (${formCity})\n🛍️ Article : ${formProduct || 'Commande générale'}\n💬 Témoignage : "${formText}"\n\nMerci pour la qualité de votre service !`;
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    const href = whatsapp.url(msg);
+    if (!href) {
+      notify('Numéro WhatsApp non configuré.', 'error');
+      return;
+    }
+    openWhatsapp(href);
     setIsModalOpen(false);
   };
 

@@ -7,12 +7,21 @@ import { EmptyState } from '@/src/components/ui/EmptyState';
 import { ProductCardSkeleton } from '@/src/components/ui/Skeleton';
 import { Sheet } from '@/src/components/ui/Sheet';
 import { famillesGarnies, familleDe } from '@/src/data/familles';
+import { CATEGORIES } from '@/src/data/seed';
 import { useProducts } from '@/src/hooks/useProducts';
 import { cn } from '@/src/lib/cn';
 import { formatFcfa } from '@/src/lib/format';
 import { useRouter } from '@/src/lib/router';
 import { useSeo } from '@/src/lib/seo';
 import type { Product } from '@/src/types';
+
+const sansAccent = (texte: string) =>
+  texte
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+const CATEGORY_LABELS = new Map(CATEGORIES.map((c) => [c.id, sansAccent(c.name)]));
 
 type Sort = 'nouveautes' | 'populaires' | 'prix-asc' | 'prix-desc';
 
@@ -75,7 +84,7 @@ export function ShopPage() {
   const effectiveMax = maxPrice ?? ceiling;
 
   const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
+    const needle = sansAccent(query.trim());
     const list = products.filter((product) => {
       if (product.status === 'draft') return false;
       if (category !== 'all' && product.category !== category) return false;
@@ -86,9 +95,13 @@ export function ShopPage() {
       }
       if (ceiling > 0 && product.price > effectiveMax) return false;
       if (!needle) return true;
+      const catLabel = CATEGORY_LABELS.get(product.category) ?? '';
+      const famLabel = sansAccent(familleDe(product.category)?.name ?? '');
       return (
-        product.name.toLowerCase().includes(needle) ||
-        product.description.toLowerCase().includes(needle)
+        sansAccent(product.name).includes(needle) ||
+        sansAccent(product.description).includes(needle) ||
+        catLabel.includes(needle) ||
+        famLabel.includes(needle)
       );
     });
     return sortProducts(list, sort);
@@ -176,8 +189,8 @@ export function ShopPage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Rechercher un article…"
-              aria-label="Rechercher un article"
+              placeholder="Rechercher un article, un tissu ou un rayon…"
+              aria-label="Rechercher un article, un tissu ou un rayon"
               className="h-11 w-full rounded-full border border-line bg-white pl-10 pr-9 text-[14px] focus:border-ink focus:outline-none"
             />
             {query && (

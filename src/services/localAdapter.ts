@@ -23,6 +23,7 @@ import { aggregateVisits, type VisitEntry } from './visitStats';
 import { normalizePhone } from '@/src/lib/format';
 import { remiseDuPack } from '@/src/lib/pricing/packVoiles';
 import { fraisBoutique, nombreArticlesFactures } from '@/src/lib/pricing/storeFee';
+import { prixUnitaire } from '@/src/lib/optionPrice';
 import { fromStoredImages, toStoredImages } from '@/src/lib/image';
 import type { Grouping, Order, Product, SheinRequest, StoreSettings } from '@/src/types';
 import type { AlertSettings, DataSource, OrderDraft, SheinDraft } from './types';
@@ -168,7 +169,7 @@ export const localAdapter: DataSource = {
         productId: product.id,
         name: product.name,
         quantity,
-        unitPrice: product.price,
+        unitPrice: prixUnitaire(product, line.options, quantity),
         options: line.options,
       };
     });
@@ -372,6 +373,7 @@ export const localAdapter: DataSource = {
       alibabaTransitMode: draft.alibabaTransitMode,
       currencyAmount: draft.currencyAmount,
       usdRateApplied: draft.usdRateApplied,
+      city: draft.city?.trim() || undefined,
       createdAt: now,
       updatedAt: now,
     };

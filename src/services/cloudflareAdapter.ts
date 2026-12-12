@@ -212,6 +212,11 @@ export const cloudflareAdapter: DataSource = {
       delivery_option_id: draft.deliveryOptionId,
       is_student: draft.isStudent,
       promo_code: draft.promoCode,
+      platform: draft.platform ?? 'shein',
+      alibaba_transit_mode: draft.alibabaTransitMode ?? null,
+      currency_amount: draft.currencyAmount ?? null,
+      usd_rate_applied: draft.usdRateApplied ?? null,
+      city: draft.city ?? '',
       items: draft.items.map((i) => ({
         product_url: i.productUrl,
         reference: i.reference,
@@ -240,6 +245,7 @@ export const cloudflareAdapter: DataSource = {
       ...(patch.quotedTotal !== undefined ? { quoted_total: patch.quotedTotal } : {}),
       ...(patch.customerName !== undefined ? { customer_name: patch.customerName } : {}),
       ...(patch.phone !== undefined ? { phone: patch.phone } : {}),
+      ...(patch.city !== undefined ? { city: patch.city } : {}),
       ...(patch.note !== undefined ? { note: patch.note } : {}),
     });
     return toShein(ligne as never);

@@ -82,11 +82,44 @@ export async function transferRequests(corps: Record<string, unknown>, env: Env)
   const depuis = texte(corps.fromGroupingId, 80);
   exige(depuis, 'Groupage de départ non désigné.');
   const vers = texte(corps.toGroupingId, 80) || null;
-  const r = await env.DB
-    .prepare('update shein_requests set grouping_id = ?2, updated_at = ?3 where grouping_id = ?1')
-    .bind(depuis, vers, maintenant())
-    .run();
-  return r.meta.changes ?? 0;
+  const quand = maintenant();
+
+  const aDeplacer = await env.DB
+    .prepare(
+      "select id from shein_requests where grouping_id = ?1 and status not in ('cancelled', 'delivered') and deleted_at is null",
+    )
+    .bind(depuis)
+    .all<{ id: string }>();
+  const nb = aDeplacer.results.length;
+  if (nb === 0) return 0;
+
+  const ops = [
+    env.DB
+      .prepare(
+        "update shein_requests set grouping_id = ?2, updated_at = ?3 where grouping_id = ?1 and status not in ('cancelled', 'delivered') and deleted_at is null",
+      )
+      .bind(depuis, vers, quand),
+    env.DB
+      .prepare(
+        'update groupings set reserved_count = max(0, reserved_count - ?2), updated_at = ?3 where id = ?1',
+      )
+      .bind(depuis, nb, quand),
+  ];
+
+  if (vers) {
+    ops.push(
+      env.DB
+        .prepare(
+          'update groupings set reserved_count = reserved_count + ?2,' +
+          " status = case when reserved_count + ?2 + manual_order_count >= max_orders then 'full' else status end," +
+          ' updated_at = ?3 where id = ?1',
+        )
+        .bind(vers, nb, quand),
+    );
+  }
+
+  await env.DB.batch(ops);
+  return nb;
 }
 
 // ── Réglages ───────────────────────────────────────────────────────────

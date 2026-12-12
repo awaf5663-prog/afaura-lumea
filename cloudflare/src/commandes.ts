@@ -36,6 +36,8 @@ interface FicheProduit {
   category: string;
   ready_to_ship: number;
   option_prices: string;
+  price_dizaine: number | null;
+  wholesale_lot: string | null;
 }
 
 /** Une offre telle que la boutique la règle dans l'administration. */
@@ -110,8 +112,8 @@ export async function createOrder(
     const idProduit = texte(ligne.product_id, 80);
     const fiche = await env.DB
       .prepare(
-        'select id, name, price, status, stock, category, ready_to_ship, option_prices' +
-        '  from products where id = ?1',
+        'select id, name, price, status, stock, category, ready_to_ship, option_prices,' +
+        ' price_dizaine, wholesale_lot from products where id = ?1',
       )
       .bind(idProduit)
       .first<FicheProduit>();
@@ -129,6 +131,12 @@ export async function createOrder(
       fiche!.price,
       lireJson<Record<string, Record<string, unknown>>>(fiche!.option_prices, {}),
       options,
+      quantite,
+      {
+        category: fiche!.category,
+        price_dizaine: fiche!.price_dizaine,
+        wholesale_lot: lireJson<{ quantity?: number; price?: number } | null>(fiche!.wholesale_lot, null),
+      },
     );
 
     lignes.push({ id: identifiant(), produit: fiche!, quantite, unitaire, options });
@@ -398,6 +406,26 @@ export async function updateOrder(corps: Record<string, unknown>, env: Env) {
   if (typeof corps.note === 'string') {
     champs.push(`note = ?${champs.length + 2}`);
     valeurs.push(texte(corps.note, 600));
+  }
+  if (typeof corps.customer_name === 'string') {
+    const nom = texte(corps.customer_name, 120);
+    exige(nom.length > 0, 'Le nom ne peut pas être vide.');
+    champs.push(`customer_name = ?${champs.length + 2}`);
+    valeurs.push(nom);
+  }
+  if (typeof corps.phone === 'string') {
+    const tel = texte(corps.phone, 40);
+    exige(tel.length >= 6, 'Numéro de téléphone invalide.');
+    champs.push(`phone = ?${champs.length + 2}`);
+    valeurs.push(tel);
+  }
+  if (typeof corps.address === 'string') {
+    champs.push(`address = ?${champs.length + 2}`);
+    valeurs.push(texte(corps.address, 300));
+  }
+  if (typeof corps.city === 'string') {
+    champs.push(`city = ?${champs.length + 2}`);
+    valeurs.push(texte(corps.city, 120));
   }
   exige(champs.length > 0, 'Rien à modifier.');
 

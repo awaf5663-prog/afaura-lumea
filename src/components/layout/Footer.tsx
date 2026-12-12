@@ -11,7 +11,7 @@ import {
   SERVICES_ET,
   TIKTOK_HANDLE,
 } from '@/src/config/site';
-import { useWhatsapp } from '@/src/hooks/useSettings';
+import { useSettings, useWhatsapp } from '@/src/hooks/useSettings';
 import { prettyPhone } from '@/src/lib/format';
 import { Link } from '@/src/lib/router';
 
@@ -45,39 +45,93 @@ const COLUMNS = [
 
 export function Footer() {
   const logo = useSiteImage(IMAGE_LOGO) ?? logoLivre;
+  const { settings } = useSettings();
   const whatsapp = useWhatsapp();
   const contactHref = whatsapp.url('Bonjour, j’ai une question.');
+  const groupLink = settings?.whatsappGroupLink?.trim() || '';
+  const showGroupLink = Boolean(groupLink) && settings?.whatsappGroupActive !== false;
 
   return (
-    <footer className="mt-20 border-t border-line bg-blush/35">
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="mt-12 border-t border-line bg-blush/35">
+      <div className="container-page grid gap-6 py-7 sm:grid-cols-2 sm:py-9 lg:grid-cols-[1.1fr_1.15fr_0.85fr_1fr] lg:gap-8">
+        {/* Marque & Réseaux immédiatement accessibles */}
         <div>
-          {/*
-            Le même logo que l'en-tête, et celui déposé depuis
-            l'administration s'il y en a un. Le bas de page gardait encore
-            l'ancien symbole sombre : la boutique se présentait donc avec
-            deux marques différentes sur la même page.
-          */}
-          <img
-            src={logo}
-            alt={BRAND.name}
-            width={720}
-            height={720}
-            className="h-28 w-auto object-contain drop-shadow-[0_6px_14px_rgba(23,17,15,0.16)]"
-          />
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-stone">{BRAND.tagline}</p>
-          <p className="mt-4 flex items-center gap-2 text-sm text-stone">
-            <MapPin className="size-4" /> {BRAND.city}
-          </p>
+          <div className="flex items-center gap-3">
+            <img
+              src={logo}
+              alt={BRAND.name}
+              width={720}
+              height={720}
+              className="h-14 w-auto object-contain drop-shadow-[0_4px_10px_rgba(23,17,15,0.14)] sm:h-16"
+            />
+            <div>
+              <p className="font-serif text-lg font-bold tracking-[0.14em] text-[#581127]">
+                AFAURA
+              </p>
+              <p className="flex items-center gap-1 text-xs text-stone">
+                <MapPin className="size-3.5 shrink-0" /> {BRAND.city}
+              </p>
+            </div>
+          </div>
+
+          <p className="mt-2.5 max-w-xs text-[13px] leading-snug text-stone">{BRAND.tagline}</p>
+
+          <div className="mt-4">
+            <p className="eyebrow mb-2">Suivez-nous</p>
+            <div className="flex flex-wrap items-center gap-2">
+              {INSTAGRAM_HANDLE && (
+                <a
+                  href={`https://www.instagram.com/${INSTAGRAM_HANDLE}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Instagram @${INSTAGRAM_HANDLE}`}
+                  className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-medium text-graphite transition-colors hover:bg-cream"
+                >
+                  <Instagram className="size-4 text-[#7E1E3C]" strokeWidth={1.8} />
+                  <span>@{INSTAGRAM_HANDLE}</span>
+                </a>
+              )}
+              {TIKTOK_HANDLE && (
+                <a
+                  href={`https://www.tiktok.com/@${TIKTOK_HANDLE}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`TikTok @${TIKTOK_HANDLE}`}
+                  className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-xs font-medium text-graphite transition-colors hover:bg-cream"
+                >
+                  <TikTokIcon className="size-4 text-[#581127]" />
+                  <span>TikTok</span>
+                </a>
+              )}
+              {PINTEREST_URL && (
+                <a
+                  href={PINTEREST_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Pinterest"
+                  className="press grid size-9 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
+                >
+                  <PinterestIcon className="size-4 text-[#7E1E3C]" />
+                </a>
+              )}
+            </div>
+          </div>
         </div>
 
-        {COLUMNS.map((column) => (
+        {/* Colonnes compactes Boutique & Services */}
+        {COLUMNS.map((column, idx) => (
           <nav key={column.title} aria-label={column.title}>
-            <p className="eyebrow mb-4">{column.title}</p>
-            <ul className="space-y-2.5">
+            <p className="eyebrow mb-2.5">{column.title}</p>
+            <ul
+              className={
+                idx === 0
+                  ? 'grid grid-cols-2 gap-x-4 gap-y-1.5'
+                  : 'grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-1'
+              }
+            >
               {column.links.map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className="link-underline text-sm text-graphite">
+                  <Link to={link.to} className="link-underline text-[13px] text-graphite">
                     {link.label}
                   </Link>
                 </li>
@@ -86,9 +140,10 @@ export function Footer() {
           </nav>
         ))}
 
+        {/* Contact direct */}
         <div>
-          <p className="eyebrow mb-4">Contact</p>
-          <ul className="space-y-2.5 text-sm text-graphite">
+          <p className="eyebrow mb-2.5">Contact</p>
+          <ul className="space-y-1.5 text-[13px] text-graphite">
             {contactHref && (
               <li>
                 <a
@@ -101,97 +156,111 @@ export function Footer() {
                 </a>
               </li>
             )}
-            <li>
-              <a
-                href="https://chat.whatsapp.com/G5JvK1y2yY9K3x6wQzAfaura"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="link-underline font-medium text-emerald-800"
-              >
-                Communauté Privée VIP →
-              </a>
-            </li>
+            {showGroupLink && (
+              <li>
+                <a
+                  href={groupLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link-underline font-medium text-emerald-800"
+                >
+                  Communauté Privée VIP →
+                </a>
+              </li>
+            )}
             {CONTACT_EMAIL && (
               <li>
-                <a href={`mailto:${CONTACT_EMAIL}`} className="link-underline inline-flex items-center gap-2">
-                  <Mail className="size-4" /> {CONTACT_EMAIL}
+                <a href={`mailto:${CONTACT_EMAIL}`} className="link-underline inline-flex items-center gap-1.5">
+                  <Mail className="size-3.5 shrink-0" /> {CONTACT_EMAIL}
                 </a>
               </li>
             )}
           </ul>
-
-          {/*
-            Les réseaux, en gros et côte à côte.
-
-            Ils vivaient en fin de liste, en petits caractères, entre l'e-mail
-            et les mentions : personne ne les voyait — la boutique elle-même
-            croyait son TikTok disparu. Une rangée de boutons ronds, au pouce,
-            se remarque et se touche.
-          */}
-          <p className="eyebrow mb-3 mt-7">Suivez-nous</p>
-          <ul className="flex flex-wrap items-center gap-2.5">
-            {INSTAGRAM_HANDLE && (
-              <li>
-                <a
-                  href={`https://www.instagram.com/${INSTAGRAM_HANDLE}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Instagram @${INSTAGRAM_HANDLE}`}
-                  className="press grid size-11 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
-                >
-                  <Instagram className="size-[19px]" strokeWidth={1.7} />
-                </a>
-              </li>
-            )}
-            {/*
-              Le TikTok n'apparaît que le jour où le compte est renseigné dans
-              la configuration : mieux vaut pas de lien qu'un lien inventé.
-            */}
-            {TIKTOK_HANDLE && (
-              <li>
-                <a
-                  href={`https://www.tiktok.com/@${TIKTOK_HANDLE}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`TikTok @${TIKTOK_HANDLE}`}
-                  className="press grid size-11 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
-                >
-                  <TikTokIcon className="size-[19px]" />
-                </a>
-              </li>
-            )}
-            {PINTEREST_URL && (
-              <li>
-                <a
-                  href={PINTEREST_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Pinterest"
-                  className="press grid size-11 place-items-center rounded-full border border-line bg-white text-graphite transition-colors hover:bg-cream"
-                >
-                  <PinterestIcon className="size-[19px]" />
-                </a>
-              </li>
-            )}
-          </ul>
-
-          <p className="mt-3 text-[12.5px] text-stone">
-            {[INSTAGRAM_HANDLE && `@${INSTAGRAM_HANDLE}`, TIKTOK_HANDLE && `@${TIKTOK_HANDLE}`]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
         </div>
       </div>
 
-      <div className="container-page hairline flex flex-col gap-2 py-6 text-[12px] text-stone sm:flex-row sm:items-center sm:justify-between">
+      {/* Signature créative : devise soulignée en zigzag montagne + Afaura fleuri */}
+      <div className="container-page border-t border-line/70 py-4 text-center">
+        <p className="font-serif text-[14px] font-semibold tracking-[0.06em] text-[#581127] sm:text-[15px]">
+          AFAURA, l'élégance au sommet
+        </p>
+
+        {/* Ligne de montagne en zigzag */}
+        <svg
+          viewBox="0 0 260 18"
+          className="mx-auto mt-1 h-4 w-52 text-[#7E1E3C]"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 15 L22 6 L38 14 L58 4 L76 14 L98 5 L118 14 L130 2 L142 14 L162 5 L184 14 L202 4 L222 14 L238 6 L256 15"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M52 8 L58 4 L64 8 M123 7 L130 2 L137 7 M196 8 L202 4 L208 8"
+            stroke="#D68CA1"
+            strokeWidth="1.3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+
+        {/* Afaura entouré de fleurs */}
+        <div className="mt-1 inline-flex items-center gap-2.5">
+          <BrancheFleurie className="h-5 w-8 text-[#7E1E3C]" />
+          <span className="font-display text-[21px] italic tracking-[0.04em] text-[#581127] sm:text-[23px]">
+            Afaura
+          </span>
+          <BrancheFleurie className="h-5 w-8 -scale-x-100 text-[#7E1E3C]" />
+        </div>
+      </div>
+
+      <div className="container-page hairline flex flex-col gap-1 py-3.5 text-[11.5px] text-stone sm:flex-row sm:items-center sm:justify-between">
         <p>
           © {new Date().getFullYear()} {BRAND.name}. Tous droits réservés.
         </p>
         <p className="max-w-lg sm:text-right">
-          {BRAND.name} est un service indépendant de commande groupée. Nous ne sommes ni SHEIN ni un
-          revendeur officiel de SHEIN.
+          {BRAND.name} est un service indépendant de commande groupée ({SERVICES_ET}) et n'est
+          affilié à aucune de ces marques.
         </p>
       </div>
     </footer>
+  );
+}
+
+/** Petit rameau floral SVG encadrant la signature Afaura. */
+function BrancheFleurie({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 24" className={className} fill="none" aria-hidden="true">
+      <path
+        d="M36 14 C28 14, 21 12, 13 13"
+        stroke="#4A6B53"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M27 13 C25 9, 21 8, 19 10 C22 12, 24 13, 27 13 Z"
+        fill="#6D8F74"
+        opacity="0.7"
+      />
+      <path
+        d="M22 13 C20 17, 16 18, 14 16 C17 14, 19 13, 22 13 Z"
+        fill="#6D8F74"
+        opacity="0.7"
+      />
+      {/* Fleur principale */}
+      <circle cx="9" cy="8.5" r="2.6" fill="#E296A9" />
+      <circle cx="13" cy="11.5" r="2.6" fill="#F4C7D3" />
+      <circle cx="11.5" cy="16" r="2.6" fill="#E296A9" />
+      <circle cx="6.5" cy="16" r="2.6" fill="#F4C7D3" />
+      <circle cx="5" cy="11.5" r="2.6" fill="#E296A9" />
+      <circle cx="9" cy="12.5" r="2.1" fill="currentColor" />
+      {/* Petit bouton rose */}
+      <circle cx="32" cy="9" r="2" fill="#E296A9" />
+      <circle cx="32" cy="9" r="0.9" fill="currentColor" />
+    </svg>
   );
 }

@@ -9,13 +9,14 @@
 import type { Env } from './index';
 import { bit, entier, exige, lireJson, maintenant, texte } from './outils';
 
-const CHAMPS_JSON = ['images', 'variants', 'option_prices', 'measurements'] as const;
+const CHAMPS_JSON = ['images', 'variants', 'option_prices', 'measurements', 'wholesale_lot'] as const;
 
 /** Une ligne de la base vers ce que le site attend : JSON lu, booléens rendus. */
 function versFiche(ligne: Record<string, unknown>) {
   const fiche: Record<string, unknown> = { ...ligne };
   for (const champ of CHAMPS_JSON) {
-    fiche[champ] = lireJson(ligne[champ], champ === 'option_prices' ? {} : []);
+    const defaut = champ === 'option_prices' ? {} : champ === 'wholesale_lot' ? null : [];
+    fiche[champ] = lireJson(ligne[champ], defaut);
   }
   for (const champ of ['is_new', 'is_popular', 'other_colors_available', 'ready_to_ship']) {
     fiche[champ] = ligne[champ] === 1;
@@ -53,8 +54,8 @@ export async function saveProduct(corps: Record<string, unknown>, env: Env) {
   await env.DB.prepare(
     'insert into products (id, slug, name, description, price, compare_at_price, category,' +
     ' images, variants, option_prices, stock, status, is_new, is_popular,' +
-    ' other_colors_available, ready_to_ship, color_chart_id, measurements, created_at)' +
-    ' values (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19)' +
+    ' other_colors_available, ready_to_ship, color_chart_id, measurements, price_dizaine, wholesale_lot, created_at)' +
+    ' values (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?17,?18,?19,?20,?21)' +
     ' on conflict (id) do update set' +
     '  slug = excluded.slug, name = excluded.name, description = excluded.description,' +
     '  price = excluded.price, compare_at_price = excluded.compare_at_price,' +
@@ -63,7 +64,8 @@ export async function saveProduct(corps: Record<string, unknown>, env: Env) {
     '  is_new = excluded.is_new, is_popular = excluded.is_popular,' +
     '  other_colors_available = excluded.other_colors_available,' +
     '  ready_to_ship = excluded.ready_to_ship, color_chart_id = excluded.color_chart_id,' +
-    '  measurements = excluded.measurements',
+    '  measurements = excluded.measurements, price_dizaine = excluded.price_dizaine,' +
+    '  wholesale_lot = excluded.wholesale_lot',
   ).bind(
     id,
     texte(p.slug, 120) || id,
@@ -80,6 +82,8 @@ export async function saveProduct(corps: Record<string, unknown>, env: Env) {
     bit(p.is_new), bit(p.is_popular), bit(p.other_colors_available), bit(p.ready_to_ship),
     texte(p.color_chart_id, 60) || null,
     JSON.stringify(Array.isArray(p.measurements) ? p.measurements : []),
+    p.price_dizaine === null || p.price_dizaine === undefined ? null : entier(p.price_dizaine, 0, 0),
+    p.wholesale_lot && typeof p.wholesale_lot === 'object' ? JSON.stringify(p.wholesale_lot) : null,
     texte(p.created_at, 40) || maintenant(),
   ).run();
 

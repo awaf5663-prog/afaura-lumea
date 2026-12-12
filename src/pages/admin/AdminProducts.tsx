@@ -193,19 +193,12 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
     const { groups, optionPrices } = lireVariantes(variantText);
 
     const variants = groups.map((group) => {
-      /*
-       * `photoOptions` (quelle photo montre quel modèle) ne s'édite pas dans
-       * ce champ texte : on le reprend tel quel sur le groupe existant, sinon
-       * modifier un simple libellé casserait la synchronisation galerie ↔
-       * modèle. On l'abandonne s'il ne colle plus — nombre de photos changé,
-       * ou modèle renommé ou supprimé.
-       */
       const previous = editing.variants.find((g) => g.name === group.name)?.photoOptions;
-      const valid =
-        previous &&
-        previous.length === editing.images.length &&
-        previous.every((option) => group.options.includes(option));
-      return valid ? { ...group, photoOptions: previous } : group;
+      if (!previous || previous.length !== editing.images.length) return group;
+      // On garde chaque association encore valide au lieu de tout effacer si une seule option a changé
+      const cleaned = previous.map((option) => (group.options.includes(option) ? option : ''));
+      const hasAny = cleaned.some(Boolean);
+      return hasAny ? { ...group, photoOptions: cleaned } : group;
     });
 
     setSaving(true);
@@ -567,6 +560,50 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
                       compareAtPrice: e.target.value ? Number(e.target.value) : null,
                     })
                   }
+                />
+              </FormRow>
+              <FormRow>
+                <Label htmlFor="p-dizaine" hint="(10 pièces, facultatif)">
+                  Prix gros (dizaine)
+                </Label>
+                <Input
+                  id="p-dizaine"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  step={100}
+                  placeholder="Ex : 25000"
+                  value={editing.priceDizaine ?? ''}
+                  onChange={(e) =>
+                    setEditing({
+                      ...editing,
+                      priceDizaine: e.target.value ? Number(e.target.value) : null,
+                    })
+                  }
+                />
+              </FormRow>
+              <FormRow>
+                <Label htmlFor="p-douzaine" hint="(lot 12 pièces, facultatif)">
+                  Prix gros (douzaine)
+                </Label>
+                <Input
+                  id="p-douzaine"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  step={100}
+                  placeholder="Ex : 28000"
+                  value={editing.wholesaleLot?.price ?? ''}
+                  onChange={(e) => {
+                    const price = e.target.value ? Number(e.target.value) : 0;
+                    setEditing({
+                      ...editing,
+                      wholesaleLot:
+                        price > 0
+                          ? { quantity: editing.wholesaleLot?.quantity || 12, price }
+                          : null,
+                    });
+                  }}
                 />
               </FormRow>
               <FormRow>

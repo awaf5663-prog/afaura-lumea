@@ -43,6 +43,8 @@ export interface SheinDraft {
   currencyAmount?: number | null;
   /** Taux de conversion USD appliqué. */
   usdRateApplied?: number;
+  /** Ville de livraison déclarée. */
+  city?: string;
 }
 
 /** Un total de pages vues et le nombre de navigateurs distincts derrière. */
@@ -157,7 +159,9 @@ export interface DataSource {
   /** Même principe que `updateOrder` : coordonnées modifiables, montants non. */
   updateSheinRequest(
     id: string,
-    patch: Partial<Pick<SheinRequest, 'status' | 'quotedTotal' | 'note' | 'customerName' | 'phone'>>,
+    patch: Partial<
+      Pick<SheinRequest, 'status' | 'quotedTotal' | 'note' | 'customerName' | 'phone' | 'city'>
+    >,
   ): Promise<SheinRequest>;
   updateSheinTrash(ids: string[], trashed: boolean): Promise<void>;
   deleteSheinRequests(ids: string[]): Promise<void>;

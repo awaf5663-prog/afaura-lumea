@@ -28,14 +28,17 @@ export function CoordonneesEditor({
   valeur,
   reference,
   avecAdresse = true,
+  avecVille = avecAdresse,
   disabled,
   onSave,
 }: {
   valeur: Coordonnees;
   /** Numéro de commande ou de demande, rappelé en tête du panneau. */
   reference: string;
-  /** Les demandes SHEIN n'ont ni adresse ni ville : le groupage s'en charge. */
+  /** Masque la rue quand seul le groupage ou la ville s'applique. */
   avecAdresse?: boolean;
+  /** Affiche le champ ville (par défaut identique à avecAdresse). */
+  avecVille?: boolean;
   disabled?: boolean;
   onSave: (coordonnees: Coordonnees) => Promise<void>;
 }) {
@@ -132,24 +135,25 @@ export function CoordonneesEditor({
         </FormRow>
 
         {avecAdresse && (
-          <>
-            <FormRow>
-              <Label htmlFor="co-adresse">Adresse</Label>
-              <Input
-                id="co-adresse"
-                value={brouillon.address ?? ''}
-                onChange={(e) => setBrouillon({ ...brouillon, address: e.target.value })}
-              />
-            </FormRow>
-            <FormRow>
-              <Label htmlFor="co-ville">Ville</Label>
-              <Input
-                id="co-ville"
-                value={brouillon.city ?? ''}
-                onChange={(e) => setBrouillon({ ...brouillon, city: e.target.value })}
-              />
-            </FormRow>
-          </>
+          <FormRow>
+            <Label htmlFor="co-adresse">Adresse</Label>
+            <Input
+              id="co-adresse"
+              value={brouillon.address ?? ''}
+              onChange={(e) => setBrouillon({ ...brouillon, address: e.target.value })}
+            />
+          </FormRow>
+        )}
+
+        {avecVille && (
+          <FormRow>
+            <Label htmlFor="co-ville">Ville</Label>
+            <Input
+              id="co-ville"
+              value={brouillon.city ?? ''}
+              onChange={(e) => setBrouillon({ ...brouillon, city: e.target.value })}
+            />
+          </FormRow>
         )}
 
         <FormRow>

@@ -33,6 +33,13 @@ echo "── Colonnes ──"
 AJOUTS=(
   "settings|faq|text not null default '[]' check (json_valid(faq))"
   "settings|whatsapp_group|text not null default '{}' check (json_valid(whatsapp_group))"
+  "products|price_dizaine|integer check (price_dizaine >= 0)"
+  "products|wholesale_lot|text check (wholesale_lot is null or json_valid(wholesale_lot))"
+  "shein_requests|platform|text not null default 'shein'"
+  "shein_requests|alibaba_transit_mode|text"
+  "shein_requests|currency_amount|real"
+  "shein_requests|usd_rate_applied|real"
+  "shein_requests|city|text not null default ''"
 )
 
 for ligne in "${AJOUTS[@]}"; do

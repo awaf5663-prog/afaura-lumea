@@ -16,7 +16,69 @@ import type { Product } from '@/src/types';
  * des clés : on parcourt donc les groupes triés et on retient le premier qui
  * correspond, exactement comme le fait le serveur.
  */
-export function prixUnitaire(product: Product, options: Record<string, string>): number {
+export function isWholesaleScarfCategory(category: string): boolean {
+  return (
+    category.includes('modal') ||
+    category.includes('jersey') ||
+    category.includes('voile') ||
+    category.includes('soie') ||
+    category.includes('dentelle') ||
+    category.includes('organza')
+  );
+}
+
+/**
+ * Calcule le prix unitaire effectif d'un lot grossiste si l'option
+ * `Conditionnement` correspond à un lot (10 ou douzaine) et que la
+ * quantité commandée atteint bien le seuil du lot.
+ */
+export function prixUnitaireGrossiste(
+  product: Pick<Product, 'price' | 'category' | 'priceDizaine' | 'wholesaleLot'>,
+  options: Record<string, string>,
+  quantity = 1,
+): number | null {
+  const cond = options?.['Conditionnement'];
+  if (!cond) return null;
+
+  const isScarf = isWholesaleScarfCategory(product.category);
+
+  if (cond === 'Lot de 10 pièces (Grossiste)') {
+    const hasExplicit = Boolean(product.priceDizaine && product.priceDizaine > 0);
+    if (!hasExplicit && !isScarf) return null;
+    if (quantity < 10) return null;
+    const lotPrice = hasExplicit
+      ? (product.priceDizaine as number)
+      : Math.round((product.price * 10 * 0.9) / 500) * 500;
+    return Math.round(lotPrice / 10);
+  }
+
+  const match = /^Lot de (\d+) pièces \(Douzaine\)$/.exec(cond);
+  if (match) {
+    const douzaineQty = product.wholesaleLot?.quantity && product.wholesaleLot.quantity > 0
+      ? product.wholesaleLot.quantity
+      : 12;
+    const requestedLotQty = Number(match[1]);
+    if (requestedLotQty !== douzaineQty) return null;
+    const hasExplicit = Boolean(product.wholesaleLot && product.wholesaleLot.price > 0);
+    if (!hasExplicit && !isScarf) return null;
+    if (quantity < douzaineQty) return null;
+    const lotPrice = hasExplicit
+      ? (product.wholesaleLot!.price as number)
+      : Math.round((product.price * douzaineQty * 0.85) / 500) * 500;
+    return Math.round(lotPrice / douzaineQty);
+  }
+
+  return null;
+}
+
+export function prixUnitaire(
+  product: Product,
+  options: Record<string, string>,
+  quantity = 1,
+): number {
+  const gros = prixUnitaireGrossiste(product, options, quantity);
+  if (gros !== null) return gros;
+
   const grilles = product.optionPrices;
   if (!grilles) return product.price;
   for (const groupe of Object.keys(grilles).sort()) {

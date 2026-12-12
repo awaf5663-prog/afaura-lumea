@@ -65,6 +65,8 @@ create table if not exists products (
   ready_to_ship          integer not null default 0 check (ready_to_ship in (0, 1)),
   color_chart_id         text,
   measurements           text not null default '[]' check (json_valid(measurements)),
+  price_dizaine          integer check (price_dizaine >= 0),
+  wholesale_lot          text check (wholesale_lot is null or json_valid(wholesale_lot)),
   created_at             text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
@@ -166,6 +168,11 @@ create table if not exists shein_requests (
   -- avant d'accorder une offre réservée aux étudiantes.
   is_student          integer not null default 0 check (is_student in (0, 1)),
   promo_code          text not null default '',
+  platform            text not null default 'shein',
+  alibaba_transit_mode text,
+  currency_amount     real,
+  usd_rate_applied    real,
+  city                text not null default '',
   quote               text check (quote is null or json_valid(quote)),
   created_at          text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   updated_at          text not null default (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),

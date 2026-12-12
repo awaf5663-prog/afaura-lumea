@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import { AmountField } from '@/src/components/admin/AmountField';
 import { CoordonneesEditor } from '@/src/components/admin/CoordonneesEditor';
 import { ExportButton } from '@/src/components/admin/ExportButton';
+import { FiltreListe, sansAccent } from '@/src/components/admin/FiltreListe';
 import { Badge } from '@/src/components/ui/Badge';
 import { EmptyState } from '@/src/components/ui/EmptyState';
 import { Select } from '@/src/components/ui/Field';
@@ -18,6 +19,37 @@ import { sheinCsv } from '@/src/lib/exportCsv';
 import { db } from '@/src/services';
 import type { Grouping, SheinRequest, SheinStatus } from '@/src/types';
 
+type FiltreDemande = 'toutes' | 'a_chiffrer' | 'en_cours' | 'terminees';
+
+const FILTRES: ReadonlyArray<{ id: FiltreDemande; label: string }> = [
+  { id: 'toutes', label: 'Toutes' },
+  { id: 'a_chiffrer', label: 'À chiffrer' },
+  { id: 'en_cours', label: 'En cours' },
+  { id: 'terminees', label: 'Terminées' },
+];
+
+const PLATFORM_LABEL: Record<NonNullable<SheinRequest['platform']>, string> = {
+  shein: 'SHEIN',
+  alibaba: 'ALIBABA',
+  temu: 'TEMU',
+  mixed: 'Multi-boutiques',
+};
+
+function correspondFiltre(request: SheinRequest, filtre: FiltreDemande): boolean {
+  switch (filtre) {
+    case 'a_chiffrer':
+      return request.status === 'received';
+    case 'en_cours':
+      return ['quoted', 'payment_confirmed', 'grouped', 'in_transit', 'arrived', 'ready'].includes(
+        request.status,
+      );
+    case 'terminees':
+      return request.status === 'delivered' || request.status === 'cancelled';
+    default:
+      return true;
+  }
+}
+
 export function AdminShein({
   requests,
   reload,
@@ -32,6 +64,8 @@ export function AdminShein({
 }) {
   const { notify } = useToast();
   const [busy, setBusy] = useState<string | null>(null);
+  const [recherche, setRecherche] = useState('');
+  const [filtre, setFiltre] = useState<FiltreDemande>('toutes');
 
   const trash = useTrash({
     lignes: requests,
@@ -41,6 +75,28 @@ export function AdminShein({
     reload,
   });
   const visibles = trash.visibles;
+
+  const comptes = useMemo(() => {
+    const c: Record<string, number> = {};
+    for (const f of FILTRES) c[f.id] = visibles.filter((r) => correspondFiltre(r, f.id)).length;
+    return c;
+  }, [visibles]);
+
+  const affichees = useMemo(() => {
+    const q = sansAccent(recherche.trim());
+    return visibles.filter((r) => {
+      if (!correspondFiltre(r, filtre)) return false;
+      if (!q) return true;
+      return (
+        sansAccent(r.requestNumber).includes(q) ||
+        sansAccent(r.customerName).includes(q) ||
+        sansAccent(r.phone).includes(q) ||
+        sansAccent(r.city ?? '').includes(q) ||
+        sansAccent(r.note ?? '').includes(q) ||
+        sansAccent(r.platform ?? '').includes(q)
+      );
+    });
+  }, [visibles, filtre, recherche]);
 
   const patch = async (request: SheinRequest, changes: Parameters<typeof db.updateSheinRequest>[1]) => {
     setBusy(request.id);
@@ -58,7 +114,7 @@ export function AdminShein({
   if (requests.length === 0) {
     return (
       <EmptyState
-        title="Aucune demande SHEIN"
+        title="Aucune demande de groupage"
         description="Les demandes envoyées via le formulaire apparaissent ici, avec les liens et les captures."
       />
     );
@@ -68,9 +124,9 @@ export function AdminShein({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-[24px]">
-          {trash.vueCorbeille ? 'Corbeille' : 'Demandes SHEIN'} ({visibles.length})
+          {trash.vueCorbeille ? 'Corbeille' : 'Demandes de groupage'} ({visibles.length})
         </h2>
-        <ExportButton label="Exporter pour Excel" build={() => sheinCsv(visibles)} />
+        <ExportButton label="Exporter pour Excel" build={() => sheinCsv(affichees)} />
       </div>
 
       <TrashBar
@@ -88,6 +144,23 @@ export function AdminShein({
         occupe={trash.occupe}
       />
 
+      {visibles.length > 0 && (
+        <FiltreListe
+          recherche={recherche}
+          onRecherche={setRecherche}
+          placeholder="Chercher par numéro, cliente, ville, téléphone ou plateforme…"
+          filtres={FILTRES}
+          filtre={filtre}
+          onFiltre={setFiltre}
+          comptes={comptes}
+          resultat={
+            recherche.trim() || filtre !== 'toutes'
+              ? `${affichees.length} demande${affichees.length > 1 ? 's' : ''} sur ${visibles.length}`
+              : undefined
+          }
+        />
+      )}
+
       {visibles.length === 0 && (
         <p className="mt-8 text-[13.5px] text-stone">
           {trash.vueCorbeille
@@ -96,8 +169,12 @@ export function AdminShein({
         </p>
       )}
 
+      {visibles.length > 0 && affichees.length === 0 && (
+        <p className="mt-8 text-[13.5px] text-stone">Aucune demande ne correspond à cette recherche.</p>
+      )}
+
       <ul className="mt-6 space-y-4">
-        {visibles.map((request) => (
+        {affichees.map((request) => (
           <li
             key={request.id}
             className={cn(
@@ -127,6 +204,17 @@ export function AdminShein({
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
+                {request.platform && (
+                  <Badge tone="accent">{PLATFORM_LABEL[request.platform]}</Badge>
+                )}
+                {(request.platform === 'alibaba' || request.platform === 'mixed') &&
+                  request.alibabaTransitMode && (
+                    <Badge tone="neutral">
+                      {request.alibabaTransitMode === 'express_avion'
+                        ? 'Fret Avion'
+                        : 'Fret Maritime'}
+                    </Badge>
+                  )}
                 <Badge tone="neutral">{SHEIN_STATUS_LABEL[request.status]}</Badge>
                 <Badge tone={request.groupingId ? 'accent' : 'neutral'}>
                   {groupings.find((g) => g.id === request.groupingId)?.reference ?? 'Sans groupage'}
@@ -151,6 +239,13 @@ export function AdminShein({
               ) : (
                 <p className="text-stone">{request.phone}</p>
               )}
+              {request.city && <p className="mt-1 text-stone">Ville : {request.city}</p>}
+              {request.currencyAmount != null && request.currencyAmount > 0 && (
+                <p className="mt-1 text-stone">
+                  Panier déclaré : {request.currencyAmount} $ USD
+                  {request.usdRateApplied ? ` (taux 1$ = ${request.usdRateApplied} F)` : ''}
+                </p>
+              )}
               {request.note && <p className="mt-2 italic text-stone">« {request.note} »</p>}
             </div>
 
@@ -173,7 +268,7 @@ export function AdminShein({
                         item.size && `Taille ${item.size}`,
                         item.color && `Couleur ${item.color}`,
                         `Qté ${item.quantity}`,
-                        item.displayedPrice && `Prix SHEIN ${item.displayedPrice}`,
+                        item.displayedPrice && `Prix affiché : ${item.displayedPrice}`,
                       ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -206,16 +301,19 @@ export function AdminShein({
               <CoordonneesEditor
                 reference={`Demande ${request.requestNumber}`}
                 avecAdresse={false}
+                avecVille
                 disabled={busy === request.id}
                 valeur={{
                   customerName: request.customerName,
                   phone: request.phone,
+                  city: request.city,
                   note: request.note,
                 }}
                 onSave={(c) =>
                   patch(request, {
                     customerName: c.customerName,
                     phone: c.phone,
+                    city: c.city,
                     note: c.note,
                   })
                 }

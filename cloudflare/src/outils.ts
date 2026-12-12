@@ -66,11 +66,59 @@ export async function prochainNumero(db: D1Database, compteur: string, prefixe: 
  * le JSON a été rangé. Le site applique la même règle, et Postgres
  * l'appliquait déjà.
  */
+function estRayonVoile(category: string): boolean {
+  return (
+    category.includes('modal') ||
+    category.includes('jersey') ||
+    category.includes('voile') ||
+    category.includes('soie') ||
+    category.includes('dentelle') ||
+    category.includes('organza')
+  );
+}
+
 export function prixOption(
   prix: number,
   optionPrices: Record<string, Record<string, unknown>>,
   choix: Record<string, unknown>,
+  quantite = 1,
+  fiche?: {
+    category?: string;
+    price_dizaine?: number | null;
+    wholesale_lot?: { quantity?: number; price?: number } | null;
+  },
 ): number {
+  const cond = typeof choix?.Conditionnement === 'string' ? choix.Conditionnement : '';
+  if (cond && fiche) {
+    const isScarf = estRayonVoile(fiche.category ?? '');
+    if (cond === 'Lot de 10 pièces (Grossiste)') {
+      const explicite = typeof fiche.price_dizaine === 'number' && fiche.price_dizaine > 0;
+      if ((explicite || isScarf) && quantite >= 10) {
+        const lotTotal = explicite
+          ? fiche.price_dizaine!
+          : Math.round((prix * 10 * 0.9) / 500) * 500;
+        return Math.max(0, Math.round(lotTotal / 10));
+      }
+    }
+    const match = /^Lot de (\d+) pièces \(Douzaine\)$/.exec(cond);
+    if (match) {
+      const douzaineQty =
+        typeof fiche.wholesale_lot?.quantity === 'number' && fiche.wholesale_lot.quantity > 0
+          ? Math.trunc(fiche.wholesale_lot.quantity)
+          : 12;
+      if (Number(match[1]) === douzaineQty && quantite >= douzaineQty) {
+        const explicite =
+          typeof fiche.wholesale_lot?.price === 'number' && fiche.wholesale_lot.price > 0;
+        if (explicite || isScarf) {
+          const lotTotal = explicite
+            ? fiche.wholesale_lot!.price!
+            : Math.round((prix * douzaineQty * 0.85) / 500) * 500;
+          return Math.max(0, Math.round(lotTotal / douzaineQty));
+        }
+      }
+    }
+  }
+
   if (!optionPrices || typeof optionPrices !== 'object') return prix;
   for (const groupe of Object.keys(optionPrices).sort()) {
     const choisi = choix?.[groupe];

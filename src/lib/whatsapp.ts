@@ -1,3 +1,4 @@
+import { DEFAULT_PRICING } from '@/src/config/pricing';
 import type { Order, SheinRequest } from '@/src/types';
 import { formatFcfa, prettyPhone } from './format';
 
@@ -103,6 +104,7 @@ export function buildSheinMessage(request: SheinRequest): string {
   lines.push('');
   lines.push(`Nom : ${request.customerName}`);
   lines.push(`Téléphone : ${prettyPhone(request.phone)}`);
+  if (request.city) lines.push(`Ville : ${request.city}`);
   lines.push(`Plateforme : ${platformLabel}`);
 
   if (isAlibaba || isMixed) {
@@ -115,7 +117,7 @@ export function buildSheinMessage(request: SheinRequest): string {
   }
 
   if (request.currencyAmount && request.currencyAmount > 0) {
-    const rate = request.usdRateApplied || 650;
+    const rate = request.usdRateApplied || DEFAULT_PRICING.conversionRates.USD || 550;
     lines.push(
       `Montant panier estimé : ${request.currencyAmount} $ USD (taux indicatif 1$ = ${rate} FCFA)`,
     );

@@ -82,8 +82,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems((prev) => {
       const existing = prev.find((i) => i.key === key);
       if (existing) {
+        const nextQty = Math.min(99, existing.quantity + quantity);
+        const nextUnit = prixUnitaire(product, options, nextQty);
         return prev.map((i) =>
-          i.key === key ? { ...i, quantity: Math.min(99, i.quantity + quantity) } : i,
+          i.key === key ? { ...i, quantity: nextQty, unitPrice: nextUnit } : i,
         );
       }
       return [
@@ -94,9 +96,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
           name: product.name,
           slug: product.slug,
           image: pickImage(product, options),
-          // Le prix peut dépendre de l'option choisie (lot de 4 / lot de 12).
+          // Le prix peut dépendre de l'option choisie (lot de 4 / lot de 12 / grossiste).
           // Affichage seulement : la base recalcule le montant à la commande.
-          unitPrice: prixUnitaire(product, options),
+          unitPrice: prixUnitaire(product, options, quantity),
           quantity,
           options,
         },

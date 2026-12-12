@@ -2,11 +2,13 @@ import { ArrowRight, Sparkles, ShieldCheck, Truck, Package, MessageCircle, Exter
 import symbole from '@/src/assets/brand/logo-afaura.webp';
 import heroImage from '@/src/assets/products/dentelle-noir-blanc.webp';
 import secondHeroImage from '@/src/assets/products/abaya-leopard-fauve.webp';
-import { SERVICES_ET, WHATSAPP_NUMBER } from '@/src/config/site';
+import { SERVICES_ET } from '@/src/config/site';
 import { useOuvertureGroupage } from '@/src/hooks/useOuvertureGroupage';
 import { useProducts } from '@/src/hooks/useProducts';
-import { useSettings } from '@/src/hooks/useSettings';
+import { useSettings, useWhatsapp } from '@/src/hooks/useSettings';
 import { IMAGE_ACCUEIL, IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
+import { apercuDe } from '@/src/lib/apercu';
+import { prettyPhone } from '@/src/lib/format';
 import { Link, useRouter } from '@/src/lib/router';
 import { GroupingBadge } from './GroupingBadge';
 
@@ -33,6 +35,10 @@ export function Hero() {
   const { bandeau } = useOuvertureGroupage();
   const { products } = useProducts();
   const { settings } = useSettings();
+  const whatsapp = useWhatsapp();
+  const contactHref = whatsapp.url(
+    'Bonjour Espace AFAURA, je souhaite des informations sur vos pièces !',
+  );
   const fond = useSiteImage(IMAGE_ACCUEIL);
   const logo = useSiteImage(IMAGE_LOGO) ?? symbole;
 
@@ -67,57 +73,31 @@ export function Hero() {
           'cadre-3d-bordeaux',
         ].join(' ')}
       >
-        {/* Photo d'arrière-plan, quand la boutique en a déposé une. */}
+        {/* Photo d'arrière-plan, nette et lumineuse quand la boutique en a déposé une. */}
         {fond && (
           <>
-            {/*
-              La photo, légèrement floutée et assombrie.
-              Trois raisons, pas une :
-                • le texte reste lisible sur n'importe quelle photo, y
-                  compris très claire, y compris en plein soleil ;
-                • un motif net derrière un titre fatigue l'œil, qui
-                  essaie de lire les deux ;
-                • et surtout, les pétales qui tombent ne se voient pas
-                  sur un fond aussi contrasté qu'eux. Assombrir le fond,
-                  c'est ce qui les fait apparaître.
-            */}
             <img
               src={fond}
               alt=""
               aria-hidden
-              className="animate-fade absolute inset-0 -z-10 size-full scale-105 object-cover blur-[3px] brightness-[0.55]"
+              className="animate-fade absolute inset-0 -z-10 size-full object-cover object-center brightness-[0.96]"
             />
-            {/*
-              La teinte de la maison, posée plus légèrement qu'avant du
-              côté de la photo : elle était à 0,82 / 0,70 / 0,86 partout,
-              ce qui noyait la photo sans garantir le texte pour autant.
-            */}
+            {/* Voile localisé strictement derrière la colonne de texte pour garder les titres lisibles
+                sans cacher ni ternir le reste de la photo. */}
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(135deg,rgba(88,17,39,0.74),rgba(126,30,60,0.48)_55%,rgba(61,18,32,0.80))]"
-            />
-            {/*
-              LE VOILE DU TEXTE — là où il y a de l'écriture, et seulement là.
-
-              Un voile uniforme a un défaut : pour garantir le titre sur
-              une photo claire, il faut l'épaissir partout, et la photo
-              disparaît. Celui-ci est sombre à l'endroit exact où se tient
-              le texte — en haut sur téléphone, à gauche dès l'ordinateur,
-              là où la colonne de texte se range — et transparent du côté
-              des deux pièces en vitrine. Le titre gagne en lisibilité, la
-              photo se voit mieux : les deux à la fois, pas l'un contre
-              l'autre.
-            */}
-            <div
-              aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(28,8,15,0.58),rgba(28,8,15,0.34)_52%,rgba(28,8,15,0)_82%)] lg:bg-[linear-gradient(to_right,rgba(28,8,15,0.58),rgba(28,8,15,0.30)_55%,rgba(28,8,15,0)_78%)]"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(36,8,18,0.68)_0%,rgba(36,8,18,0.38)_48%,rgba(36,8,18,0.10)_100%)] lg:bg-[linear-gradient(to_right,rgba(36,8,18,0.72)_0%,rgba(36,8,18,0.40)_42%,rgba(36,8,18,0.06)_76%,transparent_100%)]"
             />
           </>
         )}
 
-        {/* Halos d'ambiance */}
-        <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 size-72 rounded-full bg-white/10 blur-3xl" />
-        <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 size-80 rounded-full bg-[#E296A9]/20 blur-3xl" />
+        {/* Halos d'ambiance (discrets si une photo est active) */}
+        {!fond && (
+          <>
+            <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 size-72 rounded-full bg-white/10 blur-3xl" />
+            <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 size-80 rounded-full bg-[#E296A9]/20 blur-3xl" />
+          </>
+        )}
 
         {/* ── Bandeau du haut ── */}
         <div className="relative z-10 mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6 sm:gap-2.5">
@@ -178,28 +158,34 @@ export function Hero() {
               </button>
             </div>
 
-            <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}?text=Bonjour%20Espace%20AFAURA%2C%20je%20souhaite%20des%20informations%20sur%20vos%20pi%C3%A8ces%20!`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-medium tracking-wide text-[#F4C7D3] underline underline-offset-4 drop-shadow-xs hover:text-white sm:text-xs"
-            >
-              <MessageCircle className="size-3.5" />
-              <span>WhatsApp direct (+221 78 107 16 04)</span>
-            </a>
+            {contactHref && (
+              <a
+                href={contactHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-medium tracking-wide text-[#F4C7D3] underline underline-offset-4 drop-shadow-xs hover:text-white sm:text-xs"
+              >
+                <MessageCircle className="size-3.5" />
+                <span>
+                  {whatsapp.prefill
+                    ? `WhatsApp direct (${prettyPhone(whatsapp.number)})`
+                    : 'Nous écrire sur WhatsApp'}
+                </span>
+              </a>
+            )}
           </div>
 
           {/* ── Les deux pièces en vitrine ── */}
           <div className="flex items-center justify-center gap-3 lg:col-span-5 sm:justify-end sm:gap-4">
             <VitrineCarte
-              image={productA?.images[0] || heroImage}
+              image={apercuDe(productA?.thumbnails?.[0] ?? productA?.images[0]) || heroImage}
               nom={productA?.name || 'Hijabs Dentelle'}
               rubrique="Pièce Iconique"
               prix={productA ? `${productA.price.toLocaleString('fr-FR')} FCFA` : 'Prix direct'}
               onClick={() => (productA ? navigate(`/produit/${productA.slug}`) : navigate('/boutique'))}
             />
             <VitrineCarte
-              image={productB?.images[0] || secondHeroImage}
+              image={apercuDe(productB?.thumbnails?.[0] ?? productB?.images[0]) || secondHeroImage}
               nom={productB?.name || 'Abaya Soie & Mousseline'}
               rubrique="Haute Ligne"
               prix={productB ? `${productB.price.toLocaleString('fr-FR')} FCFA` : 'Sur mesure'}

@@ -11,9 +11,15 @@ import { AlertEditor } from '@/src/components/admin/AlertEditor';
 import { ReviewEditor } from '@/src/components/admin/ReviewEditor';
 import { FaqEditor } from '@/src/components/admin/FaqEditor';
 import { ImageSiteEditor } from '@/src/components/admin/ImageSiteEditor';
+import { InstagramSyncEditor } from '@/src/components/admin/InstagramSyncEditor';
 import { VoixAccueilEditor } from '@/src/components/admin/VoixAccueilEditor';
 import { GroupeWhatsappEditor } from '@/src/components/admin/GroupeWhatsappEditor';
-import { IMAGE_ACCUEIL, IMAGE_HISTOIRE, IMAGE_LOGO } from '@/src/hooks/useSiteImage';
+import {
+  IMAGE_ACCUEIL,
+  IMAGE_GROUPAGE,
+  IMAGE_HISTOIRE,
+  IMAGE_LOGO,
+} from '@/src/hooks/useSiteImage';
 import { normalizePhone } from '@/src/lib/format';
 import { lienSur } from '@/src/lib/paiement';
 import { FAQ_PAR_DEFAUT } from '@/src/config/faq';
@@ -333,61 +339,15 @@ export function AdminSettings() {
         bouton « Enregistrer les réglages » ne la concerne pas.
       */}
       <CarteRepliable
-        titre="Photo d'arrière-plan de l'accueil"
-        resume="Derrière le grand cadre de la page d'accueil"
+        titre="Logo saisonnier de la boutique"
+        resume="En-tête du site, menu, accueil et pied de page (chapeau de Noël, événements…)"
       >
-        <ImageSiteEditor
-          cle={IMAGE_ACCUEIL}
-          explication="Elle s'affiche derrière le grand cadre bordeaux de la page d'accueil, sous un voile qui garde le texte lisible. Sans photo, le dégradé seul. La photo est réduite ici avant d'être envoyée, et elle n'est téléchargée que par la page d'accueil — les autres pages ne la voient jamais passer."
-          intituleVide="Choisir une photo"
-          intitulePlein="Changer la photo"
-          apercu={(image) => (
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[--radius-md] border border-line bg-cream">
-              {/* Le même flou, le même assombrissement et le même voile
-                  que sur le site : ce qu'on voit ici est ce que verra la
-                  cliente, pas la photo nue. */}
-              <img
-                src={image}
-                alt="Arrière-plan de l'accueil"
-                className="size-full scale-105 object-cover blur-[3px] brightness-[0.55]"
-              />
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(135deg,rgba(88,17,39,0.74),rgba(126,30,60,0.48)_55%,rgba(61,18,32,0.80))]"
-              />
-              {/* Le voile du texte, comme sur le site. Sans lui, cet
-                  aperçu montrait une photo plus claire que la vraie : la
-                  boutique choisissait d'après une image qu'aucune
-                  cliente ne verrait. */}
-              <div
-                aria-hidden
-                className="absolute inset-0 bg-[linear-gradient(to_right,rgba(28,8,15,0.58),rgba(28,8,15,0.30)_55%,rgba(28,8,15,0)_78%)]"
-              />
-              <p className="absolute inset-x-0 bottom-0 p-3 font-serif text-[15px] text-white">
-                Bienvenue sur l'Espace AFAURA
-              </p>
-            </div>
-          )}
-        />
-      </CarteRepliable>
-
-      {/*
-        La voix d'accueil s'enregistre elle aussi par son propre chemin :
-        comme les photos, le bouton « Enregistrer les réglages » ne la
-        concerne pas.
-      */}
-      <CarteRepliable
-        titre="Voix d'accueil"
-        resume="Jouée à l'ouverture du site, pendant que le nom s'écrit"
-      >
-        <VoixAccueilEditor />
-      </CarteRepliable>
-
-      <CarteRepliable titre="Logo de la boutique" resume="En-tête du site et pastille de l'accueil">
         <ImageSiteEditor
           cle={IMAGE_LOGO}
           largeurMax={400}
-          explication="Il remplace le symbole dans l'en-tête du site et dans la pastille du cadre d'accueil. Un fond transparent (PNG) rend mieux qu'un carré blanc. Retirez-le et le symbole d'origine revient."
+          rogner={false}
+          preserverTransparence
+          explication="Remplace le logo AFAURA partout sur le site en direct (en-tête, menu mobile, cadre d'accueil et pied de page). La transparence PNG/WebP est conservée intacte — idéal pour ajouter un bonnet de Noël en décembre ou un logo d'événement."
           intituleVide="Choisir un logo"
           intitulePlein="Changer le logo"
           apercu={(image) => (
@@ -402,11 +362,79 @@ export function AdminSettings() {
       </CarteRepliable>
 
       <CarteRepliable
+        titre="Photo d'arrière-plan de l'accueil"
+        resume="Derrière le grand cadre « Bienvenue sur l'Espace AFAURA »"
+      >
+        <ImageSiteEditor
+          cle={IMAGE_ACCUEIL}
+          rogner={false}
+          explication="S'affiche nettement derrière le cadre d'accueil. Seul un dégradé léger côté texte garde les titres lisibles pour laisser la photo bien ressortir."
+          intituleVide="Choisir une photo"
+          intitulePlein="Changer la photo"
+          apercu={(image) => (
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[--radius-md] border border-line bg-cream">
+              <img
+                src={image}
+                alt="Arrière-plan de l'accueil"
+                className="size-full object-cover object-center brightness-[0.96]"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-[linear-gradient(to_right,rgba(36,8,18,0.72)_0%,rgba(36,8,18,0.40)_42%,rgba(36,8,18,0.06)_76%,transparent_100%)]"
+              />
+              <p className="absolute inset-x-0 bottom-0 p-3 font-serif text-[15px] text-white drop-shadow">
+                Bienvenue sur l'Espace AFAURA
+              </p>
+            </div>
+          )}
+        />
+      </CarteRepliable>
+
+      <CarteRepliable
+        titre="Photo de la section Groupage (Accueil)"
+        resume="Remplacer l'illustration 3D de la rubrique « Le groupage, simplement »"
+      >
+        <ImageSiteEditor
+          cle={IMAGE_GROUPAGE}
+          largeurMax={1200}
+          rogner={false}
+          explication="Remplace le visuel 3D par défaut de la section « Le groupage, simplement » sur la page d'accueil. Retirez-la à tout moment pour revenir au visuel 3D."
+          intituleVide="Importer une photo"
+          intitulePlein="Changer la photo"
+          apercu={(image) => (
+            <div className="aspect-[4/3] w-48 overflow-hidden rounded-[--radius-md] border border-line bg-cream">
+              <img src={image} alt="Section groupage" className="size-full object-cover" />
+            </div>
+          )}
+        />
+      </CarteRepliable>
+
+      <CarteRepliable
+        titre="Publications Instagram (Accueil)"
+        resume="Synchronisation @afau.ra et photos manuelles"
+      >
+        <InstagramSyncEditor />
+      </CarteRepliable>
+
+      {/*
+        La voix d'accueil s'enregistre elle aussi par son propre chemin :
+        comme les photos, le bouton « Enregistrer les réglages » ne la
+        concerne pas.
+      */}
+      <CarteRepliable
+        titre="Voix d'accueil"
+        resume="Jouée à l'ouverture du site, pendant que le nom s'écrit"
+      >
+        <VoixAccueilEditor />
+      </CarteRepliable>
+
+      <CarteRepliable
         titre="Photo de la page « À propos »"
         resume="À côté du texte « D'où vient le nom »"
       >
         <ImageSiteEditor
           cle={IMAGE_HISTOIRE}
+          rogner={false}
           explication="Elle s'affiche à côté du texte qui raconte la marque, sur la page « À propos ». Sans photo, le texte occupe toute la largeur comme aujourd'hui — rien ne manque."
           intituleVide="Choisir une photo"
           intitulePlein="Changer la photo"

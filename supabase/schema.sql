@@ -182,6 +182,13 @@ alter table products add column if not exists images_count integer
   ) stored;
 alter table settings add column if not exists wave_link text default '';
 alter table settings add column if not exists orange_money_link text default '';
+alter table products add column if not exists price_dizaine integer check (price_dizaine >= 0);
+alter table products add column if not exists wholesale_lot jsonb;
+alter table shein_requests add column if not exists platform text;
+alter table shein_requests add column if not exists alibaba_transit_mode text;
+alter table shein_requests add column if not exists currency_amount numeric;
+alter table shein_requests add column if not exists usd_rate_applied numeric;
+alter table shein_requests add column if not exists city text default '';
 
 insert into settings (id) values (1) on conflict (id) do nothing;
 
@@ -297,9 +304,9 @@ begin
       raise exception 'Stock insuffisant pour %', v_product.name;
     end if;
 
-    -- Prix unitaire : celui de l'option choisie s'il en a un, sinon celui de
-    -- l'article. Relu dans la table, jamais reçu du navigateur.
-    v_unit := prix_option(v_product, coalesce(v_item -> 'options', '{}'::jsonb));
+    -- Prix unitaire : celui du lot grossiste ou de l'option choisie s'il en
+    -- a un, sinon celui de l'article. Relu dans la table, jamais reçu du navigateur.
+    v_unit := prix_option(v_product, coalesce(v_item -> 'options', '{}'::jsonb), v_quantity);
 
     insert into order_items (order_id, product_id, name, quantity, unit_price, options)
     values (
@@ -1229,7 +1236,10 @@ grant execute on function tester_alerte() to authenticated;
 
 alter table products add column if not exists option_prices jsonb not null default '{}'::jsonb;
 
-create or replace function prix_option(p_product products, p_options jsonb)
+drop function if exists prix_option(products, jsonb);
+drop function if exists prix_option(products, jsonb, integer);
+
+create or replace function prix_option(p_product products, p_options jsonb, p_quantity integer default 1)
 returns integer
 language plpgsql
 immutable
@@ -1238,7 +1248,50 @@ declare
   v_groupe text;
   v_choix text;
   v_prix jsonb;
+  v_cond text;
+  v_is_scarf boolean;
+  v_qty integer := greatest(1, coalesce(p_quantity, 1));
+  v_lot_price integer;
+  v_douzaine_qty integer;
+  v_match text[];
 begin
+  v_cond := p_options ->> 'Conditionnement';
+  if v_cond is not null then
+    v_is_scarf := p_product.category like '%modal%'
+               or p_product.category like '%jersey%'
+               or p_product.category like '%voile%'
+               or p_product.category like '%soie%'
+               or p_product.category like '%dentelle%'
+               or p_product.category like '%organza%';
+
+    if v_cond = 'Lot de 10 pièces (Grossiste)' and v_qty >= 10 then
+      if (p_product.price_dizaine is not null and p_product.price_dizaine > 0) or v_is_scarf then
+        v_lot_price := coalesce(
+          nullif(p_product.price_dizaine, 0),
+          (round((p_product.price * 10 * 0.9) / 500.0) * 500)::integer
+        );
+        return greatest(0, round(v_lot_price / 10.0)::integer);
+      end if;
+    end if;
+
+    v_match := regexp_match(v_cond, '^Lot de (\d+) pièces \(Douzaine\)$');
+    if v_match is not null then
+      v_douzaine_qty := coalesce(
+        nullif((p_product.wholesale_lot ->> 'quantity')::integer, 0),
+        12
+      );
+      if v_match[1]::integer = v_douzaine_qty and v_qty >= v_douzaine_qty then
+        if ((p_product.wholesale_lot ->> 'price')::integer > 0) or v_is_scarf then
+          v_lot_price := coalesce(
+            nullif((p_product.wholesale_lot ->> 'price')::integer, 0),
+            (round((p_product.price * v_douzaine_qty * 0.85) / 500.0) * 500)::integer
+          );
+          return greatest(0, round(v_lot_price / v_douzaine_qty::numeric)::integer);
+        end if;
+      end if;
+    end if;
+  end if;
+
   if jsonb_typeof(coalesce(p_product.option_prices, '{}'::jsonb)) <> 'object' then
     return p_product.price;
   end if;
@@ -1259,7 +1312,7 @@ begin
 end;
 $$;
 
-revoke execute on function prix_option(products, jsonb) from public;
+revoke execute on function prix_option(products, jsonb, integer) from public;
 
 
 -- ── 10. Frais de traitement des commandes de la boutique ─────────────

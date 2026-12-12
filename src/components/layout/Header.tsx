@@ -218,7 +218,7 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
           <nav className="animate-sheet absolute inset-x-0 top-0 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-b-[--radius-xl] bg-ivory px-6 pb-8 pt-5">
             <div className="mb-6 flex items-center justify-between">
               <span className="flex items-center gap-2.5">
-                <img src={symbole} alt="" className="size-8 object-contain" />
+                <img src={logo} alt="" className="size-8 object-contain" />
                 <span className="font-display text-lg">{BRAND.name}</span>
               </span>
               <button

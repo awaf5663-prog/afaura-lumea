@@ -101,7 +101,7 @@ export function AdminLogin() {
               id="passcode"
               type="password"
               autoComplete="current-password"
-              placeholder="Entrez votre code (par défaut : 1234)"
+              placeholder="Entrez votre code secret"
               value={secret}
               onChange={(e) => setSecret(e.target.value)}
             />
@@ -113,21 +113,6 @@ export function AdminLogin() {
         <Button type="submit" full className="mt-4" loading={loading}>
           Déverrouiller l'espace admin
         </Button>
-
-        {mode === 'local' && (
-          <div className="pt-2 text-center">
-            <button
-              type="button"
-              onClick={() => {
-                setSecret('1234');
-                void signIn('', '1234');
-              }}
-              className="text-xs font-bold text-[#7E1E3C] hover:underline cursor-pointer py-1"
-            >
-              ⚡ Accès Immédiat Propriétaire (1 clic)
-            </button>
-          </div>
-        )}
 
         {/* L'administration masque l'entête du site : sans ce lien, on ne
             peut revenir à la boutique qu'avec le bouton « retour ». */}

@@ -20,12 +20,21 @@ function charger(src: string): Promise<HTMLImageElement> {
  * réelle ferait cinquante mégaoctets de pixels à parcourir —, puis la découpe
  * est reportée sur l'original pour ne pas perdre en netteté.
  */
+interface CompressionOptions {
+  /** Retire les bandes noires d'une capture d'écran. Faux pour les logos et photos déjà cadrées. */
+  rogner?: boolean;
+  /** Conserve le canal alpha (PNG) au lieu d'aplatir sur fond noir en JPEG. */
+  preserverTransparence?: boolean;
+}
+
 async function reduire(
   image: HTMLImageElement,
   secours: string,
   maxSize: number,
   quality: number,
+  options: CompressionOptions = {},
 ): Promise<{ data: string; rogne: boolean }> {
+  const { rogner = true, preserverTransparence = false } = options;
   const echelle = Math.min(1, maxSize / Math.max(image.width, image.height));
   const brouillon = document.createElement('canvas');
   brouillon.width = Math.max(1, Math.round(image.width * echelle));
@@ -35,12 +44,14 @@ async function reduire(
   cb.drawImage(image, 0, 0, brouillon.width, brouillon.height);
 
   let zone: Zone | null = null;
-  try {
-    const d = cb.getImageData(0, 0, brouillon.width, brouillon.height);
-    zone = zonePhoto(d.data, brouillon.width, brouillon.height);
-  } catch {
-    // Une image d'une autre origine salit le canevas : tant pis, on ne rogne pas.
-    zone = null;
+  if (rogner) {
+    try {
+      const d = cb.getImageData(0, 0, brouillon.width, brouillon.height);
+      zone = zonePhoto(d.data, brouillon.width, brouillon.height);
+    } catch {
+      // Une image d'une autre origine salit le canevas : tant pis, on ne rogne pas.
+      zone = null;
+    }
   }
 
   // Coordonnées de la découpe dans l'image d'origine.
@@ -56,17 +67,30 @@ async function reduire(
   const context = canvas.getContext('2d');
   if (!context) return { data: secours, rogne: false };
   context.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+  if (preserverTransparence) {
+    const webp = canvas.toDataURL('image/webp', Math.max(0.85, quality));
+    if (webp.startsWith('data:image/webp')) {
+      return { data: webp, rogne: zone !== null };
+    }
+    return { data: canvas.toDataURL('image/png'), rogne: zone !== null };
+  }
   return { data: canvas.toDataURL('image/jpeg', quality), rogne: zone !== null };
 }
 
-export async function compressImage(file: File, maxSize = 720, quality = 0.6): Promise<string> {
+export async function compressImage(
+  file: File,
+  maxSize = 720,
+  quality = 0.6,
+  options: CompressionOptions = {},
+): Promise<string> {
   const dataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
     reader.onerror = () => reject(new Error('Lecture du fichier impossible.'));
     reader.readAsDataURL(file);
   });
-  return (await reduire(await charger(dataUrl), dataUrl, maxSize, quality)).data;
+  return (await reduire(await charger(dataUrl), dataUrl, maxSize, quality, options)).data;
 }
 
 /**

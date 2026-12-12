@@ -25,7 +25,7 @@ interface Offre {
   active?: unknown; scope?: unknown; code?: unknown; label?: unknown;
   studentOnly?: unknown; startsAt?: unknown; endsAt?: unknown;
   groupingIds?: unknown; deliveryOptionIds?: unknown; minSubtotal?: unknown;
-  effect?: { type?: unknown };
+  effect?: { type?: unknown; amount?: unknown };
 }
 
 export async function createSheinRequest(
@@ -74,12 +74,27 @@ export async function createSheinRequest(
 
   // ── Frais de traitement ──────────────────────────────────────────────
   let frais: number | null = null;
-  for (const tr of (Array.isArray(tarification.tiers) ? tarification.tiers : []) as Array<Record<string, unknown>>) {
-    const min = entier(tr?.minItems, 1);
-    const max = tr?.maxItems;
-    if (nombre < min) continue;
-    if (typeof max === 'number' && nombre > max) continue;
-    if (typeof tr?.fee === 'number') { frais = Math.trunc(tr.fee); break; }
+  const strategie = typeof tarification.strategy === 'string' ? tarification.strategy : 'item_tiers';
+  if (strategie === 'value_percent') {
+    const vp = (tarification.valuePercent && typeof tarification.valuePercent === 'object'
+      ? tarification.valuePercent
+      : {}) as Record<string, unknown>;
+    if (sousTotalConnu) {
+      const pct = typeof vp.percent === 'number' && Number.isFinite(vp.percent) ? vp.percent : 12;
+      const minFee = entier(vp.minFee, 2000, 0);
+      const maxFee = typeof vp.maxFee === 'number' && Number.isFinite(vp.maxFee) ? Math.trunc(vp.maxFee) : null;
+      const raw = Math.round((sousTotal * pct) / 100);
+      const withMin = Math.max(minFee, raw);
+      frais = maxFee === null ? withMin : Math.min(maxFee, withMin);
+    }
+  } else {
+    for (const tr of (Array.isArray(tarification.tiers) ? tarification.tiers : []) as Array<Record<string, unknown>>) {
+      const min = entier(tr?.minItems, 1);
+      const max = tr?.maxItems;
+      if (nombre < min) continue;
+      if (typeof max === 'number' && nombre > max) continue;
+      if (typeof tr?.fee === 'number') { frais = Math.trunc(tr.fee); break; }
+    }
   }
 
   // ── Livraison ────────────────────────────────────────────────────────
@@ -105,30 +120,41 @@ export async function createSheinRequest(
   const aujourdhui = new Date().toISOString().slice(0, 10);
   let livraisonAvant: number | null = null;
   let libelleOffre: string | null = null;
+  let remise = 0;
 
-  if (livraison !== null && livraison > 0) {
-    for (const offre of offres) {
-      if (!offre?.active) continue;
-      const portee = typeof offre.scope === 'string' ? offre.scope : 'all';
-      if (portee !== 'all' && portee !== 'shein') continue;
-      if (offre.studentOnly && !etudiante) continue;
-      if (typeof offre.startsAt === 'string' && aujourdhui < offre.startsAt) continue;
-      if (typeof offre.endsAt === 'string' && aujourdhui > offre.endsAt) continue;
-      const groupages = Array.isArray(offre.groupingIds) ? offre.groupingIds : [];
-      if (groupages.length > 0 && (!groupage || !groupages.includes(groupage.id))) continue;
-      const options = Array.isArray(offre.deliveryOptionIds) ? offre.deliveryOptionIds : [];
-      if (options.length > 0 && !options.includes(optionLivraison)) continue;
-      /* Tant que le sous-total n'est pas chiffré, une offre à seuil ne
-         s'applique pas : mieux vaut l'annoncer plus tard que promettre une
-         remise qu'il faudra retirer. */
-      if (typeof offre.minSubtotal === 'number' && (!sousTotalConnu || sousTotal < offre.minSubtotal)) continue;
-      if (texte(offre.code, 40).toUpperCase() !== code) continue;
-      if (offre.effect?.type !== 'free_delivery') continue;
+  for (const offre of offres) {
+    if (!offre?.active) continue;
+    const portee = typeof offre.scope === 'string' ? offre.scope : 'all';
+    if (portee !== 'all' && portee !== 'shein') continue;
+    if (offre.studentOnly && !etudiante) continue;
+    if (typeof offre.startsAt === 'string' && aujourdhui < offre.startsAt) continue;
+    if (typeof offre.endsAt === 'string' && aujourdhui > offre.endsAt) continue;
+    const groupages = Array.isArray(offre.groupingIds) ? offre.groupingIds : [];
+    if (groupages.length > 0 && (!groupage || !groupages.includes(groupage.id))) continue;
+    const options = Array.isArray(offre.deliveryOptionIds) ? offre.deliveryOptionIds : [];
+    if (options.length > 0 && !options.includes(optionLivraison)) continue;
+    if (typeof offre.minSubtotal === 'number' && (!sousTotalConnu || sousTotal < offre.minSubtotal)) continue;
+    if (texte(offre.code, 40).toUpperCase() !== code) continue;
 
+    const type = offre.effect?.type;
+    if (type === 'free_delivery' && livraison !== null && livraison > 0) {
       livraisonAvant = livraison;
       livraison = 0;
       libelleOffre = texte(offre.label, 120) || null;
       break;
+    }
+    if (type === 'free_service_fee' && frais !== null && frais > 0) {
+      frais = 0;
+      libelleOffre = texte(offre.label, 120) || null;
+      break;
+    }
+    if (type === 'discount_amount') {
+      const base = (sousTotalConnu ? Math.round(sousTotal) : 0) + (frais ?? 0) + (livraison ?? 0);
+      remise = Math.min(Math.max(0, entier(offre.effect?.amount, 0)), base);
+      if (remise > 0) {
+        libelleOffre = texte(offre.label, 120) || null;
+        break;
+      }
     }
   }
 
@@ -139,39 +165,42 @@ export async function createSheinRequest(
     deliveryOptionId: optionLivraison,
     deliveryFee: livraison,
     deliveryFeeBeforePromotion: livraisonAvant,
+    discount: remise,
     promotionLabel: libelleOffre,
-    total: (sousTotalConnu ? Math.round(sousTotal) : 0) + (frais ?? 0) + (livraison ?? 0),
+    total: Math.max(0, (sousTotalConnu ? Math.round(sousTotal) : 0) + (frais ?? 0) + (livraison ?? 0) - remise),
     isPartial: !(sousTotalConnu && frais !== null && livraison !== null),
-    strategy: typeof tarification.strategy === 'string' ? tarification.strategy : null,
+    strategy: strategie,
     computedAt: maintenant(),
   };
 
   const id = identifiant();
-  /*
-   * « SHEIN », et non « SHE ».
-   *
-   * Postgres écrivait 'SHEIN-' || l'année || le numéro (voir la fonction
-   * create_shein_request de supabase/schema.sql). Le port avait raccourci
-   * en « SHE » — sans raison, juste en recopiant de mémoire. Les demandes
-   * déjà passées portent donc SHEIN-2026-00005, et la suivante serait
-   * sortie en SHE-2026-00006 : deux formats de numéro dans le même
-   * carnet, et une cliente qui cherche sa demande avec le numéro qu'on
-   * lui a donné.
-   *
-   * Trouvé en regardant les vraies données de la boutique, pas le code.
-   */
   const numero = await prochainNumero(env.DB, 'shein', 'SHEIN');
   const quand = maintenant();
+  const plateformeRaw = texte(corps.platform, 20);
+  const plateforme = ['shein', 'alibaba', 'temu', 'mixed'].includes(plateformeRaw) ? plateformeRaw : 'shein';
+  const transitRaw = texte(corps.alibaba_transit_mode, 30);
+  const transit = transitRaw === 'express_avion' || transitRaw === 'fret_maritime' ? transitRaw : null;
+  const montantDevise =
+    typeof corps.currency_amount === 'number' && Number.isFinite(corps.currency_amount)
+      ? corps.currency_amount
+      : null;
+  const tauxUsd =
+    typeof corps.usd_rate_applied === 'number' && Number.isFinite(corps.usd_rate_applied)
+      ? corps.usd_rate_applied
+      : null;
+  const ville = texte(corps.city, 120);
 
-  await env.DB.batch([
+  const operations = [
     env.DB.prepare(
       'insert into shein_requests (id, request_number, customer_name, phone, note,' +
-      ' grouping_id, delivery_option_id, is_student, promo_code, quote, created_at, updated_at)' +
-      ' values (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?11)',
+      ' grouping_id, delivery_option_id, is_student, promo_code, platform,' +
+      ' alibaba_transit_mode, currency_amount, usd_rate_applied, city, quote, created_at, updated_at)' +
+      ' values (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16,?16)',
     ).bind(
       id, numero, texte(corps.customer_name, 120), texte(corps.phone, 40),
       texte(corps.note, 600) || null, groupage?.id ?? null, optionLivraison,
-      bit(etudiante), code, JSON.stringify(devis), quand,
+      bit(etudiante), code, plateforme, transit, montantDevise, tauxUsd, ville,
+      JSON.stringify(devis), quand,
     ),
     ...articles.map((a) =>
       env.DB.prepare(
@@ -187,7 +216,19 @@ export async function createSheinRequest(
         texte(a.image, 600) || null,
       ),
     ),
-  ]);
+  ];
+
+  if (groupage) {
+    operations.push(
+      env.DB.prepare(
+        'update groupings set reserved_count = reserved_count + 1,' +
+        " status = case when reserved_count + 1 + manual_order_count >= max_orders then 'full' else status end," +
+        ' updated_at = ?2 where id = ?1',
+      ).bind(groupage.id, quand),
+    );
+  }
+
+  await env.DB.batch(operations);
 
   const demande = await uneDemande(id, env);
 
@@ -269,6 +310,22 @@ export async function updateSheinRequest(corps: Record<string, unknown>, env: En
   if (typeof corps.note === 'string') {
     champs.push(`note = ?${champs.length + 2}`);
     valeurs.push(texte(corps.note, 600));
+  }
+  if (typeof corps.customer_name === 'string') {
+    const nom = texte(corps.customer_name, 120);
+    exige(nom.length > 0, 'Le nom ne peut pas être vide.');
+    champs.push(`customer_name = ?${champs.length + 2}`);
+    valeurs.push(nom);
+  }
+  if (typeof corps.phone === 'string') {
+    const tel = texte(corps.phone, 40);
+    exige(tel.length >= 6, 'Numéro de téléphone invalide.');
+    champs.push(`phone = ?${champs.length + 2}`);
+    valeurs.push(tel);
+  }
+  if (typeof corps.city === 'string') {
+    champs.push(`city = ?${champs.length + 2}`);
+    valeurs.push(texte(corps.city, 120));
   }
   exige(champs.length > 0, 'Rien à modifier.');
   champs.push(`updated_at = ?${champs.length + 2}`);

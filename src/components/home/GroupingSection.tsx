@@ -1,103 +1,76 @@
-import { GroupingIllustration } from '@/src/components/home/GroupingIllustration';
+import groupage3dPhoto from '@/src/assets/images/groupage_3d_afaura_1797083898952.jpg';
 import { Button } from '@/src/components/ui/Button';
 import { Reveal } from '@/src/components/ui/Reveal';
-import { useCountdown } from '@/src/hooks/useCountdown';
 import { useGroupings } from '@/src/hooks/useGroupings';
 import { useSettings } from '@/src/hooks/useSettings';
+import { IMAGE_GROUPAGE, useSiteImage } from '@/src/hooks/useSiteImage';
 import { formatDate } from '@/src/lib/format';
 import { groupingWindow } from '@/src/lib/groupingWindow';
-import { useRouter } from '@/src/lib/router';
+import { Link, useRouter } from '@/src/lib/router';
 
-/** Explication du groupage, sans jargon logistique, avec compte à rebours réel. */
+/** Résumé essentiel du groupage sur l'accueil + visuel 3D (ou photo personnalisée en admin). */
 export function GroupingSection() {
   const { settings } = useSettings();
   const { displayed } = useGroupings();
   const { navigate } = useRouter();
-  // Même lecture des dates que partout ailleurs — voir lib/groupingWindow.
+  const photo = useSiteImage(IMAGE_GROUPAGE) ?? groupage3dPhoto;
   const fenetre = groupingWindow(displayed, settings);
-  const countdown = useCountdown(fenetre.target);
-  const avant = fenetre.phase === 'avant';
 
-  const cells = [
-    { value: countdown.days, label: countdown.days > 1 ? 'jours' : 'jour' },
-    { value: countdown.hours, label: 'heures' },
-    { value: countdown.minutes, label: 'minutes' },
-  ];
+  const dateResume = (() => {
+    if (fenetre.phase === 'avant' && fenetre.start) {
+      return `Ouverture le ${formatDate(fenetre.start)}${fenetre.end ? ` · clôture le ${formatDate(fenetre.end)}` : ''}.`;
+    }
+    if (fenetre.phase === 'ouvert') {
+      if (fenetre.end) {
+        return `Groupage ouvert${fenetre.start ? ` depuis le ${formatDate(fenetre.start)}` : ''} · clôture le ${formatDate(fenetre.end)}.`;
+      }
+      if (fenetre.start) {
+        return `Inscriptions ouvertes depuis le ${formatDate(fenetre.start)}.`;
+      }
+    }
+    if (fenetre.phase === 'termine' && fenetre.end) {
+      return `Dernier départ clôturé le ${formatDate(fenetre.end)}.`;
+    }
+    return 'Prochaine date annoncée dans la rubrique Groupages.';
+  })();
 
   return (
-    <section className="mt-24 bg-blush/40 py-16">
-      <div className="container-page grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+    <section className="mt-12 bg-blush/40 py-7 sm:py-9">
+      <div className="container-page grid items-center gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
         <Reveal>
           <p className="eyebrow">Le groupage, simplement</p>
-          <h2 className="mt-3 text-[30px] sm:text-[38px]">Plusieurs commandes, un seul voyage.</h2>
-          <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-graphite">
-            Nous rassemblons les commandes de plusieurs clientes et les faisons acheminer ensemble.
-            C'est ce qui permet de partager les frais, de suivre chaque colis et de vous donner un
-            montant clair en FCFA — au lieu de vous laisser gérer un achat international toute seule.
+          <h2 className="mt-1.5 text-[24px] leading-tight sm:text-[30px]">
+            Plusieurs commandes, un seul voyage.
+          </h2>
+          <p className="mt-2 max-w-md text-[14px] leading-relaxed text-graphite">
+            Vos paniers réunis dans un seul envoi, avec un total confirmé en FCFA avant paiement.
           </p>
 
-          <div className="mt-8 rounded-[--radius-lg] border border-line bg-white p-5">
-            {countdown.configured && !countdown.isPast ? (
-              <>
-                <p className="eyebrow">
-                  {avant ? 'Ouverture des inscriptions' : 'Clôture du prochain groupage'}
-                </p>
-                <div className="mt-3 flex items-end gap-5">
-                  {cells.map((cell) => (
-                    <div key={cell.label}>
-                      <span className="font-display text-[34px] leading-none tabular-nums">
-                        {String(cell.value).padStart(2, '0')}
-                      </span>
-                      <span className="mt-1 block text-[11px] uppercase tracking-[0.14em] text-stone">
-                        {cell.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-3 text-[13px] text-stone">
-                  {avant ? (
-                    <>
-                      Les inscriptions ouvrent le {formatDate(fenetre.start)}
-                      {fenetre.end ? ` et se ferment le ${formatDate(fenetre.end)}` : ''}. Vous
-                      pouvez déjà envoyer votre demande : elle est rattachée à ce départ.
-                    </>
-                  ) : (
-                    <>
-                      Toute demande reçue avant le {formatDate(fenetre.end)} part avec ce groupage.
-                      {fenetre.start
-                        ? ` Inscriptions ouvertes depuis le ${formatDate(fenetre.start)}.`
-                        : ''}
-                    </>
-                  )}
-                </p>
-              </>
-            ) : fenetre.phase === 'termine' ? (
-              <p className="text-[14px] text-graphite">
-                Le groupage du {formatDate(fenetre.end)} est clôturé. Les demandes reçues maintenant
-                sont intégrées au départ suivant, dont la date est annoncée sur WhatsApp.
-              </p>
-            ) : fenetre.phase === 'ouvert' && fenetre.start ? (
-              <p className="text-[14px] text-graphite">
-                Inscriptions ouvertes depuis le {formatDate(fenetre.start)}. La date de clôture est
-                annoncée sur WhatsApp dès qu'elle est fixée.
-              </p>
-            ) : (
-              <p className="text-[14px] text-graphite">
-                La date du prochain départ n'est pas encore fixée. Envoyez votre demande : elle sera
-                intégrée au groupage suivant et vous recevrez la date dès qu'elle est arrêtée.
-              </p>
-            )}
-          </div>
+          <p className="mt-3 text-[13.5px] font-medium text-ink">{dateResume}</p>
 
-          <Button className="mt-6" onClick={() => navigate('/shein')}>
-            Transmettre mon panier SHEIN
-          </Button>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button onClick={() => navigate('/shein')}>Transmettre mon panier SHEIN</Button>
+            <Link
+              to="/shein"
+              className="text-[13px] font-medium text-[#7E1E3C] underline-offset-4 hover:underline"
+            >
+              Dates &amp; places disponibles →
+            </Link>
+          </div>
         </Reveal>
 
-        <Reveal delay={100}>
-          {/* Un dessin qui dit ce que dit le texte, plutôt qu'une photo
-              d'ambiance qui ne montre pas le groupage. */}
-          <GroupingIllustration className="aspect-[4/3] w-full rounded-[--radius-xl]" />
+        <Reveal delay={80}>
+          <div className="card-3d overflow-hidden p-2 sm:p-2.5">
+            <div className="aspect-[4/3] w-full overflow-hidden rounded-[20px] bg-cream">
+              <img
+                src={photo}
+                alt="Illustration 3D des colis et commandes groupées AFAURA"
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                className="size-full object-cover"
+              />
+            </div>
+          </div>
         </Reveal>
       </div>
     </section>

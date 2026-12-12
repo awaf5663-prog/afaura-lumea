@@ -16,6 +16,9 @@ interface Props {
 
 export function CartLine({ item, product, onQuantity, onRemove, onOptions, compact }: Props) {
   const options = Object.entries(item.options);
+  const cond = item.options['Conditionnement'] ?? '';
+  const lotMatch = /^Lot de (\d+) pièces/.exec(cond);
+  const minQty = lotMatch ? Math.max(1, Number(lotMatch[1])) : 1;
 
   return (
     <div className="flex gap-3 py-4">
@@ -66,7 +69,7 @@ export function CartLine({ item, product, onQuantity, onRemove, onOptions, compa
           <QuantityStepper
             value={item.quantity}
             onChange={onQuantity}
-            min={1}
+            min={minQty}
             max={product?.stock ?? 99}
             size="sm"
             label={item.name}

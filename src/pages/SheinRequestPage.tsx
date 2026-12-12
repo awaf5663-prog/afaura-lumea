@@ -36,6 +36,8 @@ import { useSeo } from '@/src/lib/seo';
 import { STORAGE_KEYS, readJson, writeJson } from '@/src/lib/storage';
 import { buildSheinMessage } from '@/src/lib/whatsapp';
 import { openWhatsapp } from '@/src/lib/whatsappHandoff';
+import { DEFAULT_PRICING } from '@/src/config/pricing';
+import { SERVICES_ET } from '@/src/config/site';
 import { db } from '@/src/services';
 import type { SheinItem } from '@/src/types';
 
@@ -64,7 +66,7 @@ function priceLabel(amount: number | null, currency: string): string {
 }
 
 export function SheinRequestPage() {
-  const { navigate } = useRouter();
+  const { navigate, search } = useRouter();
   const { notify } = useToast();
   const { settings } = useSettings();
   const whatsapp = useWhatsapp();
@@ -74,12 +76,18 @@ export function SheinRequestPage() {
   const currencies = useMemo(() => Object.keys(pricing?.conversionRates ?? { XOF: 1 }), [pricing]);
   const defaultCurrency = pricing?.defaultCurrency ?? 'XOF';
 
-  const [platform, setPlatform] = useState<'shein' | 'alibaba' | 'temu' | 'mixed'>('shein');
+  const paramPlateforme = search.get('plateforme');
+  const [platform, setPlatform] = useState<'shein' | 'alibaba' | 'temu' | 'mixed'>(() =>
+    paramPlateforme === 'alibaba' || paramPlateforme === 'temu' || paramPlateforme === 'mixed'
+      ? paramPlateforme
+      : 'shein',
+  );
   const [alibabaTransitMode, setAlibabaTransitMode] = useState<'express_avion' | 'fret_maritime'>('express_avion');
   const [usdAmount, setUsdAmount] = useState('');
   const [city, setCity] = useState('Saint-Louis');
 
-  const usdRate = settings?.sheinUsdRate || 650;
+  const usdRate =
+    settings?.pricing?.conversionRates?.USD || DEFAULT_PRICING.conversionRates.USD || 550;
 
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
@@ -94,9 +102,11 @@ export function SheinRequestPage() {
   /* Dernière relecture : voir components/order/ConfirmerEnvoi. */
   const [relecture, setRelecture] = useState(false);
 
+  const platformName = platform === 'mixed' ? 'Multi-boutiques' : platform.toUpperCase();
+
   useSeo({
-    title: 'Transmettre mon panier SHEIN',
-    description: 'Envoyez-nous vos articles SHEIN : lien, taille, couleur, quantité et prix affiché.',
+    title: `Transmettre mon panier ${SERVICES_ET}`,
+    description: `Envoyez-nous vos articles ${SERVICES_ET} : lien, taille, couleur, quantité et prix affiché.`,
   });
 
   // Les réglages arrivent de façon asynchrone : on aligne devise et livraison dessus.
@@ -208,35 +218,35 @@ export function SheinRequestPage() {
     try {
       const noteParts = [
         note.trim(),
-        `Ville de livraison : ${city}`,
-      platform === 'alibaba' || platform === 'mixed'
-        ? `Acheminement Alibaba : ${
-            alibabaTransitMode === 'express_avion'
-              ? 'Fret Express Avion (15-20j)'
-              : 'Fret Maritime Bateau (2-3 mois max)'
-          } (Transit géré par AFAURA)`
-        : '',
-      usdAmount
-        ? `Panier déclaré : ${usdAmount} $ USD (~${Math.round(
-            parseFloat(usdAmount) * usdRate,
-          ).toLocaleString('fr-FR')} FCFA à 1$ = ${usdRate} F)`
-        : '',
-    ].filter(Boolean);
+        platform === 'alibaba' || platform === 'mixed'
+          ? `Acheminement Alibaba : ${
+              alibabaTransitMode === 'express_avion'
+                ? 'Fret Express Avion (15-20j)'
+                : 'Fret Maritime Bateau (2-3 mois max)'
+            } (Transit géré par AFAURA)`
+          : '',
+        usdAmount
+          ? `Panier déclaré : ${usdAmount} $ USD (~${Math.round(
+              parseFloat(usdAmount) * usdRate,
+            ).toLocaleString('fr-FR')} FCFA à 1$ = ${usdRate} F)`
+          : '',
+      ].filter(Boolean);
 
-    const request = await db.createSheinRequest({
-      customerName,
-      phone,
-      note: noteParts.join(' · '),
-      deliveryOptionId,
-      isStudent,
-      promoCode,
-      platform,
-      alibabaTransitMode:
-        platform === 'alibaba' || platform === 'mixed' ? alibabaTransitMode : undefined,
-      currencyAmount: usdAmount ? parseFloat(usdAmount) : null,
-      usdRateApplied: usdRate,
-      items: items.filter((item) => item.productUrl.trim() || item.reference.trim()),
-    });
+      const request = await db.createSheinRequest({
+        customerName,
+        phone,
+        city,
+        note: noteParts.join(' · '),
+        deliveryOptionId,
+        isStudent,
+        promoCode,
+        platform,
+        alibabaTransitMode:
+          platform === 'alibaba' || platform === 'mixed' ? alibabaTransitMode : undefined,
+        currencyAmount: usdAmount ? parseFloat(usdAmount) : null,
+        usdRateApplied: usdRate,
+        items: items.filter((item) => item.productUrl.trim() || item.reference.trim()),
+      });
 
     const mine = readJson<Array<{ requestNumber: string; phone: string }>>(STORAGE_KEYS.myShein, []);
     writeJson(STORAGE_KEYS.myShein, [
@@ -560,7 +570,9 @@ const recapitulatif: LigneRecap[] = [
 
                     <div className="mt-4">
                       <FormRow>
-                        <Label htmlFor={`url-${index}`}>Lien du produit SHEIN</Label>
+                        <Label htmlFor={`url-${index}`}>
+                          {platform === 'mixed' ? 'Lien du produit' : `Lien du produit ${platformName}`}
+                        </Label>
                         <Input
                           id={`url-${index}`}
                           type="url"
@@ -587,7 +599,7 @@ const recapitulatif: LigneRecap[] = [
                         </FormRow>
                         <FormRow>
                           <Label htmlFor={`price-${index}`} hint="tel qu'affiché">
-                            Prix sur SHEIN
+                            {platform === 'mixed' ? 'Prix sur la boutique' : `Prix sur ${platformName}`}
                           </Label>
                           <div className="flex gap-2">
                             <Input
@@ -845,7 +857,7 @@ const recapitulatif: LigneRecap[] = [
         busy={submitting}
         lignes={recapitulatif}
         action="Oui, envoyer ma demande"
-        rappel="Vérifiez les tailles saisies : elles varient beaucoup d'un article SHEIN à l'autre, et un article commandé ne s'échange pas. Le guide des mesures est sur la page, au-dessus du bouton d'envoi."
+        rappel="Vérifiez les tailles saisies : elles varient d'un article à l'autre, et un article commandé ne s'échange pas. Le guide des mesures est sur la page, au-dessus du bouton d'envoi."
       />
     </form>
   );

@@ -365,6 +365,9 @@ export const toProduct = (r: Row): Product => ({
   // garde alors simplement son prix unique.
   optionPrices:
     r.option_prices && typeof r.option_prices === 'object' ? r.option_prices : undefined,
+  wholesaleLot:
+    r.wholesale_lot && typeof r.wholesale_lot === 'object' ? r.wholesale_lot : null,
+  priceDizaine: typeof r.price_dizaine === 'number' ? r.price_dizaine : null,
   measurements: Array.isArray(r.measurements) ? r.measurements : [],
   createdAt: r.created_at,
 });
@@ -391,6 +394,8 @@ export const fromProduct = (p: Product): Row => ({
   ready_to_ship: p.readyToShip ?? false,
   color_chart_id: p.colorChartId ?? null,
   option_prices: p.optionPrices ?? {},
+  price_dizaine: p.priceDizaine ?? null,
+  wholesale_lot: p.wholesaleLot ?? null,
   measurements: p.measurements ?? [],
 });
 
@@ -569,6 +574,17 @@ export const toShein = (r: Row): SheinRequest => ({
   deliveryOptionId: r.delivery_option_id ?? '',
   isStudent: r.is_student ?? false,
   promoCode: r.promo_code ?? '',
+  platform:
+    r.platform === 'shein' || r.platform === 'alibaba' || r.platform === 'temu' || r.platform === 'mixed'
+      ? r.platform
+      : undefined,
+  alibabaTransitMode:
+    r.alibaba_transit_mode === 'express_avion' || r.alibaba_transit_mode === 'fret_maritime'
+      ? r.alibaba_transit_mode
+      : undefined,
+  currencyAmount: typeof r.currency_amount === 'number' ? r.currency_amount : null,
+  usdRateApplied: typeof r.usd_rate_applied === 'number' ? r.usd_rate_applied : undefined,
+  city: r.city ?? undefined,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
   deletedAt: r.deleted_at ?? null,
@@ -739,6 +755,15 @@ export const supabaseAdapter: DataSource = {
       rest<Row[]>(
         'products?select=' + colonnes.join(',') + '&order=created_at.desc',
       );
+    const supplementaires = ['price_dizaine', 'wholesale_lot'];
+    const demanderAvecOptions = async (colonnes: string[]): Promise<Row[]> => {
+      try {
+        return await demander([...colonnes, ...supplementaires]);
+      } catch (erreur) {
+        if (!colonneAbsente(erreur, ...supplementaires)) throw erreur;
+        return demander(colonnes);
+      }
+    };
 
     let rows: Row[];
     try {
@@ -747,7 +772,7 @@ export const supabaseAdapter: DataSource = {
        * base. C'est le seul que la grille affiche : demander les autres
        * ferait voyager quatre images pour une fiche qui en montre une.
        */
-      rows = await demander([...communes, 'thumbnail', 'images_count']);
+      rows = await demanderAvecOptions([...communes, 'thumbnail', 'images_count']);
     } catch (erreur) {
       /*
        * Colonnes absentes tant que la mise à jour SQL n'est pas passée :
@@ -762,10 +787,10 @@ export const supabaseAdapter: DataSource = {
       if (!colonneAbsente(erreur, 'thumbnail', 'thumbnails', 'images_count')) throw erreur;
       // Mise à jour 30 pas encore passée : on retente avec la 29, puis sans rien.
       try {
-        rows = await demander([...communes, 'thumbnails', 'images_count']);
+        rows = await demanderAvecOptions([...communes, 'thumbnails', 'images_count']);
       } catch (secondeErreur) {
         if (!colonneAbsente(secondeErreur, 'thumbnails', 'images_count')) throw secondeErreur;
-        return (await demander([...communes, 'images'])).map(toProduct);
+        return (await demanderAvecOptions([...communes, 'images'])).map(toProduct);
       }
     }
 
@@ -856,6 +881,8 @@ export const supabaseAdapter: DataSource = {
     const rows = await enregistrerSansColonnesAbsentes(envoyer, corps, [
       { colonne: 'measurements', etiquette: 'les mesures de la pièce' },
       { colonne: 'option_prices', etiquette: 'les prix par option' },
+      { colonne: 'price_dizaine', etiquette: 'le prix gros dizaine' },
+      { colonne: 'wholesale_lot', etiquette: 'le prix gros douzaine' },
       { colonne: 'ready_to_ship', etiquette: 'la disponibilité immédiate' },
       { colonne: 'thumbnails', etiquette: 'les aperçus des photos' },
     ]);
@@ -981,10 +1008,15 @@ export const supabaseAdapter: DataSource = {
     if (patch.note !== undefined) body.note = patch.note;
     if (patch.customerName !== undefined) body.customer_name = patch.customerName;
     if (patch.phone !== undefined) body.phone = normalizePhone(patch.phone);
-    const rows = await rest<Row[]>(`shein_requests?id=eq.${id}&select=${SHEIN_SELECT}`, {
-      method: 'PATCH',
-      body: JSON.stringify(body),
-    });
+    if (patch.city !== undefined) body.city = patch.city;
+    const envoyer = (corps: Row) =>
+      rest<Row[]>(`shein_requests?id=eq.${id}&select=${SHEIN_SELECT}`, {
+        method: 'PATCH',
+        body: JSON.stringify(corps),
+      });
+    const rows = await enregistrerSansColonnesAbsentes(envoyer, body, [
+      { colonne: 'city', etiquette: 'la ville de livraison' },
+    ]);
     return toShein(rows[0]);
   },
 

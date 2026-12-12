@@ -6,6 +6,7 @@ import { useCart } from '@/src/hooks/useCart';
 import { useProducts } from '@/src/hooks/useProducts';
 import { useSettings } from '@/src/hooks/useSettings';
 import { CATEGORIES } from '@/src/data/seed';
+import { SERVICES_ET } from '@/src/config/site';
 import { offreDuPanier, prochainPalier, remiseDuPack } from '@/src/lib/pricing/packVoiles';
 import { formatFcfa, listeLisible } from '@/src/lib/format';
 import { fraisBoutique, nombreArticlesFactures, rayonsSansFrais } from '@/src/lib/pricing/storeFee';
@@ -66,12 +67,12 @@ export function CartPage() {
         <EmptyState
           icon={<ShoppingBag className="size-8" strokeWidth={1.2} />}
           title="Votre panier est vide"
-          description="Ajoutez des pièces depuis la boutique, ou envoyez-nous votre sélection SHEIN."
+          description={`Ajoutez des pièces depuis la boutique, ou envoyez-nous votre sélection ${SERVICES_ET}.`}
           action={
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button onClick={() => navigate('/boutique')}>Découvrir la boutique</Button>
               <Button variant="secondary" onClick={() => navigate('/shein')}>
-                Commander sur SHEIN
+                Groupages {SERVICES_ET}
               </Button>
             </div>
           }

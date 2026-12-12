@@ -23,12 +23,13 @@ const NOMS: Record<string, string> = {
   '/boutique': 'Boutique',
   '/panier': 'Panier',
   '/commander': 'Commander',
-  '/shein': 'Groupage SHEIN',
-  '/shein/demande': 'Demande SHEIN',
+  '/shein': 'Groupages',
+  '/shein/demande': 'Demande de groupage',
   '/comment-ca-marche': 'Comment ça marche',
   '/suivi': 'Suivi de commande',
   '/faq': 'Questions fréquentes',
   '/guide-des-tailles': 'Guide des tailles',
+  '/a-propos': 'À propos',
 };
 
 function nommer(path: string): string {

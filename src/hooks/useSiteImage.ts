@@ -20,25 +20,50 @@ import { db } from '@/src/services';
  * deux appels pour la même image.
  */
 const enCours = new Map<string, Promise<string | null>>();
+const cache = new Map<string, string | null>();
+const ecouteurs = new Map<string, Set<(valeur: string | null) => void>>();
 
 const demander = (cle: string): Promise<string | null> => {
+  if (cache.has(cle)) return Promise.resolve(cache.get(cle) ?? null);
   const dejaDemande = enCours.get(cle);
   if (dejaDemande) return dejaDemande;
-  const promesse = db.getSiteImage(cle).catch(() => null);
+  const promesse = db
+    .getSiteImage(cle)
+    .then((valeur) => {
+      cache.set(cle, valeur);
+      return valeur;
+    })
+    .catch(() => null);
   enCours.set(cle, promesse);
   return promesse;
 };
 
+/** Met à jour le cache et prévient tous les composants qui affichent cette image. */
+export function majSiteImage(cle: string, valeur: string | null): void {
+  cache.set(cle, valeur);
+  enCours.set(cle, Promise.resolve(valeur));
+  ecouteurs.get(cle)?.forEach((cb) => cb(valeur));
+}
+
 export function useSiteImage(cle: string): string | null {
-  const [image, setImage] = useState<string | null>(null);
+  const [image, setImage] = useState<string | null>(() => cache.get(cle) ?? null);
 
   useEffect(() => {
     let vivant = true;
+    const set = ecouteurs.get(cle) ?? new Set<(valeur: string | null) => void>();
+    const onUpdate = (valeur: string | null) => {
+      if (vivant) setImage(valeur);
+    };
+    set.add(onUpdate);
+    ecouteurs.set(cle, set);
+
     demander(cle).then((valeur) => {
       if (vivant) setImage(valeur);
     });
+
     return () => {
       vivant = false;
+      set.delete(onUpdate);
     };
   }, [cle]);
 
@@ -55,3 +80,8 @@ export function useSiteImage(cle: string): string | null {
 export const IMAGE_ACCUEIL = 'accueil';
 export const IMAGE_LOGO = 'logo';
 export const IMAGE_HISTOIRE = 'histoire';
+export const IMAGE_GROUPAGE = 'groupage';
+export const IMAGE_INSTA_1 = 'insta_1';
+export const IMAGE_INSTA_2 = 'insta_2';
+export const IMAGE_INSTA_3 = 'insta_3';
+export const IMAGE_INSTA_4 = 'insta_4';

@@ -312,6 +312,8 @@ export interface SheinRequest {
   currencyAmount?: number | null;
   /** Taux de conversion USD appliqué. */
   usdRateApplied?: number;
+  /** Ville de livraison déclarée lors de la demande. */
+  city?: string;
   createdAt: string;
   updatedAt: string;
   /**

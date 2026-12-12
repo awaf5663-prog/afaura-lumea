@@ -151,6 +151,26 @@ export const DEFAULT_PRICING: PricingConfig = {
       note: '',
       active: false,
     },
+    {
+      id: '1688-avion',
+      service: '1688',
+      label: '1688.com Fret Avion',
+      delay: '15 à 20 jours ouvrés',
+      perKilo: null,
+      flatFee: null,
+      note: 'Achat direct fournisseur Chine & expédition rapide.',
+      active: true,
+    },
+    {
+      id: '1688-maritime',
+      service: '1688',
+      label: '1688.com Fret Maritime',
+      delay: '2 à 3 mois maximum',
+      perKilo: null,
+      flatFee: null,
+      note: 'Solution économique pour gros cartons & stocks usine.',
+      active: true,
+    },
   ],
 
   /**

@@ -116,7 +116,7 @@ export const SITE_URL: string = reglage(
  *  L'ordre est celui de l'ancienneté dans la boutique : il décide de
  *  l'affichage partout.
  */
-export const SERVICES: readonly string[] = ['SHEIN', 'ALIBABA', 'TEMU'];
+export const SERVICES: readonly string[] = ['SHEIN', 'ALIBABA', 'TEMU', '1688'];
 
 /** « SHEIN, ALIBABA & TEMU » — pour un titre ou une phrase. */
 export const SERVICES_ET: string =

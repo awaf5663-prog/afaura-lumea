@@ -93,7 +93,7 @@ export function buildOrderMessage(order: Order): string {
 }
 
 export function buildSheinMessage(request: SheinRequest): string {
-  const isAlibaba = request.platform === 'alibaba';
+  const isAlibaba = request.platform === 'alibaba' || request.platform === '1688';
   const isMixed = request.platform === 'mixed';
   const platformLabel = isMixed
     ? 'Plusieurs boutiques'
@@ -112,7 +112,7 @@ export function buildSheinMessage(request: SheinRequest): string {
       request.alibabaTransitMode === 'express_avion'
         ? 'Fret Express Avion (15 à 20 jours)'
         : 'Fret Maritime Bateau (2 à 3 mois max - idéal gros volumes)';
-    lines.push(`Acheminement Alibaba : ${transit}`);
+    lines.push(`Acheminement ${request.platform === '1688' ? '1688' : 'Alibaba'} : ${transit}`);
     lines.push(`Transit : Prise en charge intégrale par AFAURA (sans transitaire externe)`);
   }
 

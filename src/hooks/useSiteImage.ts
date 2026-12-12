@@ -78,6 +78,7 @@ export function useSiteImage(cle: string): string | null {
  * demande jamais. D'où la constante.
  */
 export const IMAGE_ACCUEIL = 'accueil';
+export const IMAGE_SERVICES = 'services';
 export const IMAGE_LOGO = 'logo';
 export const IMAGE_HISTOIRE = 'histoire';
 export const IMAGE_GROUPAGE = 'groupage';

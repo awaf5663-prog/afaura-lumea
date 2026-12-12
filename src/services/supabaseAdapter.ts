@@ -575,7 +575,11 @@ export const toShein = (r: Row): SheinRequest => ({
   isStudent: r.is_student ?? false,
   promoCode: r.promo_code ?? '',
   platform:
-    r.platform === 'shein' || r.platform === 'alibaba' || r.platform === 'temu' || r.platform === 'mixed'
+    r.platform === 'shein' ||
+    r.platform === 'alibaba' ||
+    r.platform === 'temu' ||
+    r.platform === '1688' ||
+    r.platform === 'mixed'
       ? r.platform
       : undefined,
   alibabaTransitMode:

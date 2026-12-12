@@ -32,6 +32,7 @@ const PLATFORM_LABEL: Record<NonNullable<SheinRequest['platform']>, string> = {
   shein: 'SHEIN',
   alibaba: 'ALIBABA',
   temu: 'TEMU',
+  '1688': '1688',
   mixed: 'Multi-boutiques',
 };
 

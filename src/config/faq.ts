@@ -112,4 +112,11 @@ export const FAQ_PAR_DEFAUT: FaqQuestion[] = [
     active: true,
     category: 'La boutique',
   },
+  {
+    id: 'faq-15',
+    question: 'De quelles informations avez-vous besoin pour valider mon panier ?',
+    answer: 'Cinq informations simples par article : 1) le lien de l’article (ou le bouton « Partager » depuis SHEIN, Alibaba, TEMU ou 1688), 2) la taille, variante et couleur exactes, 3) la quantité souhaitée (à l’unité ou en gros), 4) le prix affiché sur l’application (FCFA, USD $ ou EUR €), et 5) une capture d’écran de votre panier si c’est plus simple pour vous.',
+    active: true,
+    category: 'SHEIN & ALIBABA',
+  },
 ];

@@ -33,7 +33,8 @@ export function GroupingSection() {
             Plusieurs commandes, un seul voyage.
           </h2>
           <p className="mt-2 max-w-md text-[14px] leading-relaxed text-graphite">
-            Vos paniers réunis dans un seul envoi, avec un total confirmé en FCFA avant paiement.
+            Le groupage réunit vos commandes de services (SHEIN, Alibaba, TEMU, 1688) et vos pièces
+            sur commande dans un seul voyage, avec total confirmé en FCFA avant paiement.
           </p>
 
           {/* Bannière de statut coordonnée avec l'Admin */}
@@ -89,13 +90,13 @@ export function GroupingSection() {
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button onClick={() => navigate('/shein')}>
-              {estOuvert ? 'Envoyer mon panier vite →' : 'Transmettre mon panier SHEIN'}
+              {estOuvert ? 'Envoyer mon panier vite →' : 'Accéder aux services groupés'}
             </Button>
             <Link
               to="/shein"
               className="text-[13px] font-medium text-[#7E1E3C] underline-offset-4 hover:underline"
             >
-              Dates &amp; places disponibles →
+              Voir les 4 plateformes &amp; places →
             </Link>
           </div>
         </Reveal>

@@ -19,6 +19,7 @@ import {
   IMAGE_GROUPAGE,
   IMAGE_HISTOIRE,
   IMAGE_LOGO,
+  IMAGE_SERVICES,
 } from '@/src/hooks/useSiteImage';
 import { normalizePhone } from '@/src/lib/format';
 import { lienSur } from '@/src/lib/paiement';
@@ -385,6 +386,35 @@ export function AdminSettings() {
               />
               <p className="absolute inset-x-0 bottom-0 p-3 font-serif text-[15px] text-white drop-shadow">
                 Bienvenue sur l'Espace AFAURA
+              </p>
+            </div>
+          )}
+        />
+      </CarteRepliable>
+
+      <CarteRepliable
+        titre="Photo d'arrière-plan de l'espace Services"
+        resume="Derrière « Tu choisis sur SHEIN, ALIBABA, TEMU ou 1688… »"
+      >
+        <ImageSiteEditor
+          cle={IMAGE_SERVICES}
+          rogner={false}
+          explication="S'affiche derrière le grand cadre d'entrée de la page Services, avec une légère atténuation pour garder le texte lisible. Sans photo, un dégradé coloré irisé s'affiche automatiquement."
+          intituleVide="Choisir une photo"
+          intitulePlein="Changer la photo"
+          apercu={(image) => (
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[--radius-md] border border-line bg-cream">
+              <img
+                src={image}
+                alt="Arrière-plan de l'espace Services"
+                className="size-full object-cover object-center brightness-[0.76] contrast-[1.03]"
+              />
+              <div
+                aria-hidden
+                className="absolute inset-0 bg-[linear-gradient(to_right,rgba(32,7,16,0.82)_0%,rgba(32,7,16,0.56)_50%,rgba(32,7,16,0.34)_100%)]"
+              />
+              <p className="absolute inset-x-0 bottom-0 p-3 font-serif text-[15px] text-white drop-shadow">
+                Tu choisis. Nous, on s'occupe de TOUT.
               </p>
             </div>
           )}

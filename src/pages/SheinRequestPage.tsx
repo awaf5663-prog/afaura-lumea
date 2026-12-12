@@ -77,8 +77,11 @@ export function SheinRequestPage() {
   const defaultCurrency = pricing?.defaultCurrency ?? 'XOF';
 
   const paramPlateforme = search.get('plateforme');
-  const [platform, setPlatform] = useState<'shein' | 'alibaba' | 'temu' | 'mixed'>(() =>
-    paramPlateforme === 'alibaba' || paramPlateforme === 'temu' || paramPlateforme === 'mixed'
+  const [platform, setPlatform] = useState<'shein' | 'alibaba' | 'temu' | '1688' | 'mixed'>(() =>
+    paramPlateforme === 'alibaba' ||
+    paramPlateforme === 'temu' ||
+    paramPlateforme === '1688' ||
+    paramPlateforme === 'mixed'
       ? paramPlateforme
       : 'shein',
   );
@@ -218,8 +221,8 @@ export function SheinRequestPage() {
     try {
       const noteParts = [
         note.trim(),
-        platform === 'alibaba' || platform === 'mixed'
-          ? `Acheminement Alibaba : ${
+        platform === 'alibaba' || platform === '1688' || platform === 'mixed'
+          ? `Acheminement ${platform === '1688' ? '1688' : 'Alibaba'} : ${
               alibabaTransitMode === 'express_avion'
                 ? 'Fret Express Avion (15-20j)'
                 : 'Fret Maritime Bateau (2-3 mois max)'
@@ -242,7 +245,9 @@ export function SheinRequestPage() {
         promoCode,
         platform,
         alibabaTransitMode:
-          platform === 'alibaba' || platform === 'mixed' ? alibabaTransitMode : undefined,
+          platform === 'alibaba' || platform === '1688' || platform === 'mixed'
+            ? alibabaTransitMode
+            : undefined,
         currencyAmount: usdAmount ? parseFloat(usdAmount) : null,
         usdRateApplied: usdRate,
         items: items.filter((item) => item.productUrl.trim() || item.reference.trim()),
@@ -332,7 +337,7 @@ const recapitulatif: LigneRecap[] = [
                 le fret sans transitaire tiers.
               </p>
 
-              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
                 <button
                   type="button"
                   onClick={() => setPlatform('shein')}
@@ -346,7 +351,7 @@ const recapitulatif: LigneRecap[] = [
                     <span className="font-semibold text-[14px] text-ink">SHEIN</span>
                     {platform === 'shein' && <Check className="size-4 text-brand" />}
                   </div>
-                  <span className="mt-1 text-[11.5px] text-stone">Délai rapide ~15 jours max</span>
+                  <span className="mt-1 text-[11.5px] text-stone">Délai ~15 jours max</span>
                 </button>
 
                 <button
@@ -362,16 +367,9 @@ const recapitulatif: LigneRecap[] = [
                     <span className="font-semibold text-[14px] text-[#c94d00]">ALIBABA</span>
                     {platform === 'alibaba' && <Check className="size-4 text-[#c94d00]" />}
                   </div>
-                  <span className="mt-1 text-[11.5px] text-stone">Grossiste & lots usine</span>
+                  <span className="mt-1 text-[11.5px] text-stone">Grossiste &amp; lots</span>
                 </button>
 
-                {/*
-                  TEMU. Aucun délai n'est annoncé ici : la boutique en
-                  valide les paniers, mais le temps d'acheminement n'est
-                  pas encore arrêté. Mieux vaut le confirmer sur WhatsApp
-                  que d'afficher un chiffre inventé que la commande ne
-                  tiendrait pas.
-                */}
                 <button
                   type="button"
                   onClick={() => setPlatform('temu')}
@@ -385,7 +383,23 @@ const recapitulatif: LigneRecap[] = [
                     <span className="font-semibold text-[14px] text-[#c94d00]">TEMU</span>
                     {platform === 'temu' && <Check className="size-4 text-[#c94d00]" />}
                   </div>
-                  <span className="mt-1 text-[11.5px] text-stone">Délai confirmé sur WhatsApp</span>
+                  <span className="mt-1 text-[11.5px] text-stone">Confirmé WhatsApp</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPlatform('1688')}
+                  className={`press flex flex-col items-start rounded-[--radius-md] border p-3 text-left transition ${
+                    platform === '1688'
+                      ? 'border-[#EE3D00] bg-orange-50/60 shadow-xs ring-2 ring-[#EE3D00]/20'
+                      : 'border-line bg-white/70 hover:bg-white'
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between">
+                    <span className="font-semibold text-[14px] text-[#EE3D00]">1688.com</span>
+                    {platform === '1688' && <Check className="size-4 text-[#EE3D00]" />}
+                  </div>
+                  <span className="mt-1 text-[11.5px] text-stone">Fournisseurs Chine</span>
                 </button>
 
                 <button
@@ -398,19 +412,21 @@ const recapitulatif: LigneRecap[] = [
                   }`}
                 >
                   <div className="flex w-full items-center justify-between">
-                    <span className="font-semibold text-[14px] text-mauve">Plusieurs boutiques</span>
+                    <span className="font-semibold text-[14px] text-mauve">Multi-boutiques</span>
                     {platform === 'mixed' && <Check className="size-4 text-mauve" />}
                   </div>
-                  <span className="mt-1 text-[11.5px] text-stone">Articles de deux boutiques ou plus</span>
+                  <span className="mt-1 text-[11.5px] text-stone">Plusieurs sites</span>
                 </button>
               </div>
 
-              {/* Options spécifiques Alibaba si concerné */}
-              {(platform === 'alibaba' || platform === 'mixed') && (
+              {/* Options spécifiques Alibaba / 1688 si concerné */}
+              {(platform === 'alibaba' || platform === '1688' || platform === 'mixed') && (
                 <div className="mt-4 rounded-[--radius-md] border border-orange-200 bg-white/95 p-4">
                   <div className="flex items-center gap-2 text-[13px] font-medium text-[#c94d00]">
                     <Plane className="size-4" />
-                    <span>Mode d'acheminement Groupage ALIBABA</span>
+                    <span>
+                      Mode d'acheminement Groupage {platform === '1688' ? '1688.com' : 'ALIBABA'}
+                    </span>
                   </div>
                   <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <button

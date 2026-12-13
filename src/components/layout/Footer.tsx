@@ -3,14 +3,12 @@ import { useState, type ReactNode } from 'react';
 import { IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import logoLivre from '@/src/assets/brand/logo-afaura.webp';
 import { PinterestIcon } from '@/src/components/ui/PinterestIcon';
-import { TikTokIcon } from '@/src/components/ui/TikTokIcon';
 import {
   BRAND,
   CONTACT_EMAIL,
   INSTAGRAM_HANDLE,
   PINTEREST_URL,
   SERVICES_ET,
-  TIKTOK_HANDLE,
 } from '@/src/config/site';
 import { useSettings, useWhatsapp } from '@/src/hooks/useSettings';
 import { prettyPhone } from '@/src/lib/format';
@@ -122,18 +120,6 @@ export function Footer() {
               >
                 <Instagram className="size-4 text-[#7E1E3C]" strokeWidth={1.8} />
                 <span>@{INSTAGRAM_HANDLE}</span>
-              </a>
-            )}
-            {TIKTOK_HANDLE && (
-              <a
-                href={`https://www.tiktok.com/@${TIKTOK_HANDLE}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`TikTok @${TIKTOK_HANDLE}`}
-                className="press inline-flex h-9 items-center gap-1.5 rounded-full border border-[#F4C7D3]/80 bg-[#FAF3F4] px-3.5 text-xs font-medium text-[#3D1220] transition-colors hover:border-[#E296A9] hover:bg-[#FCE8EE]"
-              >
-                <TikTokIcon className="size-4 text-[#581127]" />
-                <span>TikTok</span>
               </a>
             )}
             {PINTEREST_URL && (

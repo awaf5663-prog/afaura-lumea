@@ -160,38 +160,41 @@ export function ShopPage() {
 
   return (
     <div className="container-page pt-5 pb-4 sm:pt-7 sm:pb-6">
-      {/* Bannière éditoriale du catalogue */}
-      <section className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-5 text-white sm:rounded-[34px] sm:p-8 lg:p-9">
+      {/* Bannière éditoriale du catalogue : mélange rose crème, rose clair et rose foncé */}
+      <section className="relative isolate overflow-hidden rounded-[26px] border border-[#F4C7D3] bg-[linear-gradient(128deg,#FFF8FA_0%,#FCE8EE_38%,#F2B8C9_72%,#7E1E3C_100%)] p-5 text-[#2D0D18] shadow-[0_24px_54px_-22px_rgba(126,30,60,0.28),inset_0_1px_0_rgba(255,255,255,0.92)] sm:rounded-[34px] sm:p-8 lg:p-9">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-14 -top-16 -z-10 size-60 rounded-full bg-rose-300/20 blur-3xl"
+          className="pointer-events-none absolute -right-14 -top-16 -z-10 size-60 rounded-full bg-[#FCE8EE]/45 blur-3xl"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-16 left-10 -z-10 size-56 rounded-full bg-amber-300/15 blur-3xl"
+          className="pointer-events-none absolute -bottom-16 left-10 -z-10 size-56 rounded-full bg-white/60 blur-3xl"
         />
 
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FCE8EE]">
-              <Sparkles className="size-3.5 text-[#F4C7D3]" />
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7E1E3C]">
+              <Sparkles className="size-3.5 text-[#9E2E51]" />
               Catalogue · Afaura Luméa
             </p>
-            <h1 className="mt-2 text-balance font-serif text-[30px] leading-[1.08] text-white sm:text-[42px]">
+            <h1 className="mt-2 text-balance font-serif text-[30px] leading-[1.08] text-[#3D1220] sm:text-[42px]">
               Notre sélection
             </h1>
-            <p className="mt-2.5 max-w-xl text-[14px] leading-relaxed text-[#FCE8EE]/90 sm:text-[15px]">
+            <p className="mt-2.5 max-w-xl text-[14px] leading-relaxed text-[#541225] sm:text-[15px]">
               Voiles choisis, abayas, parfums, beauté et accessoires — sur commande ou{' '}
-              <strong className="font-semibold text-white">en stock à Saint-Louis</strong> pour remise
+              <strong className="font-semibold text-[#3D1220]">en stock à Saint-Louis</strong> pour remise
               immédiate.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-[12.5px] text-[#FCE8EE]">
-            <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 font-medium tabular-nums backdrop-blur-xs" aria-live="polite">
+          <div className="flex flex-wrap items-center gap-2.5 text-[12.5px]">
+            <span
+              className="rounded-full border border-[#F4C7D3] bg-white/90 px-3.5 py-1.5 font-semibold text-[#581127] tabular-nums shadow-xs backdrop-blur-xs"
+              aria-live="polite"
+            >
               {loading ? 'Chargement…' : `${filtered.length} article${filtered.length > 1 ? 's' : ''}`}
             </span>
-            <span className="text-[#F4C7D3]">
+            <span className="rounded-full border border-white/30 bg-[#581127]/90 px-3.5 py-1.5 font-medium text-[#FCE8EE] shadow-xs">
               Saint-Louis · Dakar · Thiès · Louga
             </span>
           </div>

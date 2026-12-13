@@ -87,13 +87,15 @@ export function AboutPage() {
     <div className="pt-8">
       <section className="container-page">
         <p className="eyebrow">La marque</p>
-        <h1 className="mt-3 max-w-3xl text-[36px] leading-[1.07] sm:text-[50px]">
-          Une marque qui commence petit, mais qui pense grand.
+        <h1 className="mt-3 max-w-3xl text-[34px] leading-[1.09] sm:text-[48px]">
+          Comment est née Afaura Luméa.
         </h1>
         <p className="mt-5 max-w-2xl text-[15.5px] leading-relaxed text-graphite">
-          Afaura Luméa est née d’une idée simple : rendre l’achat en ligne plus facile, plus
-          accessible et plus fiable, ici, au Sénégal. Pas seulement vendre — accompagner, depuis
-          le moment où vous repérez une pièce jusqu’à celui où vous l’avez entre les mains.
+          Au départ, je commandais sur SHEIN en passant par des intermédiaires. Après avoir confié
+          mon argent à des personnes qui ne m’ont jamais livré mes colis, j’ai décidé de créer un
+          service fiable et transparent : faciliter les commandes depuis la France, les États-Unis
+          et la Chine (SHEIN, Alibaba, 1688, TEMU), aussi bien pour vous que pour les grossistes qui
+          achètent en masse. C’est tout le sens de notre slogan : Beyond Shopping.
         </p>
 
         {/*
@@ -146,16 +148,17 @@ export function AboutPage() {
           </Reveal>
 
           <Reveal delay={80}>
-            <h2 className="text-[28px] sm:text-[34px]">Une jeune marque, et ça se dit</h2>
+            <h2 className="text-[28px] sm:text-[34px]">Beyond Shopping, côté particuliers &amp; grossistes</h2>
             <p className="mt-4 text-[15px] leading-relaxed text-graphite">
-              Afaura Luméa est en pleine construction. Nous préférons installer un service solide et
-              une communauté de clientes fidèles plutôt que de grandir trop vite et mal.
+              L’idée est simple : si d’autres prennent vos commandes sans suivi sérieux, nous avons
+              choisi d’en faire un accompagnement clair du début à la fin — du panier jusqu’à la
+              remise de votre colis.
             </p>
             <p className="mt-3 text-[15px] leading-relaxed text-graphite">
-              Concrètement, la boutique s’organise aujourd’hui autour de trois choses : les voiles et
-              abayas de notre sélection, commandés pour vous ; les commandes SHEIN, que nous
-              vérifions et chiffrons avant tout paiement ; et les groupages, qui permettent de
-              partager les frais d’acheminement au lieu de les payer seule.
+              Aujourd’hui, Espace AFAURA réunit nos voiles et abayas sélectionnés avec soin, la
+              validation de paniers en France, aux États-Unis et en Chine (SHEIN, TEMU), ainsi que
+              l’approvisionnement en gros sur Alibaba et 1688 pour accompagner les revendeuses et
+              grossistes dans leurs achats en masse.
             </p>
           </Reveal>
         </div>

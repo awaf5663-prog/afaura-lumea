@@ -1,11 +1,10 @@
-import { ArrowUpRight, Instagram, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Instagram } from 'lucide-react';
 import groupageColisPhoto from '@/src/assets/images/groupage_colis_afaura_v2_1797083422323.jpg';
 import instaAbayaFestive from '@/src/assets/images/insta_abaya_festive_1797083394602.jpg';
 import instaCoffretNoel from '@/src/assets/images/insta_coffret_noel_1797083396128.jpg';
 import instaVoilesSoie from '@/src/assets/images/insta_voiles_soie_v2_1797083422943.jpg';
 import { PinterestIcon } from '@/src/components/ui/PinterestIcon';
-import { TikTokIcon } from '@/src/components/ui/TikTokIcon';
-import { INSTAGRAM_HANDLE, PINTEREST_URL, TIKTOK_HANDLE } from '@/src/config/site';
+import { INSTAGRAM_HANDLE, PINTEREST_URL } from '@/src/config/site';
 import {
   IMAGE_INSTA_1,
   IMAGE_INSTA_2,
@@ -45,8 +44,16 @@ export function InstagramFeedStrip() {
         {/* Bandeau d'information saisonnière : Décembre · Joyeux Noël · Black Friday */}
         <div className="flex flex-col gap-2.5 border-b border-[#E296A9]/30 bg-[#581127] px-4 py-3 text-white sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex items-start gap-2.5 sm:items-center">
-            <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-white/15 text-[#FCE8EE] sm:mt-0">
-              <Sparkles className="size-3.5" aria-hidden />
+            <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-white/15 sm:mt-0">
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" aria-hidden="true">
+                <polygon points="12,3 7,10 17,10" fill="#82B692" />
+                <polygon points="12,8 5.5,16 18.5,16" fill="#679D78" />
+                <polygon points="12,13 4,20 20,20" fill="#4D8460" />
+                <rect x="10.8" y="20" width="2.4" height="2.6" rx="0.5" fill="#D5A67E" />
+                <circle cx="12" cy="2.6" r="1.2" fill="#FDE68A" />
+                <circle cx="10" cy="14" r="1" fill="#F4C7D3" />
+                <circle cx="14.5" cy="17.5" r="1" fill="#FDE68A" />
+              </svg>
             </span>
             <p className="text-[12.5px] leading-snug sm:text-[13px]">
               <strong className="font-semibold text-[#FCE8EE]">
@@ -89,21 +96,6 @@ export function InstagramFeedStrip() {
                 <span>Instagram</span>
                 <ArrowUpRight className="size-3" />
               </a>
-              {TIKTOK_HANDLE && (
-                <>
-                  <span className="text-line">·</span>
-                  <a
-                    href={`https://www.tiktok.com/@${TIKTOK_HANDLE}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-graphite hover:text-[#7E1E3C]"
-                    aria-label={`TikTok @${TIKTOK_HANDLE}`}
-                  >
-                    <TikTokIcon className="size-3.5" />
-                    <span>TikTok</span>
-                  </a>
-                </>
-              )}
               {PINTEREST_URL && (
                 <>
                   <span className="text-line">·</span>

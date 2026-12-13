@@ -79,12 +79,11 @@ export const INSTAGRAM_HANDLE: string = reglage(
 );
 
 /**
- * Compte TikTok (sans @). Vide tant que la boutique ne l'a pas communiqué :
- * le lien n'apparaît pas, plutôt que de pointer vers un compte inventé.
+ * Compte TikTok (sans @). La boutique n'utilise pas TikTok : laissé vide.
  */
 export const TIKTOK_HANDLE: string = reglage(
   env.VITE_TIKTOK_HANDLE,
-  "mrs_shiinee",
+  "",
 );
 
 /**
@@ -246,14 +245,14 @@ export const PAYMENT_METHODS: PaymentMethod[] = [
     id: "wave",
     label: "Wave",
     description:
-      "Transfert Wave, puis envoi de la capture de confirmation sur WhatsApp.",
+      "À chaque envoi d’argent sur Wave, faites une capture d’écran du reçu et envoyez-la sur WhatsApp.",
     requiresProof: true,
   },
   {
     id: "orange_money",
     label: "Orange Money",
     description:
-      "Transfert Orange Money, puis envoi de la capture sur WhatsApp.",
+      "À chaque transfert Orange Money, faites une capture d’écran du reçu et envoyez-la sur WhatsApp.",
     requiresProof: true,
   },
   {

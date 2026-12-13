@@ -409,6 +409,60 @@
   animation: lumea-lueur 7s ease-in-out infinite;
 }
 
+@keyframes noel-coucou {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  25% {
+    transform: rotate(28deg);
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes noel-respire {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) scale(1.02);
+  }
+}
+
+@keyframes noel-eclat {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.noel-coucou {
+  transform-box: fill-box;
+  transform-origin: 18% 82%;
+  animation: noel-coucou 1.15s ease-in-out infinite;
+}
+
+.noel-respire {
+  animation: noel-respire 2.8s ease-in-out infinite;
+}
+
+.noel-eclat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: noel-eclat 2.2s ease-in-out infinite;
+}
+
 .skeleton {
   position: relative;
   overflow: hidden;

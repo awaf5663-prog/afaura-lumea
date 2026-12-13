@@ -73,7 +73,7 @@ export const FAQ_PAR_DEFAUT: FaqQuestion[] = [
   {
     id: 'faq-09',
     question: 'Quels moyens de paiement acceptez-vous ?',
-    answer: 'Wave, Orange Money (menu #144# ou transfert), et le paiement à la livraison à Saint-Louis et dans les environs. Après un paiement mobile, envoyez-nous la capture de confirmation sur WhatsApp.',
+    answer: 'Nous acceptons Wave, Orange Money (menu #144# ou transfert), et le paiement en espèces à la livraison à Saint-Louis et dans ses environs. Important : à chaque fois que vous envoyez de l’argent (Wave ou Orange Money), faites une capture d’écran de la confirmation et envoyez-la directement sur notre WhatsApp pour valider votre commande.',
     active: true,
     category: 'Paiement & Commandes',
   },

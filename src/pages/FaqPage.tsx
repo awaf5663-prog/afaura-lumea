@@ -179,15 +179,18 @@ export function FaqPage() {
               <span>L’Histoire &amp; La Vision</span>
             </div>
 
-            <h1 className="mt-2.5 font-serif text-[30px] font-medium leading-[1.12] tracking-tight text-[#2D0D18] sm:text-[40px]">
-              Une marque qui commence petit, mais qui pense grand.
+            <h1 className="mt-2.5 font-serif text-[28px] font-medium leading-[1.15] tracking-tight text-[#2D0D18] sm:text-[38px]">
+              Comment est née Afaura Luméa.
             </h1>
 
-            <blockquote className="mt-4 rounded-2xl border border-[#F4C7D3]/70 bg-[#FAF3F4]/85 p-4 text-[14.5px] italic leading-relaxed text-[#581127]">
-              «&nbsp;Une marque qui commence petit, mais qui pense grand. Afaura Luméa est née d’une idée simple :
-              rendre l’achat en ligne plus facile, plus accessible et plus fiable, ici, au Sénégal. Pas seulement vendre
-              — accompagner, depuis le moment où vous repérez une pièce jusqu’à celui où vous l’avez entre les
-              mains.&nbsp;»
+            <blockquote className="mt-4 rounded-2xl border border-[#F4C7D3]/70 bg-[#FAF3F4]/85 p-4 text-[14px] leading-relaxed text-[#581127] sm:text-[14.5px]">
+              «&nbsp;Au départ, je commandais moi-même sur SHEIN en passant par des intermédiaires. Tout se passait
+              bien au début, jusqu’au jour où des personnes ont pris mon argent sans jamais me livrer mes colis. Je me
+              suis alors dit : si d’autres y arrivent, pourquoi pas moi — mais sérieusement, avec de vraies garanties.
+              J’ai créé Afaura Luméa pour faciliter vos commandes sur SHEIN et auprès des fournisseurs en France, aux
+              États-Unis et en Chine, aussi bien pour vos achats personnels que pour les grossistes qui commandent en
+              masse sur Alibaba, 1688 ou TEMU. C’est exactement pour cela que notre slogan est{' '}
+              <strong className="font-semibold not-italic text-[#3D1220]">Beyond Shopping</strong>.&nbsp;»
             </blockquote>
 
             {/* Localisation & WhatsApp */}
@@ -307,7 +310,7 @@ export function FaqPage() {
               <div className="min-w-0 flex-1">
                 <h3 className="text-[15px] font-bold text-[#2D0D18]">Wave Sénégal</h3>
                 <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#6E4956]">
-                  Transfert direct sur notre compte Wave puis envoi de la capture sur WhatsApp.
+                  À chaque paiement Wave, faites une capture d’écran du reçu et envoyez-la nous sur WhatsApp.
                 </p>
               </div>
             </div>
@@ -350,7 +353,7 @@ export function FaqPage() {
               <div className="min-w-0 flex-1">
                 <h3 className="text-[15px] font-bold text-[#2D0D18]">Orange Money</h3>
                 <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#6E4956]">
-                  Paiement par transfert ou menu #144# puis envoi de la capture sur WhatsApp.
+                  À chaque transfert Orange Money (ou #144#), faites une capture d’écran et envoyez-la sur WhatsApp.
                 </p>
               </div>
             </div>
@@ -395,7 +398,17 @@ export function FaqPage() {
           </div>
         </div>
 
-        <p className="mt-4 flex items-center gap-2 text-[12.5px] text-[#6E4956]">
+        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#E296A9]/60 bg-[#FCE8EE]/65 px-4 py-3 text-[13px] text-[#3D1220]">
+          <MessageCircle className="mt-0.5 size-4 shrink-0 text-[#581127]" />
+          <p className="leading-relaxed">
+            <strong className="font-semibold text-[#581127]">Règle importante :</strong> à chaque fois que vous
+            envoyez de l’argent par Wave ou Orange Money, prenez une{' '}
+            <strong className="font-semibold text-[#581127]">capture d’écran du reçu</strong> et envoyez-la directement
+            sur notre WhatsApp pour confirmer votre paiement.
+          </p>
+        </div>
+
+        <p className="mt-3.5 flex items-center gap-2 text-[12.5px] text-[#6E4956]">
           <Banknote className="size-4 shrink-0 text-[#7E1E3C]" />
           <span>
             Le paiement en espèces à la livraison est également disponible à Saint-Louis et dans ses environs.

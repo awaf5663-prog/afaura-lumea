@@ -46,34 +46,39 @@ export function SheinTeaser() {
           </Link>
         </div>
 
-        {/* Rappel discret en 1 seule ligne si un groupage est actif ou annoncé */}
+        {/* Bannière Groupage ouvert mise en avant (dégradé rose foncé → rose clair) */}
         {(estOuvert || estAvant) && (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#F4C7D3]/80 bg-white px-4 py-3 text-[13px] shadow-2xs sm:px-5">
-            <div className="flex items-center gap-2.5 text-[#2D0D18]">
-              <CalendarClock className="size-4 shrink-0 text-[#7E1E3C]" />
-              <span>
-                <strong className="font-semibold text-[#581127]">
-                  {estOuvert ? 'Groupage ouvert' : 'Prochain départ'}
-                </strong>
-                <span className="text-[#6E4956]">
-                  {estOuvert && fenetre.end
-                    ? ` · Clôture le ${formatDate(fenetre.end)}`
-                    : estAvant && fenetre.start
-                      ? ` · Ouverture le ${formatDate(fenetre.start)}`
-                      : ' · Inscriptions en cours'}
-                  {restantes !== null && restantes > 0
-                    ? ` · ${restantes} place${restantes > 1 ? 's' : ''} restante${restantes > 1 ? 's' : ''}`
-                    : ''}
-                </span>
-              </span>
+          <div className="mt-5 overflow-hidden rounded-2xl bg-gradient-to-r from-[#581127] via-[#7E1E3C] to-[#D67A96] p-4 text-white shadow-md sm:px-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-3">
+                <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/20 text-white">
+                  <CalendarClock className="size-5" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#FCE8EE]">
+                    {estOuvert ? 'Groupage ouvert · Validation active' : 'Prochain départ annoncé'}
+                  </p>
+                  <p className="text-[14px] font-semibold leading-snug text-white">
+                    {estOuvert && fenetre.end
+                      ? `Clôture le ${formatDate(fenetre.end)}`
+                      : estAvant && fenetre.start
+                        ? `Ouverture prévue le ${formatDate(fenetre.start)}`
+                        : 'Inscriptions en cours'}
+                    {restantes !== null && restantes > 0
+                      ? ` · ${restantes} place${restantes > 1 ? 's' : ''} restante${restantes > 1 ? 's' : ''}`
+                      : ''}
+                  </p>
+                </div>
+              </div>
+
+              <Link
+                to="/shein/demande"
+                className="press inline-flex items-center justify-center gap-1.5 self-start whitespace-nowrap rounded-full bg-white px-4 py-2 text-[12.5px] font-bold text-[#581127] shadow-xs transition-colors hover:bg-[#FCE8EE] sm:self-auto"
+              >
+                <span>Transmettre mon panier</span>
+                <ArrowRight className="size-3.5" />
+              </Link>
             </div>
-            <Link
-              to="/shein/demande"
-              className="inline-flex items-center gap-1 whitespace-nowrap text-[12.5px] font-bold text-[#7E1E3C] hover:text-[#581127]"
-            >
-              <span>Transmettre mon panier</span>
-              <ArrowRight className="size-3.5" />
-            </Link>
           </div>
         )}
 

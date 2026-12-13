@@ -45,15 +45,18 @@ export function ProductCard({ product, priority }: { product: Product; priority?
       : null;
 
   return (
-    <article className="group relative flex flex-col select-none rounded-[22px] bg-gradient-to-b from-[#FCE8EE] via-[#FAE0E8] to-[#F7D5DF] p-2.5 sm:p-3 border border-[#E296A9]/75 shadow-[0_10px_24px_-12px_rgba(126,30,60,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C26D85] hover:shadow-[0_16px_34px_-12px_rgba(88,17,39,0.22)]">
+    <article className="group relative flex flex-col select-none rounded-[22px] bg-gradient-to-b from-[#FFFFFF] via-[#FFF9FA] to-[#FFF2F5] p-2.5 pt-3.5 sm:p-3 sm:pt-4 border border-[#F4C7D3]/75 shadow-[0_10px_24px_-12px_rgba(126,30,60,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E296A9] hover:shadow-[0_16px_32px_-12px_rgba(126,30,60,0.18)]">
+      {/* Nœud & petite fleur rose crème en tête du cadre, comme pincé sur l'arrière-plan */}
+      <NoeudFleur className="pointer-events-none absolute -top-3.5 left-1/2 z-10 h-7 w-16 -translate-x-1/2 drop-shadow-[0_3px_5px_rgba(126,30,60,0.16)] transition-transform duration-300 group-hover:scale-105" />
+
       <div className="relative">
         <Link to={`/produit/${product.slug}`} className="block">
           <div
             className={cn(
-              'relative overflow-hidden rounded-[16px] border border-[#E296A9]/45',
+              'relative overflow-hidden rounded-[16px] border border-[#F4C7D3]/50',
               carre
                 ? 'isolate aspect-square bg-white'
-                : 'aspect-[4/5] bg-[#FDF2F5]',
+                : 'aspect-[4/5] bg-[#FFFDFE]',
             )}
           >
             {vignette ? (
@@ -68,7 +71,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
                 )}
               />
             ) : (
-              <div className="grid size-full place-items-center bg-[#FCE8EE] px-4 text-center">
+              <div className="grid size-full place-items-center bg-[#FFF5F7] px-4 text-center">
                 <span className="font-display text-[15px] leading-snug text-[#581127]">
                   {product.name}
                 </span>
@@ -81,7 +84,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
                   'pointer-events-none absolute left-2.5 top-2.5 rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wide tabular-nums',
                   remise !== null
                     ? 'bg-[#581127] text-white'
-                    : 'bg-white/95 text-[#581127] border border-[#E296A9]/70 backdrop-blur-xs',
+                    : 'bg-white/95 text-[#581127] border border-[#F4C7D3]/80 backdrop-blur-xs',
                 )}
               >
                 {cornerTag}
@@ -89,7 +92,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
             )}
 
             {soldOut && (
-              <div className="absolute inset-0 grid place-items-center bg-[#FCE8EE]/75 backdrop-blur-xs">
+              <div className="absolute inset-0 grid place-items-center bg-[#FFF8FA]/75 backdrop-blur-xs">
                 <span className="rounded-md bg-[#3D1220] px-2.5 py-1 text-[11px] font-semibold text-white">
                   Indisponible
                 </span>
@@ -111,7 +114,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
             'press absolute right-2.5 top-2.5 grid size-8 cursor-pointer place-items-center rounded-full transition-colors',
             favori
               ? 'bg-[#581127] text-white shadow-xs'
-              : 'bg-white/90 text-[#6E3E4E] hover:bg-white hover:text-[#581127] border border-[#E296A9]/65',
+              : 'bg-white/95 text-[#6E3E4E] hover:bg-white hover:text-[#581127] border border-[#F4C7D3]/75',
           )}
         >
           <Heart className={cn('size-3.5', favori && 'fill-white text-white')} strokeWidth={1.8} />
@@ -142,7 +145,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           )
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#E296A9]/35 pt-2.5">
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#F4C7D3]/50 pt-2.5">
           <div className="min-w-0">
             <span className="inline-flex items-baseline gap-1 text-[13.5px] sm:text-[14.5px] font-semibold tabular-nums text-[#581127]">
               {aPlusieursPrix && (
@@ -161,7 +164,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
               <Link
                 to={`/produit/${product.slug}`}
                 aria-label={`Choisir les options de ${product.name}`}
-                className="press grid size-8 shrink-0 place-items-center rounded-full border border-[#E296A9] bg-white text-[#581127] transition-colors hover:border-[#7E1E3C] hover:bg-[#FAF3F4]"
+                className="press grid size-8 shrink-0 place-items-center rounded-full border border-[#F4C7D3] bg-[#FAF3F4] text-[#581127] transition-colors hover:border-[#7E1E3C] hover:bg-[#FCE8EE]"
               >
                 <SlidersHorizontal className="size-3.5" />
               </Link>
@@ -181,6 +184,55 @@ export function ProductCard({ product, priority }: { product: Product; priority?
         </div>
       </div>
     </article>
+  );
+}
+
+/** Petit nœud satiné rose crème couronné d'une fleur, pincé en tête du cadre. */
+function NoeudFleur({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 80 34" className={className} fill="none" aria-hidden="true">
+      {/* Petits pans du ruban */}
+      <path
+        d="M36 18 C32 24, 27 28, 22 30 C25 26, 28 21, 32 17 Z"
+        fill="#F4C7D3"
+        stroke="#DF92A6"
+        strokeWidth="0.9"
+      />
+      <path
+        d="M44 18 C48 24, 53 28, 58 30 C55 26, 52 21, 48 17 Z"
+        fill="#F4C7D3"
+        stroke="#DF92A6"
+        strokeWidth="0.9"
+      />
+      {/* Boucles du nœud */}
+      <path
+        d="M35 16 C25 8, 12 10, 14 18 C16 24, 28 22, 35 18 Z"
+        fill="#FCE8EE"
+        stroke="#DF92A6"
+        strokeWidth="1"
+      />
+      <path
+        d="M45 16 C55 8, 68 10, 66 18 C64 24, 52 22, 45 18 Z"
+        fill="#FCE8EE"
+        stroke="#DF92A6"
+        strokeWidth="1"
+      />
+      {/* Plis intérieurs des boucles */}
+      <path d="M33 17 C27 14, 22 15, 20 17" stroke="#DF92A6" strokeWidth="0.9" strokeLinecap="round" />
+      <path d="M47 17 C53 14, 58 15, 60 17" stroke="#DF92A6" strokeWidth="0.9" strokeLinecap="round" />
+      {/* Petites feuilles discrètes */}
+      <path d="M34 12 C30 7, 26 7, 25 10 C28 11, 31 12, 34 12 Z" fill="#9BBFA5" />
+      <path d="M46 12 C50 7, 54 7, 55 10 C52 11, 49 12, 46 12 Z" fill="#9BBFA5" />
+      {/* Fleur unique centrale à 5 pétales */}
+      <circle cx="40" cy="9.5" r="3.4" fill="#FFF7F9" stroke="#DF92A6" strokeWidth="0.8" />
+      <circle cx="45.2" cy="13.2" r="3.4" fill="#FCE8EE" stroke="#DF92A6" strokeWidth="0.8" />
+      <circle cx="43.2" cy="19.2" r="3.4" fill="#FFF7F9" stroke="#DF92A6" strokeWidth="0.8" />
+      <circle cx="36.8" cy="19.2" r="3.4" fill="#FCE8EE" stroke="#DF92A6" strokeWidth="0.8" />
+      <circle cx="34.8" cy="13.2" r="3.4" fill="#FFF7F9" stroke="#DF92A6" strokeWidth="0.8" />
+      {/* Cœur de la fleur */}
+      <circle cx="40" cy="15" r="2.7" fill="#7E1E3C" />
+      <circle cx="39.3" cy="14.3" r="0.9" fill="#FFF7F9" />
+    </svg>
   );
 }
 

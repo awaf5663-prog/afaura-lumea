@@ -212,9 +212,9 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Bande signature bordeaux — unité visuelle nette, zéro espace rose vide */}
-      <div className="bg-[#581127] text-white pb-safe-nav lg:pb-0">
-        <div className="container-page flex flex-col items-center gap-2 py-5 text-center sm:py-6">
+      {/* Bande signature bordeaux — unité visuelle nette + petit décor festif en pied */}
+      <div className="bg-[#581127] text-white pb-[calc(4.35rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <div className="container-page flex flex-col items-center gap-2 pt-5 pb-3 text-center sm:py-6">
           <div className="inline-flex items-center gap-2.5">
             <BrancheFleurie className="h-5 w-8 text-[#F4C7D3]" />
             <span className="font-display text-[21px] italic tracking-[0.04em] text-white sm:text-[23px]">
@@ -236,9 +236,63 @@ export function Footer() {
               affilié à aucune de ces marques.
             </p>
           </div>
+
+          {/* Petit dessin festif : sapin & cadeaux posés sur une ligne en zigzag */}
+          <SapinEtCadeaux className="mt-2 h-11 w-56 text-[#F4C7D3]" />
         </div>
       </div>
     </footer>
+  );
+}
+
+/** Petit sapin décoré, cadeaux de Noël et ligne en zigzag au bas du site. */
+function SapinEtCadeaux({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 240 48" className={className} fill="none" aria-hidden="true">
+      {/* Ligne en zigzag douce au sol */}
+      <path
+        d="M8 42 L24 37 L40 42 L56 37 L72 42 L88 37 L104 42 L120 37 L136 42 L152 37 L168 42 L184 37 L200 42 L216 37 L232 42"
+        stroke="#E296A9"
+        strokeOpacity="0.45"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Petit sapin gauche */}
+      <polygon points="88,18 79,32 97,32" fill="#6F9A7C" />
+      <polygon points="88,24 77,37 99,37" fill="#5B8568" />
+      <rect x="86.5" y="37" width="3" height="4" rx="0.6" fill="#C9A27A" />
+      <circle cx="88" cy="17" r="1.4" fill="#FDE68A" />
+
+      {/* Grand sapin central */}
+      <polygon points="120,6 108,21 132,21" fill="#7EA88B" />
+      <polygon points="120,13 105,29 135,29" fill="#6B9679" />
+      <polygon points="120,21 102,38 138,38" fill="#588266" />
+      <rect x="118" y="38" width="4" height="4.5" rx="0.8" fill="#C9A27A" />
+      {/* Étoile & boules sur le sapin */}
+      <path d="M120 2 L121.3 4.8 L124.2 5 L122 7 L122.6 9.8 L120 8.3 L117.4 9.8 L118 7 L115.8 5 L118.7 4.8 Z" fill="#FDE68A" />
+      <circle cx="115" cy="24" r="1.3" fill="#F4C7D3" />
+      <circle cx="124" cy="26" r="1.3" fill="#FDE68A" />
+      <circle cx="113" cy="34" r="1.3" fill="#FCE8EE" />
+      <circle cx="127" cy="33" r="1.3" fill="#F4C7D3" />
+
+      {/* Cadeaux sous le sapin à droite */}
+      <rect x="142" y="31" width="11" height="10" rx="1.6" fill="#F4C7D3" />
+      <path d="M147.5 31 V41 M142 36 H153" stroke="#7E1E3C" strokeWidth="1.3" />
+      <path d="M147.5 31 C145 28.5, 143.5 30, 147.5 31 C151.5 30, 150 28.5, 147.5 31 Z" stroke="#FCE8EE" strokeWidth="1.2" />
+
+      <rect x="155.5" y="33.5" width="8.5" height="7.5" rx="1.4" fill="#FCE8EE" />
+      <path d="M159.75 33.5 V41 M155.5 37.2 H164" stroke="#E296A9" strokeWidth="1.2" />
+
+      {/* Petit cadeau à gauche */}
+      <rect x="97" y="34" width="8" height="7" rx="1.2" fill="#E296A9" />
+      <path d="M101 34 V41 M97 37.5 H105" stroke="#FFF7F9" strokeWidth="1.1" />
+
+      {/* Petites étoiles discrètes */}
+      <circle cx="66" cy="20" r="1" fill="#FCE8EE" opacity="0.65" />
+      <circle cx="173" cy="18" r="1.1" fill="#FDE68A" opacity="0.7" />
+      <circle cx="182" cy="27" r="0.9" fill="#FCE8EE" opacity="0.55" />
+    </svg>
   );
 }
 

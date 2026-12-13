@@ -309,7 +309,7 @@ export function ShopPage() {
           />
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-2 gap-x-3.5 gap-y-6 md:grid-cols-3 md:gap-x-5 md:gap-y-8 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-9">
+        <div className="mt-8 grid grid-cols-2 gap-x-3.5 gap-y-8 md:grid-cols-3 md:gap-x-5 md:gap-y-9 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
           {loading
             ? Array.from({ length: 8 }).map((_, index) => <ProductCardSkeleton key={index} />)
             : filtered.map((product, index) => (

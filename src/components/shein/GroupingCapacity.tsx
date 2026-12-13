@@ -74,23 +74,33 @@ export function GroupingCapacity({
   const filledSegments = Math.round((rate / 100) * segments);
 
   return (
-    <div className="card-3d p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="eyebrow inline-flex items-center gap-1.5">
-            <Users className="size-3.5" /> Prochain groupage
-          </p>
-          <p className="mt-2 font-display text-[26px] leading-none">
-            {count} / {grouping.maxOrders}
-            <span className="ml-2 font-sans text-[14px] text-stone">commandes</span>
-          </p>
-        </div>
+    <div className="card-3d overflow-hidden">
+      <div
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-white',
+          isFull
+            ? 'bg-gradient-to-r from-[#3D1220] to-[#581127]'
+            : 'bg-gradient-to-r from-[#581127] via-[#7E1E3C] to-[#D67A96]',
+        )}
+      >
+        <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#FCE8EE]">
+          <Users className="size-3.5" />
+          {isFull ? 'Groupage complet' : 'Groupage ouvert'}
+        </p>
         {grouping.destination && (
-          <span className="rounded-full bg-cream px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] text-graphite">
+          <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-white">
             {grouping.destination}
           </span>
         )}
       </div>
+
+      <div className="p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <p className="font-display text-[26px] leading-none text-[#2D0D18]">
+            {count} / {grouping.maxOrders}
+            <span className="ml-2 font-sans text-[14px] text-[#8A6470]">commandes</span>
+          </p>
+        </div>
 
       <div className="mt-4" role="img" aria-label={`Groupage rempli à ${rate} %`}>
         <div className="flex gap-[3px]">
@@ -145,6 +155,7 @@ export function GroupingCapacity({
           et votre demande bascule sur le groupage suivant — sans rien payer entre-temps.
         </p>
       )}
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Heart,
   MessageSquarePlus,
+  Quote,
   Send,
   Star,
   X,
@@ -46,7 +47,7 @@ export const DEFAULT_REVIEWS: VerifiedReview[] = [
     date: 'Il y a 4 jours',
     text: 'Paiement Wave rapide et suivi immédiat sur WhatsApp. Très belle soie de Médine, opaque et fluide.',
     published: true,
-    avatarBg: 'bg-[#C26D85]',
+    avatarBg: 'bg-[#581127]',
   },
   {
     id: 'rev-3',
@@ -58,7 +59,7 @@ export const DEFAULT_REVIEWS: VerifiedReview[] = [
     date: 'Il y a 6 jours',
     text: 'Panier SHEIN validé en quelques minutes. Zéro transitaire à chercher, mon colis est arrivé complet.',
     published: true,
-    avatarBg: 'bg-[#581127]',
+    avatarBg: 'bg-[#9E3557]',
   },
   {
     id: 'rev-4',
@@ -70,7 +71,7 @@ export const DEFAULT_REVIEWS: VerifiedReview[] = [
     date: 'Il y a 1 semaine',
     text: 'Tissu très agréable qui ne glisse pas, coupe élégante et tenue parfaite au fil des lavages.',
     published: true,
-    avatarBg: 'bg-[#8A6470]',
+    avatarBg: 'bg-[#7E1E3C]',
   },
   {
     id: 'rev-5',
@@ -82,7 +83,7 @@ export const DEFAULT_REVIEWS: VerifiedReview[] = [
     date: 'Il y a 10 jours',
     text: 'Reçu à Louga rapidement, couleur fidèle aux photos et service client très attentif.',
     published: true,
-    avatarBg: 'bg-[#7E1E3C]',
+    avatarBg: 'bg-[#581127]',
   },
 ];
 
@@ -100,6 +101,13 @@ function Stars({ count = 5 }: { count?: number }) {
       ))}
     </div>
   );
+}
+
+function initialesDe(nom: string): string {
+  const parts = nom.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'A';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 }
 
 export function Reviews() {
@@ -178,11 +186,11 @@ export function Reviews() {
   };
 
   return (
-    <section className="container-page mt-14 overflow-x-hidden sm:mt-20">
-      {/* En-tête sobre et aligné */}
+    <section className="container-page mt-10 overflow-x-hidden sm:mt-14">
+      {/* En-tête esthétique avec note globale */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">Avis clientes · 4,9 / 5</p>
+          <p className="eyebrow">Témoignages &amp; Preuves sociales · 4,9 / 5</p>
           <h2 className="mt-1.5 font-serif text-[26px] font-medium text-[#2D0D18] sm:text-[34px]">
             Elles commandent chez nous
           </h2>
@@ -192,16 +200,16 @@ export function Reviews() {
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#F4C7D3] bg-white px-4 py-2 text-[12px] font-semibold text-[#581127] transition-colors hover:border-[#7E1E3C] hover:bg-[#FAF3F4]"
+            className="button-3d-rose-poudre flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[12px] font-bold text-[#581127]"
           >
-            <MessageSquarePlus className="size-3.5 text-[#7E1E3C]" />
+            <MessageSquarePlus className="size-3.5 text-[#581127]" />
             <span>Donner mon avis</span>
           </button>
 
           <button
             type="button"
             onClick={() => scroll('left')}
-            className="grid size-9 cursor-pointer place-items-center rounded-full border border-[#F4C7D3] bg-white text-[#581127] transition-colors hover:bg-[#FAF3F4]"
+            className="grid size-9 cursor-pointer place-items-center rounded-full border border-[#F4C7D3] bg-white text-[#581127] shadow-xs transition-colors hover:bg-[#FCE8EE]"
             aria-label="Avis précédents"
           >
             <ChevronLeft className="size-4" />
@@ -209,7 +217,7 @@ export function Reviews() {
           <button
             type="button"
             onClick={() => scroll('right')}
-            className="grid size-9 cursor-pointer place-items-center rounded-full border border-[#F4C7D3] bg-white text-[#581127] transition-colors hover:bg-[#FAF3F4]"
+            className="grid size-9 cursor-pointer place-items-center rounded-full border border-[#F4C7D3] bg-white text-[#581127] shadow-xs transition-colors hover:bg-[#FCE8EE]"
             aria-label="Avis suivants"
           >
             <ChevronRight className="size-4" />
@@ -217,33 +225,63 @@ export function Reviews() {
         </div>
       </div>
 
-      {/* Carrousel horizontal sobre et adapté au mobile */}
+      {/* Carrousel horizontal soigné et parfaitement calibré pour téléphone */}
       <div
         ref={carouselRef}
-        className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 no-scrollbar"
+        className="no-scrollbar mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2"
       >
         {allReviews.map((review) => (
           <figure
             key={review.id}
-            className="flex w-[calc(100vw-3rem)] max-w-[310px] shrink-0 snap-start flex-col justify-between rounded-[22px] border border-[#F4C7D3]/75 bg-white p-5 shadow-[0_12px_30px_-22px_rgba(88,17,39,0.2)] sm:w-[320px]"
+            className="card-3d relative flex w-[calc(100vw-3rem)] max-w-[305px] shrink-0 snap-start flex-col justify-between rounded-[24px] border border-[#F4C7D3]/80 bg-white p-5 sm:w-[330px]"
           >
             <div>
-              <div className="flex items-center justify-between gap-2">
-                <Stars count={review.rating} />
-                <span className="text-[11px] text-[#8A6470]">{review.date}</span>
+              {/* Ligne cliente + avatar + étoiles */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={cn(
+                      'grid size-9 shrink-0 place-items-center rounded-full font-serif text-xs font-bold text-white shadow-xs',
+                      review.avatarBg || 'bg-[#7E1E3C]',
+                    )}
+                    aria-hidden="true"
+                  >
+                    {initialesDe(review.customerName)}
+                  </span>
+                  <div className="min-w-0">
+                    <figcaption className="truncate font-serif text-[14.5px] font-bold text-[#2D0D18]">
+                      {review.customerName}
+                    </figcaption>
+                    <p className="truncate text-[11px] text-[#8A6470]">
+                      {review.city || 'Sénégal'} · {review.date}
+                    </p>
+                  </div>
+                </div>
+
+                <Quote className="size-5 shrink-0 text-[#F4C7D3]" aria-hidden="true" />
               </div>
 
-              <blockquote className="mt-3 text-[13.5px] leading-relaxed text-[#2D0D18]">
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <Stars count={review.rating} />
+                {review.productName && (
+                  <span className="max-w-[160px] truncate text-[11px] font-medium text-[#7E1E3C]">
+                    {review.productName}
+                  </span>
+                )}
+              </div>
+
+              <blockquote className="mt-3 rounded-2xl bg-[#FAF3F4]/85 px-3.5 py-3 text-[13px] italic leading-relaxed text-[#3D1220]">
                 « {review.text} »
               </blockquote>
             </div>
 
-            <figcaption className="mt-4 flex items-center justify-between gap-2 border-t border-[#F4C7D3]/45 pt-3 text-[12px]">
-              <span className="truncate font-semibold text-[#581127]">
-                {review.customerName}
+            <div className="mt-3.5 flex items-center justify-between border-t border-[#F4C7D3]/50 pt-2.5 text-[11px]">
+              <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                <CheckCircle2 className="size-3.5 text-emerald-600" />
+                Achat vérifié
               </span>
-              <span className="shrink-0 text-[#8A6470]">{review.city}</span>
-            </figcaption>
+              <span className="font-serif text-[11px] italic text-[#8A6470]">Espace AFAURA</span>
+            </div>
           </figure>
         ))}
       </div>

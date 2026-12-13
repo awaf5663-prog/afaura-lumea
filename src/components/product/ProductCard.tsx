@@ -45,15 +45,15 @@ export function ProductCard({ product, priority }: { product: Product; priority?
       : null;
 
   return (
-    <article className="group relative flex flex-col select-none rounded-[22px] bg-white p-2.5 sm:p-3 border border-[#F4C7D3]/55 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E296A9] hover:shadow-[0_14px_32px_-12px_rgba(88,17,39,0.14)]">
+    <article className="group relative flex flex-col select-none rounded-[22px] bg-gradient-to-b from-[#FCE8EE] via-[#FAE0E8] to-[#F7D5DF] p-2.5 sm:p-3 border border-[#E296A9]/75 shadow-[0_10px_24px_-12px_rgba(126,30,60,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C26D85] hover:shadow-[0_16px_34px_-12px_rgba(88,17,39,0.22)]">
       <div className="relative">
         <Link to={`/produit/${product.slug}`} className="block">
           <div
             className={cn(
-              'relative overflow-hidden rounded-[16px]',
+              'relative overflow-hidden rounded-[16px] border border-[#E296A9]/45',
               carre
-                ? 'isolate aspect-square bg-[#FAF3F4]/55'
-                : 'aspect-[4/5] bg-[#FAF3F4]',
+                ? 'isolate aspect-square bg-white'
+                : 'aspect-[4/5] bg-[#FDF2F5]',
             )}
           >
             {vignette ? (
@@ -68,7 +68,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
                 )}
               />
             ) : (
-              <div className="grid size-full place-items-center bg-[#FCE8EE]/45 px-4 text-center">
+              <div className="grid size-full place-items-center bg-[#FCE8EE] px-4 text-center">
                 <span className="font-display text-[15px] leading-snug text-[#581127]">
                   {product.name}
                 </span>
@@ -81,7 +81,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
                   'pointer-events-none absolute left-2.5 top-2.5 rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wide tabular-nums',
                   remise !== null
                     ? 'bg-[#581127] text-white'
-                    : 'bg-white/92 text-[#581127] border border-[#F4C7D3]/80 backdrop-blur-xs',
+                    : 'bg-white/95 text-[#581127] border border-[#E296A9]/70 backdrop-blur-xs',
                 )}
               >
                 {cornerTag}
@@ -89,7 +89,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
             )}
 
             {soldOut && (
-              <div className="absolute inset-0 grid place-items-center bg-white/75 backdrop-blur-xs">
+              <div className="absolute inset-0 grid place-items-center bg-[#FCE8EE]/75 backdrop-blur-xs">
                 <span className="rounded-md bg-[#3D1220] px-2.5 py-1 text-[11px] font-semibold text-white">
                   Indisponible
                 </span>
@@ -111,7 +111,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
             'press absolute right-2.5 top-2.5 grid size-8 cursor-pointer place-items-center rounded-full transition-colors',
             favori
               ? 'bg-[#581127] text-white shadow-xs'
-              : 'bg-white/90 text-[#8A6470] hover:bg-white hover:text-[#581127] border border-[#F4C7D3]/60',
+              : 'bg-white/90 text-[#6E3E4E] hover:bg-white hover:text-[#581127] border border-[#E296A9]/65',
           )}
         >
           <Heart className={cn('size-3.5', favori && 'fill-white text-white')} strokeWidth={1.8} />
@@ -127,7 +127,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
         </Link>
 
         {wholesaleHint && (
-          <p className="mt-1 text-[11px] font-medium tabular-nums text-[#8A6470]">
+          <p className="mt-1 text-[11px] font-medium tabular-nums text-[#6E3E4E]">
             {wholesaleHint}
           </p>
         )}
@@ -136,17 +136,17 @@ export function ProductCard({ product, priority }: { product: Product; priority?
           <OptionsVignette resume={resume} />
         ) : (
           choiceCount > 1 && (
-            <p className="mt-1 text-[11px] text-[#8A6470]">
+            <p className="mt-1 text-[11px] font-medium text-[#6E3E4E]">
               {choiceCount} coloris au choix
             </p>
           )
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#E296A9]/35 pt-2.5">
           <div className="min-w-0">
             <span className="inline-flex items-baseline gap-1 text-[13.5px] sm:text-[14.5px] font-semibold tabular-nums text-[#581127]">
               {aPlusieursPrix && (
-                <span className="text-[11px] font-normal text-[#8A6470]">dès</span>
+                <span className="text-[11px] font-normal text-[#6E3E4E]">dès</span>
               )}
               <Price
                 amount={prixLePlusBas(product)}
@@ -161,7 +161,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
               <Link
                 to={`/produit/${product.slug}`}
                 aria-label={`Choisir les options de ${product.name}`}
-                className="press grid size-8 shrink-0 place-items-center rounded-full border border-[#F4C7D3] bg-[#FAF3F4] text-[#581127] transition-colors hover:border-[#7E1E3C] hover:bg-[#FCE8EE]"
+                className="press grid size-8 shrink-0 place-items-center rounded-full border border-[#E296A9] bg-white text-[#581127] transition-colors hover:border-[#7E1E3C] hover:bg-[#FAF3F4]"
               >
                 <SlidersHorizontal className="size-3.5" />
               </Link>
@@ -211,7 +211,7 @@ function OptionsVignette({ resume }: { resume: ResumeVignette }) {
             title={valeur.nom}
             aria-hidden="true"
             className={cn(
-              'max-w-[84px] truncate text-[11px] text-[#8A6470]',
+              'max-w-[84px] truncate text-[11px] text-[#6E3E4E]',
               valeur.epuise && 'line-through opacity-50',
             )}
           >
@@ -220,7 +220,7 @@ function OptionsVignette({ resume }: { resume: ResumeVignette }) {
         ),
       )}
       {caches > 0 && (
-        <span aria-hidden="true" className="text-[11px] tabular-nums text-[#8A6470]">
+        <span aria-hidden="true" className="text-[11px] tabular-nums text-[#6E3E4E]">
           +{caches}
         </span>
       )}

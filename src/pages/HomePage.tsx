@@ -27,7 +27,7 @@ export function HomePage() {
   });
 
   return (
-    <div className="pb-2">
+    <div>
       <Hero />
       <InstagramFeedStrip />
       <SheinTeaser />

@@ -184,10 +184,7 @@ function Shell() {
 
       {!isAdmin && <Header onOpenCart={() => setCartOpen(true)} />}
 
-      <main
-        id="contenu"
-        className={isAdmin ? "flex-1" : "flex-1 pb-safe-nav lg:pb-0"}
-      >
+      <main id="contenu" className="flex-1">
         {/* Le reste de la page (entête, menu, panier) survit à une erreur de
             rendu : la cliente garde de quoi naviguer au lieu d'une page vide. */}
         <ErrorBoundary

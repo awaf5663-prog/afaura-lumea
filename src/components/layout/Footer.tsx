@@ -86,9 +86,9 @@ export function Footer() {
   const showGroupLink = Boolean(groupLink) && settings?.whatsappGroupActive !== false;
 
   return (
-    <footer className="mt-10 border-t border-[#F4C7D3]/65 bg-white">
+    <footer className="mt-4 border-t border-[#F4C7D3]/65 bg-white sm:mt-6">
       {/* Bloc principal propre sur fond blanc — zéro cassure entre la page et le pied de page */}
-      <div className="container-page py-7 sm:py-9">
+      <div className="container-page py-6 sm:py-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
             <img
@@ -213,7 +213,7 @@ export function Footer() {
       </div>
 
       {/* Bande signature bordeaux — unité visuelle nette, zéro espace rose vide */}
-      <div className="bg-[#581127] text-white">
+      <div className="bg-[#581127] text-white pb-safe-nav lg:pb-0">
         <div className="container-page flex flex-col items-center gap-2 py-5 text-center sm:py-6">
           <div className="inline-flex items-center gap-2.5">
             <BrancheFleurie className="h-5 w-8 text-[#F4C7D3]" />

@@ -43,7 +43,7 @@ export function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="container-page pt-6 pb-14 sm:pt-8">
+      <div className="container-page pt-6 pb-4 sm:pt-8 sm:pb-6">
         <section className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-6 text-white sm:rounded-[34px] sm:p-9">
           <div
             aria-hidden
@@ -78,7 +78,7 @@ export function CartPage() {
   }
 
   return (
-    <div className="container-page pt-6 pb-12 sm:pt-8">
+    <div className="container-page pt-6 pb-4 sm:pt-8 sm:pb-6">
       {/* En-tête bordeaux harmonisé */}
       <section className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-6 text-white sm:rounded-[34px] sm:p-9">
         <div

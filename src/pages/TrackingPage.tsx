@@ -79,7 +79,7 @@ export function TrackingPage() {
   };
 
   return (
-    <div className="container-page pt-6 pb-12 sm:pt-8">
+    <div className="container-page pt-6 pb-4 sm:pt-8 sm:pb-6">
       <div className="mx-auto max-w-3xl space-y-6">
         {/* En-tête bordeaux harmonisé avec l'espace Services */}
         <section className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-6 text-white sm:rounded-[34px] sm:p-9">

@@ -1,4 +1,12 @@
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import {
+  Instagram,
+  MessageCircle,
+  Phone,
+  Search,
+  SlidersHorizontal,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ProductCard } from '@/src/components/product/ProductCard';
 import { WhatsAppLink } from '@/src/components/whatsapp/WhatsAppLink';
@@ -6,11 +14,13 @@ import { Button } from '@/src/components/ui/Button';
 import { EmptyState } from '@/src/components/ui/EmptyState';
 import { ProductCardSkeleton } from '@/src/components/ui/Skeleton';
 import { Sheet } from '@/src/components/ui/Sheet';
+import { INSTAGRAM_HANDLE, WHATSAPP_NUMBER } from '@/src/config/site';
 import { famillesGarnies, familleDe } from '@/src/data/familles';
 import { CATEGORIES } from '@/src/data/seed';
 import { useProducts } from '@/src/hooks/useProducts';
+import { useWhatsapp } from '@/src/hooks/useSettings';
 import { cn } from '@/src/lib/cn';
-import { formatFcfa } from '@/src/lib/format';
+import { formatFcfa, prettyPhone } from '@/src/lib/format';
 import { useRouter } from '@/src/lib/router';
 import { useSeo } from '@/src/lib/seo';
 import type { Product } from '@/src/types';
@@ -40,8 +50,12 @@ const MESSAGE_SECOURS =
 const MESSAGE_PANNE =
   "Bonjour ! Le site n'affiche pas les articles en ce moment. Pouvez-vous m'envoyer ce que vous avez, avec les prix ?";
 
+const MESSAGE_DM =
+  "Bonjour Espace AFAURA ! J'aimerais commander un article vu dans votre catalogue.";
+
 export function ShopPage() {
   const { products, loading, error, deSecours, reload } = useProducts();
+  const whatsapp = useWhatsapp();
   const { search, navigate } = useRouter();
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -139,30 +153,55 @@ export function ShopPage() {
   const activeFilters =
     (famille !== 'all' ? 1 : 0) + (category !== 'all' ? 1 : 0) + (maxPrice !== null ? 1 : 0);
 
-  return (
-    <div className="container-page pt-6 pb-8 sm:pt-8">
-      {/* En-tête éditorial sobre */}
-      <header className="flex flex-col gap-3 border-b border-[#F4C7D3]/60 pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="eyebrow">Boutique · Collection AFAURA</p>
-          <h1 className="mt-1.5 text-balance font-serif text-[30px] font-medium text-[#2D0D18] sm:text-[40px]">
-            Notre sélection
-          </h1>
-          <p className="mt-1.5 max-w-xl text-[14px] leading-relaxed text-[#541225]/85">
-            Pièces choisies sur commande avec confirmation WhatsApp, ou{' '}
-            <strong className="font-semibold text-[#581127]">en stock</strong> à Saint-Louis pour remise immédiate.
-          </p>
-        </div>
+  const rawPhone = whatsapp.number || WHATSAPP_NUMBER;
+  const formattedPhone = rawPhone ? prettyPhone(rawPhone) : '';
+  const dmWhatsappHref = whatsapp.url(MESSAGE_DM);
+  const instagramUrl = INSTAGRAM_HANDLE ? `https://www.instagram.com/${INSTAGRAM_HANDLE}` : '';
 
-        <p className="shrink-0 text-[12.5px] font-medium tabular-nums text-[#8A6470]" aria-live="polite">
-          {loading ? 'Chargement…' : `${filtered.length} article${filtered.length > 1 ? 's' : ''}`}
-        </p>
-      </header>
+  return (
+    <div className="container-page pt-5 pb-4 sm:pt-7 sm:pb-6">
+      {/* Bannière éditoriale du catalogue */}
+      <section className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-5 text-white sm:rounded-[34px] sm:p-8 lg:p-9">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-14 -top-16 -z-10 size-60 rounded-full bg-rose-300/20 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-16 left-10 -z-10 size-56 rounded-full bg-amber-300/15 blur-3xl"
+        />
+
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FCE8EE]">
+              <Sparkles className="size-3.5 text-[#F4C7D3]" />
+              Catalogue · Afaura Luméa
+            </p>
+            <h1 className="mt-2 text-balance font-serif text-[30px] leading-[1.08] text-white sm:text-[42px]">
+              Notre sélection
+            </h1>
+            <p className="mt-2.5 max-w-xl text-[14px] leading-relaxed text-[#FCE8EE]/90 sm:text-[15px]">
+              Voiles choisis, abayas, parfums, beauté et accessoires — sur commande ou{' '}
+              <strong className="font-semibold text-white">en stock à Saint-Louis</strong> pour remise
+              immédiate.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-[12.5px] text-[#FCE8EE]">
+            <span className="rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 font-medium tabular-nums backdrop-blur-xs" aria-live="polite">
+              {loading ? 'Chargement…' : `${filtered.length} article${filtered.length > 1 ? 's' : ''}`}
+            </span>
+            <span className="text-[#F4C7D3]">
+              Saint-Louis · Dakar · Thiès · Louga
+            </span>
+          </div>
+        </div>
+      </section>
 
       {/* Barre de recherche, tri et rayons */}
-      <div className="sticky top-16 z-30 -mx-5 mt-4 border-b border-[#F4C7D3]/50 bg-ivory/95 px-5 py-3 backdrop-blur-md">
+      <div className="sticky top-16 z-30 mt-5 rounded-[22px] border border-[#F4C7D3]/75 bg-white/95 p-3 shadow-[0_12px_30px_-18px_rgba(88,17,39,0.16)] backdrop-blur-md sm:p-4">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[210px] flex-1 md:max-w-sm">
+          <div className="relative min-w-[200px] flex-1 md:max-w-sm">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#8A6470]" />
             <input
               ref={searchInputRef}
@@ -171,7 +210,7 @@ export function ShopPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Rechercher un voile, une teinte, un rayon…"
               aria-label="Rechercher un article, un tissu ou un rayon"
-              className="h-10 w-full rounded-full border border-[#E8DCE0] bg-white pl-10 pr-9 text-[13.5px] text-[#2D0D18] transition-colors placeholder:text-[#8A6470]/75 focus:border-[#581127] focus:outline-none"
+              className="h-10 w-full rounded-full border border-[#E8DCE0] bg-[#FAF3F4]/60 pl-10 pr-9 text-[13.5px] text-[#2D0D18] transition-colors placeholder:text-[#8A6470]/75 focus:border-[#581127] focus:bg-white focus:outline-none"
             />
             {query && (
               <button
@@ -190,7 +229,7 @@ export function ShopPage() {
               value={sort}
               onChange={(e) => setSort(e.target.value as Sort)}
               aria-label="Trier les articles"
-              className="h-10 cursor-pointer rounded-full border border-[#E8DCE0] bg-white px-3.5 text-[13px] font-medium text-[#2D0D18] focus:border-[#581127] focus:outline-none"
+              className="h-10 cursor-pointer rounded-full border border-[#E8DCE0] bg-[#FAF3F4]/60 px-3.5 text-[13px] font-medium text-[#2D0D18] transition-colors focus:border-[#581127] focus:bg-white focus:outline-none"
             >
               {SORTS.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -202,7 +241,7 @@ export function ShopPage() {
             <button
               type="button"
               onClick={() => setFiltersOpen(true)}
-              className="press relative inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[#E8DCE0] bg-white px-3.5 text-[13px] font-medium text-[#2D0D18] transition-colors hover:border-[#581127]/40"
+              className="press relative inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-[#E8DCE0] bg-[#FAF3F4]/60 px-3.5 text-[13px] font-medium text-[#2D0D18] transition-colors hover:border-[#581127]/40 hover:bg-white"
             >
               <SlidersHorizontal className="size-3.5 text-[#7E1E3C]" />
               <span>Filtres</span>
@@ -215,8 +254,8 @@ export function ShopPage() {
           </div>
         </div>
 
-        {/* Rayons : barre unique épurée */}
-        <div className="no-scrollbar -mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:overflow-x-visible md:px-0">
+        {/* Rayons : barre épurée */}
+        <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-0.5 md:flex-wrap md:overflow-x-visible">
           <FilterTab active={famille === 'all'} onClick={() => updateFamille('all')}>
             Tout voir
           </FilterTab>
@@ -227,9 +266,9 @@ export function ShopPage() {
           ))}
         </div>
 
-        {/* Sous-rubriques uniquement quand un rayon est ouvert */}
+        {/* Sous-rubriques quand un rayon avec plusieurs rubriques est ouvert */}
         {rubriques.length > 0 && (
-          <div className="no-scrollbar -mx-5 mt-2 flex gap-1.5 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:overflow-x-visible md:px-0">
+          <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto border-t border-[#F4C7D3]/45 pt-2.5 md:flex-wrap md:overflow-x-visible">
             <FilterTab subtle active={category === 'all'} onClick={() => updateCategory('all')}>
               Tout {famillesVisibles.find((f) => f.id === famille)?.name.toLowerCase()}
             </FilterTab>
@@ -299,6 +338,79 @@ export function ShopPage() {
           />
         </div>
       )}
+
+      {/* Encart bas de catalogue : Commander directement en DM (Téléphone & Instagram) */}
+      <section
+        aria-label="Commander en message privé"
+        className="mt-12 overflow-hidden rounded-[26px] border border-[#F4C7D3]/80 bg-white p-6 shadow-[0_14px_34px_-16px_rgba(88,17,39,0.12)] sm:rounded-[32px] sm:p-8"
+      >
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-xl">
+            <p className="eyebrow">Commande directe</p>
+            <h2 className="mt-1.5 text-balance font-serif text-[24px] font-medium text-[#2D0D18] sm:text-[28px]">
+              Vous pouvez aussi commander en DM
+            </h2>
+            <p className="mt-2 text-[14px] leading-relaxed text-[#541225]/85">
+              Envoyez-nous directement le nom ou la capture de votre article préféré par message privé
+              sur WhatsApp ou Instagram — notre équipe vous répond aussitôt pour finaliser votre commande.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            {dmWhatsappHref && (
+              <a
+                href={dmWhatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="button-3d-rose-fonce press flex items-center gap-3 rounded-2xl px-5 py-3.5 text-white no-underline shadow-md"
+              >
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/15">
+                  <MessageCircle className="size-4.5" />
+                </span>
+                <span className="text-left leading-tight">
+                  <span className="block text-[10.5px] font-medium uppercase tracking-wider text-[#FCE8EE]">
+                    WhatsApp &amp; Téléphone
+                  </span>
+                  <span className="mt-0.5 block text-[14px] font-bold tabular-nums">
+                    {formattedPhone || 'Écrire sur WhatsApp'}
+                  </span>
+                </span>
+              </a>
+            )}
+
+            {instagramUrl && (
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="press flex items-center gap-3 rounded-2xl border border-[#E8DCE0] bg-[#FAF3F4] px-5 py-3.5 text-[#2D0D18] no-underline transition-colors hover:border-[#7E1E3C]/50 hover:bg-[#FCE8EE]/70"
+              >
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#581127] text-white">
+                  <Instagram className="size-4.5" />
+                </span>
+                <span className="text-left leading-tight">
+                  <span className="block text-[10.5px] font-medium uppercase tracking-wider text-[#8A6470]">
+                    DM Instagram
+                  </span>
+                  <span className="mt-0.5 block text-[14px] font-bold text-[#581127]">
+                    @{INSTAGRAM_HANDLE}
+                  </span>
+                </span>
+              </a>
+            )}
+
+            {rawPhone && (
+              <a
+                href={`tel:+${rawPhone.replace(/[^\d]/g, '')}`}
+                className="press inline-flex items-center justify-center gap-2 rounded-2xl border border-[#E8DCE0] bg-white px-4 py-3.5 text-[13px] font-semibold tabular-nums text-[#581127] no-underline transition-colors hover:border-[#7E1E3C]/50 hover:bg-[#FAF3F4] sm:hidden"
+              >
+                <Phone className="size-4" />
+                <span>Appeler · {formattedPhone}</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
 
       <Sheet
         open={filtersOpen}

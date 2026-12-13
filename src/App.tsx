@@ -2,7 +2,9 @@ import { Suspense, lazy, useState } from "react";
 import { BoutiqueEnPause } from "@/src/components/brand/BoutiqueEnPause";
 import { CompagnonNoel } from "@/src/components/brand/CompagnonNoel";
 import { EcranEntree } from "@/src/components/brand/EcranEntree";
+import { PersonnageCatalogue } from "@/src/components/brand/PersonnageCatalogue";
 import { PersonnageCoureur } from "@/src/components/brand/PersonnageCoureur";
+import { PersonnageServices } from "@/src/components/brand/PersonnageServices";
 import { PetalesRoses } from "@/src/components/brand/PetalesRoses";
 import { BOUTIQUE_EN_PAUSE } from "@/src/config/site";
 import { CartDrawer } from "@/src/components/cart/CartDrawer";
@@ -161,10 +163,12 @@ function Shell() {
     <div className="flex min-h-dvh flex-col">
       {/* Le rideau d'entrée se pose par-dessus la page, qui se charge dessous. */}
       {!isAdmin && <EcranEntree />}
-      {/* Puis les pétales, le petit sapin 3D et le personnage coureur — jamais
-          dans l'administration ni sur les écrans de montants. */}
+      {/* Pétales sur tout le site ; sapin de Noël uniquement à l'accueil ;
+          conseillères 3D dédiées pour le catalogue, les services et le suivi global. */}
       {!isAdmin && <PetalesRoses />}
-      {!isAdmin && !pageDeMontants && <CompagnonNoel />}
+      {path === "/" && <CompagnonNoel />}
+      {(path === "/boutique" || path.startsWith("/produit/")) && <PersonnageCatalogue />}
+      {(path === "/shein" || path === "/shein/demande") && <PersonnageServices />}
       {!isAdmin && !pageDeMontants && <PersonnageCoureur />}
 
       {nouvelleVersion && (

@@ -105,16 +105,16 @@ export function PersonnageCoureur() {
         )}
       >
         <div className={cn('flex flex-col items-end', enMouvement && 'coureur-foule')}>
-          <div className="mr-1 mb-1.5 rounded-2xl rounded-br-sm border border-[#F4C7D3] bg-white/95 px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#581127] shadow-[0_8px_18px_-6px_rgba(88,17,39,0.28)] backdrop-blur-xs sm:text-[11px]">
-            {enMouvement ? 'Vos colis AFAURA ✨' : 'Coucou !'}
+          <div className="mr-1 mb-1 rounded-2xl rounded-br-sm border border-[#F4C7D3] bg-white/95 px-2.5 py-1 text-[10px] font-semibold tracking-tight text-[#581127] shadow-[0_8px_18px_-6px_rgba(88,17,39,0.28)] backdrop-blur-xs sm:text-[11px]">
+            {enMouvement ? 'Coucou ! Vos colis ✨' : 'À bientôt !'}
           </div>
 
-          <div className="size-16 overflow-hidden rounded-full border-2 border-[#F4C7D3] bg-white shadow-[0_14px_28px_-10px_rgba(88,17,39,0.35)] sm:size-20 md:size-24">
+          <div className="relative flex size-[76px] items-center justify-center rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.95)_62%,transparent_100%)] sm:size-[98px] md:size-[112px]">
             <img
               src={coureur3D}
               alt=""
               referrerPolicy="no-referrer"
-              className="size-full object-cover object-top scale-[1.04]"
+              className="size-[92%] object-contain mix-blend-multiply drop-shadow-[0_10px_14px_rgba(88,17,39,0.20)]"
             />
           </div>
         </div>

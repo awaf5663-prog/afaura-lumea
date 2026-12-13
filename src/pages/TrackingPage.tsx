@@ -1,5 +1,7 @@
 import { PackageCheck, PackageSearch, Search, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { NoeudFleur } from '@/src/components/brand/NoeudFleur';
+import { SceneLivraison3D } from '@/src/components/brand/SceneLivraison3D';
 import { WhatsAppLink } from '@/src/components/whatsapp/WhatsAppLink';
 import { QuoteSummary } from '@/src/components/shein/QuoteSummary';
 import { StatusTimeline } from '@/src/components/order/StatusTimeline';
@@ -81,32 +83,38 @@ export function TrackingPage() {
   return (
     <div className="container-page pt-6 pb-4 sm:pt-8 sm:pb-6">
       <div className="mx-auto max-w-3xl space-y-6">
-        {/* En-tête bordeaux harmonisé avec l'espace Services */}
-        <section className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-6 text-white sm:rounded-[34px] sm:p-9">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-14 -top-14 -z-10 size-56 rounded-full bg-rose-300/20 blur-3xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -bottom-16 left-6 -z-10 size-56 rounded-full bg-amber-300/15 blur-3xl"
-          />
+        {/* En-tête rose satiné (entre rose clair et rose foncé) avec nœud fleuri */}
+        <div className="relative pt-3">
+          <NoeudFleur className="pointer-events-none absolute -top-0.5 left-1/2 z-20 h-8 w-20 -translate-x-1/2 drop-shadow-[0_4px_8px_rgba(88,17,39,0.22)]" />
+          <section className="relative isolate overflow-hidden rounded-[26px] border border-[#E296A9] bg-[linear-gradient(125deg,#F3B8CA_0%,#E28FA8_50%,#C96989_100%)] p-6 pt-7 text-[#2D0D18] shadow-[0_24px_54px_-22px_rgba(126,30,60,0.28),inset_0_1px_0_rgba(255,255,255,0.6)] sm:rounded-[34px] sm:p-9 sm:pt-10">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -right-14 -top-14 -z-10 size-56 rounded-full bg-white/25 blur-3xl"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -bottom-16 left-6 -z-10 size-56 rounded-full bg-[#FCE8EE]/35 blur-3xl"
+            />
 
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FCE8EE]">
-            <PackageCheck className="size-3.5 text-[#F4C7D3]" />
-            Suivi de colis · Boutique &amp; {SERVICES_ET}
-          </p>
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#581127]">
+              <PackageCheck className="size-3.5 text-[#581127]" />
+              Suivi de colis · Boutique &amp; {SERVICES_ET}
+            </p>
 
-          <h1 className="mt-2.5 text-balance font-serif text-[28px] leading-[1.1] text-white sm:text-[42px]">
-            Où en est ma commande ?
-          </h1>
+            <h1 className="mt-2.5 text-balance font-serif text-[28px] leading-[1.1] text-[#2D0D18] sm:text-[42px]">
+              Où en est ma commande ?
+            </h1>
 
-          <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-[#FCE8EE]/90 sm:text-[15px]">
-            Saisissez votre référence (<strong className="font-semibold text-white">CMD-…</strong> ou{' '}
-            <strong className="font-semibold text-white">SHEIN-…</strong>) et votre numéro WhatsApp
-            pour suivre chaque étape en temps réel.
-          </p>
-        </section>
+            <p className="mt-3 max-w-xl text-[14.5px] leading-relaxed text-[#2D0D18] sm:text-[15.5px]">
+              Saisissez votre référence (<strong className="font-semibold text-[#581127]">CMD-…</strong> ou{' '}
+              <strong className="font-semibold text-[#581127]">SHEIN-…</strong>) et votre numéro WhatsApp
+              pour suivre chaque étape en temps réel.
+            </p>
+          </section>
+        </div>
+
+        {/* Scène animée 3D : mise en carton, chargement dans la voiture qui décolle et disparaît */}
+        <SceneLivraison3D />
 
         {/* Formulaire de recherche */}
         <form

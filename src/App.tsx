@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from "react";
 import { BoutiqueEnPause } from "@/src/components/brand/BoutiqueEnPause";
 import { CompagnonNoel } from "@/src/components/brand/CompagnonNoel";
 import { EcranEntree } from "@/src/components/brand/EcranEntree";
+import { PersonnageCoureur } from "@/src/components/brand/PersonnageCoureur";
 import { PetalesRoses } from "@/src/components/brand/PetalesRoses";
 import { BOUTIQUE_EN_PAUSE } from "@/src/config/site";
 import { CartDrawer } from "@/src/components/cart/CartDrawer";
@@ -160,10 +161,11 @@ function Shell() {
     <div className="flex min-h-dvh flex-col">
       {/* Le rideau d'entrée se pose par-dessus la page, qui se charge dessous. */}
       {!isAdmin && <EcranEntree />}
-      {/* Puis les pétales et le petit compagnon sapin 3D de Noël — jamais dans
-          l'administration ni sur les écrans de montants. */}
+      {/* Puis les pétales, le petit sapin 3D et le personnage coureur — jamais
+          dans l'administration ni sur les écrans de montants. */}
       {!isAdmin && <PetalesRoses />}
       {!isAdmin && !pageDeMontants && <CompagnonNoel />}
+      {!isAdmin && !pageDeMontants && <PersonnageCoureur />}
 
       {nouvelleVersion && (
         <div className="animate-fade sticky top-0 z-[90] flex flex-wrap items-center justify-center gap-3 bg-ink px-4 py-2.5 text-center text-[12.5px] text-ivory">

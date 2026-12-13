@@ -34,45 +34,63 @@ export function Hero() {
 
   return (
     <section className="container-page pt-3 sm:pt-5">
-      <div className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[24px] p-5 text-white sm:rounded-[32px] sm:px-8 sm:py-6 lg:px-10 lg:py-7">
+      <div className="relative isolate overflow-hidden rounded-[24px] border border-[#F4C7D3] bg-[linear-gradient(128deg,#FFF8FA_0%,#FCE8EE_42%,#F2B8C9_76%,#8C2344_100%)] p-5 text-[#2D0D18] shadow-[0_24px_54px_-22px_rgba(126,30,60,0.28),inset_0_1px_0_rgba(255,255,255,0.92)] sm:rounded-[32px] sm:px-8 sm:py-6 lg:px-10 lg:py-7">
         {fond ? (
           <>
             <img
               src={fond}
               alt=""
               aria-hidden
-              className="animate-fade absolute inset-0 -z-10 size-full object-cover object-center brightness-[0.74] contrast-[1.03]"
+              className="animate-fade absolute inset-0 -z-10 size-full object-cover object-center brightness-[0.88] contrast-[1.02]"
             />
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(32,7,16,0.82)_0%,rgba(32,7,16,0.62)_55%,rgba(32,7,16,0.44)_100%)] lg:bg-[linear-gradient(to_right,rgba(32,7,16,0.86)_0%,rgba(32,7,16,0.58)_54%,rgba(32,7,16,0.34)_100%)]"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(61,18,32,0.34)_0%,rgba(61,18,32,0.22)_100%)]"
             />
           </>
         ) : (
           <>
             <div
               aria-hidden
-              className="pointer-events-none absolute -top-20 -right-20 -z-10 size-72 rounded-full bg-white/10 blur-3xl"
+              className="pointer-events-none absolute -top-20 -right-20 -z-10 size-72 rounded-full bg-white/55 blur-3xl"
             />
             <div
               aria-hidden
-              className="pointer-events-none absolute -bottom-24 -left-20 -z-10 size-72 rounded-full bg-[#E296A9]/20 blur-3xl"
+              className="pointer-events-none absolute -bottom-24 -left-20 -z-10 size-72 rounded-full bg-[#FCE8EE]/50 blur-3xl"
             />
           </>
         )}
 
         {/* Ligne supérieure discrète */}
         <div className="relative z-10 flex items-center justify-between gap-4">
-          <p className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#F4C7D3]">
+          <p
+            className={
+              fond
+                ? 'rounded-full border border-[#F4C7D3]/80 bg-[#FFF8FA]/90 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#581127] backdrop-blur-xs'
+                : 'text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#7E1E3C]'
+            }
+          >
             Saint-Louis · Dakar · Thiès · Louga
           </p>
-          <div className="flex items-center gap-2">
+          <div
+            className={
+              fond
+                ? 'flex items-center gap-2 rounded-full border border-[#F4C7D3]/80 bg-[#FFF8FA]/90 px-2.5 py-1 backdrop-blur-xs'
+                : 'flex items-center gap-2'
+            }
+          >
             <img
               src={logo}
               alt=""
-              className="size-6 rounded-full bg-white/10 object-contain p-0.5 sm:size-7"
+              className="size-6 rounded-full bg-white/90 object-contain p-0.5 sm:size-7"
             />
-            <span className="font-serif text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FCE8EE]">
+            <span
+              className={
+                fond
+                  ? 'font-serif text-[11px] font-semibold uppercase tracking-[0.22em] text-[#581127]'
+                  : 'font-serif text-[11px] font-semibold uppercase tracking-[0.22em] text-white sm:text-[#FCE8EE]'
+              }
+            >
               AFAURA
             </span>
           </div>
@@ -80,39 +98,45 @@ export function Hero() {
 
         {/* Disposition horizontale compacte */}
         <div className="relative z-10 mt-4 grid grid-cols-1 items-center gap-5 lg:mt-5 lg:grid-cols-12 lg:gap-7">
-          <div className="lg:col-span-7">
-            <h1 className="max-w-2xl text-balance font-serif text-[26px] font-medium leading-[1.1] tracking-tight text-white drop-shadow-md sm:text-[38px] lg:text-[42px]">
+          <div
+            className={
+              fond
+                ? 'rounded-[22px] border border-[#F4C7D3]/85 bg-[#FFF8FA]/92 p-4 shadow-[0_18px_40px_-14px_rgba(45,13,24,0.34)] backdrop-blur-md sm:p-6 lg:col-span-7'
+                : 'lg:col-span-7'
+            }
+          >
+            <h1 className="max-w-2xl text-balance font-serif text-[27px] font-medium leading-[1.1] tracking-tight text-[#3D1220] sm:text-[38px] lg:text-[42px]">
               Commandez sans frontières.{' '}
-              <span className="text-[#FCE8EE]">Nous gérons tout jusqu’à chez vous.</span>
+              <span className="text-[#7E1E3C]">Nous gérons tout jusqu’à chez vous.</span>
             </h1>
 
-            <p className="mt-2.5 max-w-xl text-[13.5px] font-light leading-relaxed text-[#FCE8EE]/95 sm:text-[15px]">
+            <p className="mt-3 max-w-xl text-[15px] font-normal leading-relaxed text-[#2D0D18] sm:text-[16.5px]">
               Choisissez vos coups de cœur sur {SERVICES_OU} et transmettez-nous votre panier en deux
               minutes : zéro carte internationale, zéro transitaire, tarifs transparents en FCFA et
               suivi garanti.
             </p>
 
-            <p className="mt-1.5 max-w-xl text-[12.5px] font-normal text-[#F4C7D3]/90">
+            <p className="mt-2 max-w-xl text-[13.5px] font-medium text-[#581127] sm:text-[14px]">
               Retrouvez également en toute discrétion notre sélection de voiles choisis au catalogue.
             </p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => navigate('/shein/demande')}
-                className="button-3d-rose-poudre flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[11.5px] font-bold uppercase tracking-wider text-[#581127] shadow-xl sm:px-6 sm:py-3"
+                className="button-3d-rose-fonce flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[12px] font-bold uppercase tracking-wider text-white shadow-lg sm:px-6 sm:py-3"
               >
-                <Package className="size-4 text-[#581127]" strokeWidth={2.3} />
+                <Package className="size-4 text-white" strokeWidth={2.3} />
                 <span>Valider mon panier</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => navigate('/boutique')}
-                className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-4.5 py-2.5 text-[11.5px] font-semibold text-[#FCE8EE] backdrop-blur-md transition-all hover:bg-white/20 sm:px-5 sm:py-3"
+                className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[#E296A9] bg-white/95 px-4.5 py-2.5 text-[12px] font-semibold text-[#581127] shadow-xs transition-all hover:border-[#7E1E3C] hover:bg-white sm:px-5 sm:py-3"
               >
                 <span>Découvrir le catalogue</span>
-                <ArrowRight className="size-4 text-[#F4C7D3]" />
+                <ArrowRight className="size-4 text-[#7E1E3C]" />
               </button>
 
               {contactHref && (
@@ -120,7 +144,7 @@ export function Hero() {
                   href={contactHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2 text-[11.5px] font-medium text-[#F4C7D3] underline underline-offset-4 hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1.5 text-[12px] font-semibold text-[#581127] underline underline-offset-4 transition-colors hover:bg-white"
                 >
                   <MessageCircle className="size-3.5" />
                   <span>

@@ -463,6 +463,144 @@
   animation: noel-eclat 2.2s ease-in-out infinite;
 }
 
+@keyframes coureur-foule {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(2deg);
+  }
+}
+
+.coureur-foule {
+  animation: coureur-foule 0.7s ease-in-out infinite;
+}
+
+/* ── Scène Suivi de colis 3D réaliste : chargement massif -> départ complet hors écran ── */
+.suivi-piste {
+  container-type: inline-size;
+}
+
+@keyframes suivi-chargeuse-aller {
+  0%,
+  8% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  26% {
+    opacity: 1;
+    transform: translate3d(14cqw, -2px, 0) scale(1.02);
+  }
+  42% {
+    opacity: 1;
+    transform: translate3d(10cqw, 0, 0) scale(1);
+  }
+  54% {
+    opacity: 1;
+    transform: translate3d(16cqw, -2px, 0) scale(1.02);
+  }
+  64%,
+  92% {
+    opacity: 0.92;
+    transform: translate3d(0, 0, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes suivi-colis-vague-1 {
+  0%,
+  10% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.75);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(12cqw, -14px, 0) scale(1);
+  }
+  38% {
+    opacity: 1;
+    transform: translate3d(28cqw, -4px, 0) scale(0.85);
+  }
+  46%,
+  100% {
+    opacity: 0;
+    transform: translate3d(34cqw, 4px, 0) scale(0.5);
+  }
+}
+
+@keyframes suivi-colis-vague-2 {
+  0%,
+  26% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.75);
+  }
+  36% {
+    opacity: 1;
+    transform: translate3d(14cqw, -18px, 0) scale(1);
+  }
+  52% {
+    opacity: 1;
+    transform: translate3d(29cqw, -2px, 0) scale(0.84);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: translate3d(34cqw, 4px, 0) scale(0.5);
+  }
+}
+
+@keyframes suivi-voiture-depart {
+  0%,
+  56% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  61% {
+    opacity: 1;
+    transform: translate3d(-1.5cqw, -2px, 0) rotate(-0.8deg);
+  }
+  66% {
+    opacity: 1;
+    transform: translate3d(3cqw, -3px, 0) rotate(-1.5deg);
+  }
+  88% {
+    opacity: 1;
+    transform: translate3d(78cqw, -6px, 0) rotate(-1deg);
+  }
+  94% {
+    opacity: 0;
+    transform: translate3d(92cqw, -8px, 0);
+  }
+  97% {
+    opacity: 0;
+    transform: translate3d(-4cqw, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.suivi-chargeuse-aller {
+  animation: suivi-chargeuse-aller 10s ease-in-out infinite;
+}
+
+.suivi-colis-vague-1 {
+  animation: suivi-colis-vague-1 10s cubic-bezier(0.35, 0, 0.2, 1) infinite;
+}
+
+.suivi-colis-vague-2 {
+  animation: suivi-colis-vague-2 10s cubic-bezier(0.35, 0, 0.2, 1) infinite;
+}
+
+.suivi-voiture-depart {
+  animation: suivi-voiture-depart 10s cubic-bezier(0.5, 0.04, 0.72, 0.2) infinite;
+}
+
 .skeleton {
   position: relative;
   overflow: hidden;

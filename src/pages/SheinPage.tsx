@@ -138,69 +138,73 @@ export function SheinPage() {
 
   return (
     <div className="pt-6 sm:pt-8">
-      {/* ── 1. Cadre d'entrée (photo admin optionnelle ou dégradé multicolore irisé) ── */}
+      {/* ── 1. Cadre d'entrée (photo admin optionnelle ou dégradé rose clair / rose foncé, sans rose crème) ── */}
       <section className="container-page">
-        <div className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-5 text-white sm:rounded-[36px] sm:p-8 lg:p-10">
+        <div className="relative isolate overflow-hidden rounded-[26px] border border-[#E296A9]/80 bg-[linear-gradient(128deg,#FCE8EE_0%,#F6C7D6_38%,#DC8BA4_72%,#6F1734_100%)] p-5 text-[#2D0D18] shadow-[0_24px_54px_-22px_rgba(111,23,52,0.30),inset_0_1px_0_rgba(255,255,255,0.65)] sm:rounded-[36px] sm:p-8 lg:p-10">
           {fond ? (
             <>
               <img
                 src={fond}
                 alt=""
                 aria-hidden
-                className="animate-fade absolute inset-0 -z-10 size-full object-cover object-center brightness-[0.76] contrast-[1.03]"
+                className="animate-fade absolute inset-0 -z-10 size-full object-cover object-center brightness-[0.86] contrast-[1.03]"
               />
               <div
                 aria-hidden
-                className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(32,7,16,0.78)_0%,rgba(32,7,16,0.58)_54%,rgba(32,7,16,0.42)_100%)] lg:bg-[linear-gradient(to_right,rgba(32,7,16,0.82)_0%,rgba(32,7,16,0.56)_50%,rgba(32,7,16,0.34)_100%)]"
+                className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(61,18,32,0.34)_0%,rgba(61,18,32,0.22)_100%)]"
               />
             </>
           ) : (
             <>
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_88%_14%,rgba(251,146,60,0.44),transparent_44%),radial-gradient(circle_at_12%_86%,rgba(168,85,247,0.38),transparent_46%),radial-gradient(circle_at_54%_10%,rgba(56,189,248,0.28),transparent_42%),radial-gradient(circle_at_76%_84%,rgba(236,72,153,0.44),transparent_46%)]"
-              />
-              <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 -z-10 size-72 rounded-full bg-amber-300/15 blur-3xl" />
-              <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 -z-10 size-80 rounded-full bg-fuchsia-400/20 blur-3xl" />
+              <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 -z-10 size-72 rounded-full bg-[#F4C7D3]/45 blur-3xl" />
+              <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 -z-10 size-80 rounded-full bg-[#FCE8EE]/50 blur-3xl" />
             </>
           )}
 
-          <p className="relative z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FCE8EE]">
-            <Sparkles className="size-3.5 shrink-0 text-[#F4C7D3]" />
-            Service de commande groupée officiel · {SERVICES_ET}
-          </p>
+          <div
+            className={
+              fond
+                ? 'relative z-10 max-w-3xl rounded-[22px] border border-[#F4C7D3]/85 bg-[#FCE8EE]/92 p-5 shadow-lg backdrop-blur-md sm:p-6'
+                : 'relative z-10'
+            }
+          >
+            <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7E1E3C]">
+              <Sparkles className="size-3.5 shrink-0 text-[#9E2E51]" />
+              Service de commande groupée officiel · {SERVICES_ET}
+            </p>
 
-          <h1 className="relative z-10 mt-3 max-w-3xl text-balance font-serif text-[30px] leading-[1.08] text-white drop-shadow-md sm:text-[50px]">
-            Tu choisis sur {SERVICES_OU}.{' '}
-            <span className="font-semibold text-[#FCE8EE]">Nous, on s’occupe de TOUT.</span>
-          </h1>
+            <h1 className="mt-3 max-w-3xl text-balance font-serif text-[30px] leading-[1.08] text-[#3D1220] sm:text-[50px]">
+              Tu choisis sur {SERVICES_OU}.{' '}
+              <span className="font-semibold text-[#7E1E3C]">Nous, on s’occupe de TOUT.</span>
+            </h1>
 
-          <p className="relative z-10 mt-4 max-w-2xl text-[14.5px] font-light leading-relaxed text-[#FCE8EE] drop-shadow-sm sm:text-base">
-            Pas de carte bancaire internationale, pas de compte en devises, et surtout{' '}
-            <strong className="font-medium text-white">aucun transitaire à chercher</strong>.
-            <span className="hidden sm:inline">
-              {' '}
-              Sélectionnez votre plateforme ci-dessous, consultez les tarifs et délais exacts, puis
-              transmettez votre panier pour recevoir votre devis en FCFA.
-            </span>
-          </p>
+            <p className="mt-4 max-w-2xl text-[15px] font-normal leading-relaxed text-[#2D0D18] sm:text-base">
+              Pas de carte bancaire internationale, pas de compte en devises, et surtout{' '}
+              <strong className="font-semibold text-[#581127]">aucun transitaire à chercher</strong>.
+              <span className="hidden sm:inline">
+                {' '}
+                Sélectionnez votre plateforme ci-dessous, consultez les tarifs et délais exacts, puis
+                transmettez votre panier pour recevoir votre devis en FCFA.
+              </span>
+            </p>
 
-          <div className="relative z-10 mt-6 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => navigate(`/shein/demande?plateforme=${activeService.id}`)}
-              className="button-3d-rose-poudre flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-6 py-3.5 text-[11.5px] font-bold uppercase tracking-wider text-[#581127] shadow-xl sm:px-7 sm:text-xs"
-            >
-              <span>Transmettre mon panier</span>
-              <ArrowRight className="size-4 text-[#581127]" strokeWidth={2.5} />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/suivi')}
-              className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/15 px-5 py-3.5 text-[11.5px] font-semibold text-[#FCE8EE] backdrop-blur-md transition-all hover:bg-white/25 sm:text-xs"
-            >
-              Suivre une demande
-            </button>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => navigate(`/shein/demande?plateforme=${activeService.id}`)}
+                className="button-3d-rose-fonce flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-6 py-3.5 text-[11.5px] font-bold uppercase tracking-wider text-white shadow-xl sm:px-7 sm:text-xs"
+              >
+                <span>Transmettre mon panier</span>
+                <ArrowRight className="size-4 text-white" strokeWidth={2.5} />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/suivi')}
+                className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-[#E296A9] bg-white/95 px-5 py-3.5 text-[11.5px] font-semibold text-[#581127] shadow-xs transition-all hover:border-[#7E1E3C] hover:bg-white sm:text-xs"
+              >
+                Suivre une demande
+              </button>
+            </div>
           </div>
         </div>
 
@@ -664,19 +668,18 @@ export function SheinPage() {
 
       {/* ── 5. Encart final d'envoi ── */}
       <section className="container-page mt-12">
-        <div className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[--radius-xl] px-6 py-12 text-center text-ivory sm:px-12">
-          <div aria-hidden className="pointer-events-none absolute -top-16 left-1/2 size-72 -translate-x-1/2 rounded-full bg-[#E296A9]/20 blur-3xl" />
-          <h2 className="relative z-10 text-balance text-[28px] text-ivory drop-shadow-md sm:text-[36px]">
+        <div className="relative isolate overflow-hidden rounded-[--radius-xl] border border-[#E296A9]/80 bg-[linear-gradient(128deg,#FCE8EE_0%,#F4C7D3_48%,#C96989_100%)] px-6 py-12 text-center text-[#2D0D18] shadow-[0_22px_50px_-22px_rgba(111,23,52,0.24)] sm:px-12">
+          <div aria-hidden className="pointer-events-none absolute -top-16 left-1/2 size-72 -translate-x-1/2 rounded-full bg-white/35 blur-3xl" />
+          <h2 className="relative z-10 text-balance text-[28px] text-[#3D1220] sm:text-[36px]">
             Prête à envoyer votre sélection&nbsp;?
           </h2>
-          <p className="relative z-10 mx-auto mt-3 max-w-md text-[14.5px] text-ivory/80">
+          <p className="relative z-10 mx-auto mt-3 max-w-md text-[14.5px] font-medium text-[#3D1220]/90">
             Comptez deux minutes. Vous recevez ensuite votre devis estimatif et notre réponse sur
             WhatsApp.
           </p>
           <Button
             size="lg"
-            variant="light"
-            className="button-3d-rose-poudre relative z-10 mt-7"
+            className="button-3d-rose-fonce relative z-10 mt-7"
             onClick={() => navigate(`/shein/demande?plateforme=${activeService.id}`)}
           >
             Transmettre mon panier

@@ -1,6 +1,7 @@
 import { Heart, Lock, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import symbole from '@/src/assets/brand/logo-afaura.webp';
+import { NoeudFleur } from '@/src/components/brand/NoeudFleur';
 import { IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import { AnnouncementTicker } from '@/src/components/layout/AnnouncementTicker';
 import { BRAND } from '@/src/config/site';
@@ -102,7 +103,7 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
               <Menu className="size-5" />
             </button>
 
-            <Link to="/" className="flex min-w-0 items-center gap-2.5 group select-none" aria-label={`${BRAND.name} — accueil`}>
+            <Link to="/" className="relative flex min-w-0 items-center gap-2.5 group select-none" aria-label={`${BRAND.name} — accueil`}>
               <img
                 src={logo}
                 alt=""
@@ -116,6 +117,7 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
                   Espace Catalogue
                 </span>
               </span>
+              <NoeudFleur className="pointer-events-none absolute -bottom-2.5 left-10 h-3.5 w-8 drop-shadow-xs sm:left-12" />
             </Link>
 
             {/*

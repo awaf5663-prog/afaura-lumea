@@ -15,7 +15,6 @@ import { WhatsAppLink } from '@/src/components/whatsapp/WhatsAppLink';
 import { Gallery } from '@/src/components/product/Gallery';
 import { ProductCard } from '@/src/components/product/ProductCard';
 import { VariantPicker } from '@/src/components/product/VariantPicker';
-import { GrilleColoris, type Coloris } from '@/src/components/product/GrilleColoris';
 import { WholesalePricingCard } from '@/src/components/product/WholesalePricingCard';
 import { Button } from '@/src/components/ui/Button';
 import { EmptyState } from '@/src/components/ui/EmptyState';
@@ -142,33 +141,7 @@ export function ProductPage({ slug }: { slug: string }) {
     if (rang >= 0) setPhotoIndex(rang);
   }, [colorCode, photos.length, teintesEnPhoto.length]);
 
-  const coloris: Coloris[] = (() => {
-    if (!photoGroup) return [];
-    return photoGroup.options
-      .map((option) => {
-        const rang = photoAtOption(option);
-        return {
-          cle: option,
-          nom: option,
-          photo: rang >= 0 ? photos[rang] : undefined,
-          epuise: (photoGroup.soldOutOptions ?? []).includes(option),
-        };
-      })
-      .filter((c) => c.photo);
-  })();
-
-  const enPlanche = coloris.length >= 2;
-
-  const titrePlanche = (() => {
-    const nom = photoGroup?.name ?? '';
-    if (/couleur|coloris|teinte|nuance/i.test(nom)) return 'Coloris disponibles';
-    const sansS = nom.replace(/s$/i, '');
-    return sansS ? `${sansS}s disponibles` : 'Disponibles';
-  })();
-
-  const groupesEnPastilles = product
-    ? product.variants.filter((g) => !(enPlanche && g.name === photoGroup?.name))
-    : [];
+  const groupesEnPastilles = product ? product.variants : [];
 
   const isSoldOutOption = (group: { soldOutOptions?: string[] }, option: string) =>
     (group.soldOutOptions ?? []).includes(option);
@@ -297,17 +270,17 @@ export function ProductPage({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="container-page pt-5 pb-10 sm:pt-7">
+    <div className="container-page overflow-x-clip pt-5 pb-10 sm:pt-7">
       {/* Fil d'Ariane minimaliste */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/boutique"
-          className="inline-flex items-center gap-2 text-[13px] font-medium text-[#541225] transition-colors hover:text-[#7E1E3C]"
+          className="inline-flex min-w-0 items-center gap-2 text-[13px] font-medium text-[#541225] transition-colors hover:text-[#7E1E3C]"
         >
-          <ArrowLeft className="size-4" />
+          <ArrowLeft className="size-4 shrink-0" />
           <span>Boutique</span>
           <span aria-hidden="true" className="text-[#8A6470]">·</span>
-          <span className="text-[#8A6470]">{categoryName}</span>
+          <span className="truncate text-[#8A6470]">{categoryName}</span>
         </Link>
 
         <ShareButton
@@ -320,8 +293,8 @@ export function ProductPage({ slug }: { slug: string }) {
 
       {/* Module principal deux colonnes sur tablette (md) et ordinateur (lg) */}
       <div className="mt-5 grid gap-8 md:grid-cols-2 md:items-start md:gap-8 lg:gap-14">
-        {/* Colonne gauche : Galerie + bande de vignettes */}
-        <div className="md:sticky md:top-20">
+        {/* Colonne gauche : Galerie tactile plein cadre */}
+        <div className="min-w-0 md:sticky md:top-20">
           <Gallery
             images={photosGalerie}
             alt={product.name}
@@ -391,21 +364,12 @@ export function ProductPage({ slug }: { slug: string }) {
 
           {/* Variantes / Coloris */}
           <div className="mt-6 space-y-5">
-            {enPlanche && photoGroup && (
-              <GrilleColoris
-                titre={titrePlanche}
-                coloris={coloris}
-                valeur={options[photoGroup.name]}
-                onChange={(cle) => handleOptions({ ...options, [photoGroup.name]: cle })}
-              />
-            )}
-
             {groupesEnPastilles.length > 0 && (
               <VariantPicker
                 groups={groupesEnPastilles}
                 value={options}
                 onChange={handleOptions}
-                layout="grid"
+                layout="wrap"
               />
             )}
 

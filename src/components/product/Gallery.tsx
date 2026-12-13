@@ -1,8 +1,12 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { cn } from '@/src/lib/cn';
 
 /**
- * Galerie produit : grande vue propre + bande de vignettes horizontale dessous.
+ * Galerie produit grand format :
+ * - Appuyer / toucher directement la grande photo fait défiler à la suivante.
+ * - Glissement horizontal fluide + flèches gauche/droite + indicateurs visuels.
+ * - Sans bande de petites miniatures encombrantes en bas sur mobile.
  */
 export function Gallery({
   images,
@@ -22,7 +26,7 @@ export function Gallery({
   const list = images.length > 0 ? images : [''];
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const pending = useRef<number | null>(null);
-  const bandeRef = useRef<HTMLDivElement | null>(null);
+  const pointerStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -38,21 +42,8 @@ export function Gallery({
     scroller.scrollTo({ left: target, behavior: smooth ? 'smooth' : 'auto' });
     const timer = window.setTimeout(() => {
       pending.current = null;
-    }, 1500);
+    }, 900);
     return () => window.clearTimeout(timer);
-  }, [activeIndex]);
-
-  useEffect(() => {
-    const bande = bandeRef.current;
-    const vignette = bande?.children[activeIndex] as HTMLElement | undefined;
-    if (!bande || !vignette) return;
-    const gauche = vignette.offsetLeft;
-    const droite = gauche + vignette.offsetWidth;
-    const doux = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const aller = (left: number) => bande.scrollTo({ left, behavior: doux ? 'smooth' : 'auto' });
-    if (gauche < bande.scrollLeft + 8) aller(gauche - 8);
-    else if (droite > bande.scrollLeft + bande.clientWidth - 8)
-      aller(droite - bande.clientWidth + 8);
   }, [activeIndex]);
 
   const handleScroll = () => {
@@ -66,22 +57,46 @@ export function Gallery({
     if (index !== activeIndex && index >= 0 && index < list.length) onIndexChange(index);
   };
 
-  const handlePointerDown = () => {
+  const single = list.length <= 1;
+
+  const goTo = (index: number) => {
+    const next = ((index % list.length) + list.length) % list.length;
     pending.current = null;
+    onIndexChange(next);
   };
 
-  const single = list.length === 1;
-  const points = !single && list.length <= 8;
+  const handlePointerDown = (e: React.PointerEvent) => {
+    pending.current = null;
+    pointerStart.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handleTapAdvance = (e: React.MouseEvent) => {
+    if (single) return;
+    if (e.detail !== 0 && pointerStart.current) {
+      const dx = Math.abs(e.clientX - pointerStart.current.x);
+      const dy = Math.abs(e.clientY - pointerStart.current.y);
+      if (dx > 12 || dy > 12) return;
+    }
+    goTo(activeIndex + 1);
+  };
+
+  const currentLabel = labels?.[activeIndex];
 
   return (
-    <div className="min-w-0">
-      <div className="relative overflow-hidden rounded-[20px] border border-[#F4C7D3]/60 bg-white shadow-[0_12px_34px_-18px_rgba(88,17,39,0.14)]">
+    <div className="w-full min-w-0">
+      <div
+        onClick={handleTapAdvance}
+        className={cn(
+          'group relative w-full overflow-hidden rounded-[22px] border border-[#F4C7D3]/70 bg-white shadow-[0_14px_36px_-18px_rgba(88,17,39,0.16)]',
+          !single && 'cursor-pointer select-none',
+        )}
+      >
         <div
           ref={scrollerRef}
           onScroll={handleScroll}
           onPointerDown={handlePointerDown}
           className={cn(
-            'no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain',
+            'no-scrollbar flex w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain',
             single && 'overflow-x-hidden',
           )}
         >
@@ -89,8 +104,10 @@ export function Gallery({
             <div
               key={`${image}-${index}`}
               className={cn(
-                'w-full shrink-0 snap-center max-h-[58vh] sm:max-h-none md:max-h-[min(68vh,560px)]',
-                cadrage === 'carre' ? 'isolate aspect-square bg-white' : 'aspect-[4/5] bg-[#FAF3F4]',
+                'w-full shrink-0 snap-center',
+                cadrage === 'carre'
+                  ? 'isolate aspect-square bg-white'
+                  : 'aspect-[4/5] max-h-[66vh] bg-[#FAF3F4] sm:max-h-[min(70vh,580px)]',
               )}
             >
               {image ? (
@@ -114,59 +131,59 @@ export function Gallery({
           ))}
         </div>
 
-        {points && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center md:hidden">
-            <div className="flex items-center gap-1.5 rounded-full bg-[#2D0D18]/45 px-2.5 py-1.5 backdrop-blur-xs">
-              {list.map((_, index) => (
-                <span
-                  key={index}
-                  className={cn(
-                    'block size-1.5 rounded-full transition-all duration-300',
-                    index === activeIndex ? 'w-4 bg-white' : 'bg-white/55',
-                  )}
-                />
-              ))}
+        {!single && (
+          <>
+            {/* Flèches discrètes pour naviguer en un clic */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                goTo(activeIndex - 1);
+              }}
+              aria-label="Photo précédente"
+              className="press absolute left-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-white/60 bg-white/85 text-[#581127] shadow-md backdrop-blur-xs transition-transform hover:scale-105"
+            >
+              <ChevronLeft className="size-4.5" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                goTo(activeIndex + 1);
+              }}
+              aria-label="Photo suivante"
+              className="press absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-white/60 bg-white/85 text-[#581127] shadow-md backdrop-blur-xs transition-transform hover:scale-105"
+            >
+              <ChevronRight className="size-4.5" />
+            </button>
+
+            {/* Compteur + modèle affiché directement sur la grande vue */}
+            <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
+              {currentLabel && (
+                <div className="max-w-full truncate rounded-full bg-[#3D1220]/80 px-3.5 py-1 text-[12px] font-medium text-white shadow-sm backdrop-blur-xs">
+                  {currentLabel} · {activeIndex + 1} / {list.length}
+                </div>
+              )}
+              <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full bg-[#2D0D18]/50 px-3 py-1.5 backdrop-blur-xs">
+                {list.map((_, index) => (
+                  <span
+                    key={index}
+                    className={cn(
+                      'block h-1.5 rounded-full transition-all duration-300',
+                      index === activeIndex ? 'w-4 bg-white' : 'w-1.5 bg-white/55',
+                    )}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
+          </>
         )}
       </div>
 
       {!single && (
-        <div className="mt-3">
-          <div ref={bandeRef} className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-            {list.map((image, index) => (
-              <button
-                key={`${image}-thumb-${index}`}
-                type="button"
-                onClick={() => onIndexChange(index)}
-                aria-label={labels?.[index] ? `Voir ${labels[index]}` : `Voir la photo ${index + 1}`}
-                aria-current={activeIndex === index}
-                className={cn(
-                  'press size-14 sm:size-16 shrink-0 cursor-pointer overflow-hidden rounded-[12px] border-2 bg-white transition-all',
-                  activeIndex === index
-                    ? 'border-[#581127] shadow-xs'
-                    : 'border-[#E8DCE0] opacity-75 hover:opacity-100',
-                )}
-              >
-                <img
-                  src={image}
-                  alt=""
-                  className={cn(
-                    'size-full',
-                    cadrage === 'carre' ? 'bg-white object-contain p-1' : 'object-cover',
-                  )}
-                  loading="lazy"
-                />
-              </button>
-            ))}
-          </div>
-
-          <p className="mt-1.5 text-[12px] tabular-nums text-[#8A6470]" aria-live="polite">
-            {labels?.[activeIndex]
-              ? `${labels[activeIndex]} · ${activeIndex + 1} / ${list.length}`
-              : `Photo ${activeIndex + 1} / ${list.length}`}
-          </p>
-        </div>
+        <p className="mt-2 text-center text-[12px] text-[#8A6470]" aria-live="polite">
+          Appuyez sur la photo pour voir la suivante · {activeIndex + 1} / {list.length}
+        </p>
       )}
     </div>
   );

@@ -160,7 +160,7 @@ function Shell() {
   useVisitTracking(path);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh w-full max-w-full flex-col overflow-x-clip">
       {/* Le rideau d'entrée se pose par-dessus la page, qui se charge dessous. */}
       {!isAdmin && <EcranEntree />}
       {/* Pétales sur tout le site ; sapin de Noël uniquement à l'accueil ;
@@ -192,7 +192,7 @@ function Shell() {
 
       {!isAdmin && <Header onOpenCart={() => setCartOpen(true)} />}
 
-      <main id="contenu" className="flex-1">
+      <main id="contenu" className="min-w-0 flex-1 overflow-x-clip">
         {/* Le reste de la page (entête, menu, panier) survit à une erreur de
             rendu : la cliente garde de quoi naviguer au lieu d'une page vide. */}
         <ErrorBoundary

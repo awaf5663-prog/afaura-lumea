@@ -85,7 +85,7 @@ export function Footer() {
   const showGroupLink = Boolean(groupLink) && settings?.whatsappGroupActive !== false;
 
   return (
-    <footer className="mt-4 border-t border-[#F4C7D3]/65 bg-white sm:mt-6">
+    <footer className="mt-4 w-full overflow-x-clip border-t border-[#F4C7D3]/65 bg-white sm:mt-6">
       {/* Bloc principal propre sur fond blanc — zéro cassure entre la page et le pied de page */}
       <div className="container-page py-6 sm:py-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

@@ -15,10 +15,10 @@ export function VariantPicker({ groups, value, onChange, size = 'md', layout }: 
   const useGrid = layout ? layout === 'grid' : size === 'md';
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       {groups.map((group) => (
-        <fieldset key={group.name}>
-          <legend className="mb-2.5 flex items-center gap-2 text-[13px] font-medium text-[#541225]">
+        <fieldset key={group.name} className="min-w-0">
+          <legend className="mb-2.5 flex flex-wrap items-center gap-2 text-[13px] font-medium text-[#541225]">
             <span>{group.name}</span>
             {value[group.name] ? (
               <span className="font-semibold text-[#581127]">· {value[group.name]}</span>
@@ -36,8 +36,8 @@ export function VariantPicker({ groups, value, onChange, size = 'md', layout }: 
                   disabled={soldOut}
                   onClick={() => onChange({ ...value, [group.name]: option })}
                   className={cn(
-                    'press cursor-pointer rounded-full border font-medium transition-all text-center',
-                    size === 'sm' ? 'px-3 py-1.5 text-[12.5px]' : 'h-11 px-4 text-[13.5px]',
+                    'press min-w-0 max-w-full cursor-pointer rounded-full border font-medium transition-all text-center',
+                    size === 'sm' ? 'px-3 py-1.5 text-[12.5px]' : 'min-h-[42px] px-4 py-2 text-[13px]',
                     useGrid && 'truncate',
                     soldOut
                       ? 'cursor-not-allowed border-[#E8DCE0] bg-[#FAF3F4] text-[#8A6470]/60 line-through'

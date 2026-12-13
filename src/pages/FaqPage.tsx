@@ -183,14 +183,23 @@ export function FaqPage() {
               Comment est née Afaura Luméa.
             </h1>
 
-            <blockquote className="mt-4 rounded-2xl border border-[#F4C7D3]/70 bg-[#FAF3F4]/85 p-4 text-[14px] leading-relaxed text-[#581127] sm:text-[14.5px]">
-              «&nbsp;Au départ, je commandais moi-même sur SHEIN en passant par des intermédiaires. Tout se passait
-              bien au début, jusqu’au jour où des personnes ont pris mon argent sans jamais me livrer mes colis. Je me
-              suis alors dit : si d’autres y arrivent, pourquoi pas moi — mais sérieusement, avec de vraies garanties.
-              J’ai créé Afaura Luméa pour faciliter vos commandes sur SHEIN et auprès des fournisseurs en France, aux
-              États-Unis et en Chine, aussi bien pour vos achats personnels que pour les grossistes qui commandent en
-              masse sur Alibaba, 1688 ou TEMU. C’est exactement pour cela que notre slogan est{' '}
-              <strong className="font-semibold not-italic text-[#3D1220]">Beyond Shopping</strong>.&nbsp;»
+            <blockquote className="mt-4 space-y-2.5 rounded-2xl border border-[#F4C7D3]/70 bg-[#FAF3F4]/85 p-4 text-[14px] leading-relaxed text-[#581127] sm:text-[14.5px]">
+              <p>
+                «&nbsp;Tout a commencé par ma propre expérience de cliente. À mes débuts, je commandais en ligne
+                comme tout le monde, en confiant mes achats à des intermédiaires. J’ai connu les attentes
+                interminables, le manque de nouvelles, et la déception de commandes qui n’arrivaient jamais. Plutôt
+                que de baisser les bras, j’ai transformé cette épreuve en force : j’ai appris toute la chaîne d’achat
+                et d’importation par moi-même pour créer le service sérieux que j’aurais voulu trouver.&nbsp;»
+              </p>
+              <p>
+                «&nbsp;Parce que je suis passée par là, je sais exactement ce que vous ressentez quand vous confiez vos
+                pagnes, vos voiles, vos abayas ou vos paniers SHEIN, Alibaba, TEMU et 1688 depuis la France, les
+                États-Unis ou la Chine. Aujourd’hui, que vous commandiez une pièce coup de cœur ou en masse en tant que
+                grossiste,{' '}
+                <strong className="font-semibold not-italic text-[#3D1220]">Afaura Luméa</strong> vous garantit un
+                suivi transparent et une parole tenue jusqu’à la remise de votre colis. C’est tout le sens de notre
+                signature : <strong className="font-semibold not-italic text-[#3D1220]">Beyond Shopping</strong>.&nbsp;»
+              </p>
             </blockquote>
 
             {/* Localisation & WhatsApp */}
@@ -281,6 +290,40 @@ export function FaqPage() {
               >
                 Lire nos 5 engagements →
               </Link>
+            </div>
+
+            {/* Signature création du site (Missy Shine) */}
+            <div className="mt-5 rounded-2xl border border-[#F4C7D3]/80 bg-[linear-gradient(135deg,#FFF8FA_0%,#FCE8EE_100%)] px-4 py-3.5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7E1E3C]">
+                Création du site · Missy Shine
+              </p>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-[#541225]">
+                Ce site a été conçu sur mesure par <strong className="font-semibold text-[#3D1220]">Missy Shine</strong>.
+                Vous souhaitez un site web sur mesure pour votre boutique ou votre projet&nbsp;? Contactez-moi :
+              </p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                {numeroAffiche && (
+                  <a
+                    href={whatsapp.url(
+                      'Bonjour Missy Shine, j’ai vu votre site Afaura Luméa et j’aimerais créer un site similaire.',
+                    ) || `tel:+${whatsapp.number}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="press inline-flex items-center gap-1.5 rounded-full border border-[#F4C7D3] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#3D1220] transition-colors hover:border-[#7E1E3C]"
+                  >
+                    <Phone className="size-3.5 text-[#7E1E3C]" />
+                    <span>{numeroAffiche}</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => copier('Missy Shine', 'Compte Instagram « Missy Shine »')}
+                  className="press inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#F4C7D3] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#581127] transition-colors hover:border-[#7E1E3C]"
+                >
+                  <Instagram className="size-3.5 text-[#7E1E3C]" />
+                  <span>Instagram : Missy Shine</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>

@@ -91,11 +91,13 @@ export function AboutPage() {
           Comment est née Afaura Luméa.
         </h1>
         <p className="mt-5 max-w-2xl text-[15.5px] leading-relaxed text-graphite">
-          Au départ, je commandais sur SHEIN en passant par des intermédiaires. Après avoir confié
-          mon argent à des personnes qui ne m’ont jamais livré mes colis, j’ai décidé de créer un
-          service fiable et transparent : faciliter les commandes depuis la France, les États-Unis
-          et la Chine (SHEIN, Alibaba, 1688, TEMU), aussi bien pour vous que pour les grossistes qui
-          achètent en masse. C’est tout le sens de notre slogan : Beyond Shopping.
+          Tout a commencé par ma propre expérience de cliente. Après avoir connu les attentes
+          interminables et la déception de commandes confiées à des intermédiaires qui n’arrivaient
+          jamais, j’ai choisi de transformer cette épreuve en force : maîtriser toute la chaîne
+          d’achat depuis la France, les États-Unis et la Chine (SHEIN, Alibaba, 1688, TEMU) pour
+          offrir aux clientes — pour leurs pagnes, voiles et envies du quotidien comme aux
+          grossistes — un accompagnement fiable, transparent et sans mauvaise surprise. C’est tout
+          le sens de notre signature : Beyond Shopping.
         </p>
 
         {/*

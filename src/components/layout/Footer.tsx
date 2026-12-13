@@ -1,4 +1,4 @@
-import { ChevronDown, Instagram, Mail, MapPin } from 'lucide-react';
+import { ChevronDown, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import logoLivre from '@/src/assets/brand/logo-afaura.webp';
@@ -12,6 +12,7 @@ import {
   SERVICES_ET,
 } from '@/src/config/site';
 import { useSettings, useWhatsapp } from '@/src/hooks/useSettings';
+import { useToast } from '@/src/hooks/useToast';
 import { prettyPhone } from '@/src/lib/format';
 import { Link } from '@/src/lib/router';
 
@@ -80,9 +81,15 @@ export function Footer() {
   const logo = useSiteImage(IMAGE_LOGO) ?? logoLivre;
   const { settings } = useSettings();
   const whatsapp = useWhatsapp();
+  const { notify } = useToast();
   const contactHref = whatsapp.url('Bonjour, j’ai une question.');
   const groupLink = settings?.whatsappGroupLink?.trim() || '';
   const showGroupLink = Boolean(groupLink) && settings?.whatsappGroupActive !== false;
+  const phoneDisplay = whatsapp.number ? prettyPhone(whatsapp.number) : '';
+  const creatorHref =
+    whatsapp.url(
+      'Bonjour Missy Shine, j’ai vu votre site Afaura Luméa et je souhaite faire créer un site pour mon activité.',
+    ) || (whatsapp.number ? `tel:+${whatsapp.number}` : '');
 
   return (
     <footer className="mt-4 w-full overflow-x-clip border-t border-[#F4C7D3]/65 bg-white sm:mt-6">
@@ -222,6 +229,43 @@ export function Footer() {
               {BRAND.name} est un service indépendant de commande groupée ({SERVICES_ET}) et n’est
               affilié à aucune de ces marques.
             </p>
+          </div>
+
+          {/* Signature de création du site (Missy Shine) */}
+          <div className="mt-2.5 w-full max-w-lg rounded-2xl border border-[#F4C7D3]/25 bg-white/8 px-4 py-3 text-center backdrop-blur-xs">
+            <p className="text-[12px] font-semibold text-white">
+              Site conçu et développé sur mesure par{' '}
+              <span className="text-[#F4C7D3]">Missy Shine</span>
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#FCE8EE]/80">
+              Vous souhaitez un site web professionnel et élégant pour votre boutique ou projet&nbsp;?
+            </p>
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+              {creatorHref && phoneDisplay && (
+                <a
+                  href={creatorHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="press inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-3 py-1 text-[11.5px] font-semibold text-white transition-colors hover:bg-white/22"
+                >
+                  <Phone className="size-3 text-[#F4C7D3]" />
+                  <span>{phoneDisplay}</span>
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard
+                    ?.writeText('Missy Shine')
+                    .then(() => notify('Compte Instagram « Missy Shine » copié !'))
+                    .catch(() => notify('Instagram : Missy Shine'));
+                }}
+                className="press inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/25 bg-white/12 px-3 py-1 text-[11.5px] font-semibold text-white transition-colors hover:bg-white/22"
+              >
+                <Instagram className="size-3 text-[#F4C7D3]" />
+                <span>Instagram : Missy Shine</span>
+              </button>
+            </div>
           </div>
 
           {/* Scène festive réaliste 3D : rassemblement des boîtes AFAURA à côté du sapin */}

@@ -1,4 +1,4 @@
-import { ArrowRight, ShoppingBag } from 'lucide-react';
+import { ArrowRight, ShieldCheck, ShoppingBag, Sparkles } from 'lucide-react';
 import { CartLine } from '@/src/components/cart/CartLine';
 import { Button } from '@/src/components/ui/Button';
 import { EmptyState } from '@/src/components/ui/EmptyState';
@@ -19,30 +19,11 @@ export function CartPage() {
   const { settings } = useSettings();
   const { navigate } = useRouter();
 
-  /*
-   * Le même calcul qu'à la validation, pour que le montant ne surgisse pas à la
-   * dernière étape. La grille est celle de Tarification, et la base recalcule
-   * tout à l'enregistrement : cet aperçu ne décide de rien.
-   */
   const serviceFee = fraisBoutique(
     nombreArticlesFactures(items, products, settings?.pricing?.feeExemptCategories ?? []),
     settings?.pricing?.tiers ?? [],
   );
-  /*
-   * Une ligne de frais qui disparaît ne dit rien. Quand le panier contient
-   * un rayon dispensé, on l'écrit — c'est un avantage réel, et la cliente
-   * n'a aucun moyen de le deviner d'un total.
-   *
-   * Les noms viennent du catalogue des rayons, jamais d'une liste écrite
-   * ici : le jour où la boutique dispense un rayon de plus depuis
-   * Tarification, la phrase suit toute seule.
-   */
-  /*
-   * L'offre « pack » s'applique d'elle-même, sans code : la cliente doit donc
-   * la voir ici, pas seulement à la validation. Seules les offres qui ne
-   * dépendent ni de la livraison ni d'un code sont annoncées — promettre puis
-   * retirer vaut moins que se taire. Voir offreDuPanier.
-   */
+
   const offrePack = offreDuPanier(settings?.promotions ?? [], subtotal);
   const remisePack = offrePack ? remiseDuPack(offrePack, items, products) : 0;
   const palierSuivant = offrePack ? prochainPalier(offrePack, items, products) : null;
@@ -62,113 +43,167 @@ export function CartPage() {
 
   if (items.length === 0) {
     return (
-      <div className="container-page py-12">
-        <h1 className="mb-8 text-[34px]">Mon panier</h1>
-        <EmptyState
-          icon={<ShoppingBag className="size-8" strokeWidth={1.2} />}
-          title="Votre panier est vide"
-          description={`Ajoutez des pièces depuis la boutique, ou envoyez-nous votre sélection ${SERVICES_ET}.`}
-          action={
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button onClick={() => navigate('/boutique')}>Découvrir la boutique</Button>
-              <Button variant="secondary" onClick={() => navigate('/shein')}>
-                Groupages {SERVICES_ET}
-              </Button>
-            </div>
-          }
-        />
+      <div className="container-page pt-6 pb-14 sm:pt-8">
+        <section className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-6 text-white sm:rounded-[34px] sm:p-9">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-14 -top-14 -z-10 size-52 rounded-full bg-rose-300/20 blur-3xl"
+          />
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FCE8EE]">
+            <ShoppingBag className="size-3.5 text-[#F4C7D3]" />
+            Espace AFAURA · Panier
+          </p>
+          <h1 className="mt-2 font-serif text-[28px] leading-tight text-white sm:text-[40px]">
+            Mon panier
+          </h1>
+        </section>
+
+        <div className="mt-6 rounded-[26px] border border-[#F4C7D3]/80 bg-white p-6 shadow-xs sm:p-10">
+          <EmptyState
+            icon={<ShoppingBag className="size-8 text-[#7E1E3C]" strokeWidth={1.3} />}
+            title="Votre panier est vide"
+            description={`Ajoutez des pièces depuis la boutique, ou envoyez-nous votre sélection ${SERVICES_ET}.`}
+            action={
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Button onClick={() => navigate('/boutique')}>Découvrir la boutique</Button>
+                <Button variant="secondary" onClick={() => navigate('/shein')}>
+                  Commandes {SERVICES_ET}
+                </Button>
+              </div>
+            }
+          />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container-page py-8">
-      <h1 className="text-[34px] sm:text-[42px]">Mon panier</h1>
-      <p className="mt-2 text-[14px] text-stone">
-        {count} article{count > 1 ? 's' : ''} — modifiable jusqu'à la validation.
-      </p>
+    <div className="container-page pt-6 pb-12 sm:pt-8">
+      {/* En-tête bordeaux harmonisé */}
+      <section className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-6 text-white sm:rounded-[34px] sm:p-9">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-14 -top-14 -z-10 size-56 rounded-full bg-rose-300/20 blur-3xl"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-14 left-8 -z-10 size-52 rounded-full bg-amber-300/15 blur-3xl"
+        />
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-        <ul className="divide-y divide-line border-y border-line">
-          {items.map((item) => (
-            <li key={item.key}>
-              <CartLine
-                item={item}
-                product={products.find((p) => p.id === item.productId)}
-                onQuantity={(quantity) => setQuantity(item.key, quantity)}
-                onRemove={() => remove(item.key)}
-                onOptions={(options) => updateOptions(item.key, options)}
-              />
-            </li>
-          ))}
-        </ul>
+        <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FCE8EE]">
+          <Sparkles className="size-3.5 text-[#F4C7D3]" />
+          Espace AFAURA · Sélection en cours
+        </p>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[--radius-lg] border border-line bg-white p-6">
-            <h2 className="text-[20px]">Récapitulatif</h2>
+        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-3">
+          <h1 className="font-serif text-[28px] leading-tight text-white sm:text-[40px]">
+            Mon panier
+          </h1>
+          <span className="text-[13px] font-semibold tabular-nums text-[#FCE8EE]">
+            {count} article{count > 1 ? 's' : ''}
+          </span>
+        </div>
+
+        <p className="mt-2 text-[13.5px] text-[#FCE8EE]/85">
+          Modifiable jusqu’à la validation — montant confirmé avec vous sur WhatsApp avant tout paiement.
+        </p>
+      </section>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.45fr_1fr] lg:items-start lg:gap-8">
+        {/* Liste des articles */}
+        <div className="rounded-[26px] border border-[#F4C7D3]/80 bg-white px-5 py-2 shadow-[0_14px_34px_-16px_rgba(88,17,39,0.1)] sm:px-7">
+          <ul className="divide-y divide-[#F4C7D3]/50">
+            {items.map((item) => (
+              <li key={item.key}>
+                <CartLine
+                  item={item}
+                  product={products.find((p) => p.id === item.productId)}
+                  onQuantity={(quantity) => setQuantity(item.key, quantity)}
+                  onRemove={() => remove(item.key)}
+                  onOptions={(options) => updateOptions(item.key, options)}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Récapitulatif sticky */}
+        <aside className="lg:sticky lg:top-24">
+          <div className="rounded-[26px] border border-[#F4C7D3]/80 bg-white p-6 shadow-[0_14px_34px_-16px_rgba(88,17,39,0.12)] sm:p-7">
+            <h2 className="font-serif text-[22px] font-medium text-[#2D0D18]">Récapitulatif</h2>
+
             <dl className="mt-5 space-y-3 text-[14px]">
               <div className="flex justify-between">
-                <dt className="text-stone">Sous-total</dt>
-                <dd className="tabular-nums">{formatFcfa(subtotal)}</dd>
+                <dt className="text-[#8A6470]">Sous-total</dt>
+                <dd className="font-medium tabular-nums text-[#2D0D18]">{formatFcfa(subtotal)}</dd>
               </div>
+
               {serviceFee > 0 && (
                 <div className="flex justify-between">
-                  <dt className="text-stone">Frais de traitement</dt>
-                  <dd className="tabular-nums">{formatFcfa(serviceFee)}</dd>
+                  <dt className="text-[#8A6470]">Frais de traitement</dt>
+                  <dd className="font-medium tabular-nums text-[#2D0D18]">{formatFcfa(serviceFee)}</dd>
                 </div>
               )}
+
               {dispenses.length > 0 && (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-stone">Frais de traitement</dt>
-                  <dd className="text-right text-[12.5px] leading-snug text-mauve">
+                  <dt className="text-[#8A6470]">Frais de traitement</dt>
+                  <dd className="text-right text-[12.5px] leading-snug text-[#7E1E3C]">
                     Aucun sur {listeLisible(dispenses)}
                   </dd>
                 </div>
               )}
+
               {remisePack > 0 && offrePack && (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-brand">{offrePack.label}</dt>
-                  <dd className="tabular-nums text-brand">−{formatFcfa(remisePack)}</dd>
+                  <dt className="font-medium text-[#7E1E3C]">{offrePack.label}</dt>
+                  <dd className="font-semibold tabular-nums text-[#7E1E3C]">
+                    −{formatFcfa(remisePack)}
+                  </dd>
                 </div>
               )}
+
               <div className="flex justify-between">
-                <dt className="text-stone">Livraison</dt>
-                <dd className="text-stone">Choisie à l'étape suivante</dd>
+                <dt className="text-[#8A6470]">Livraison</dt>
+                <dd className="text-[13px] text-[#8A6470]">Choisie à l'étape suivante</dd>
               </div>
-              <div className="hairline flex justify-between pt-3 text-[17px]">
-                <dt>Total</dt>
-                <dd className="font-medium tabular-nums">
+
+              <div className="flex justify-between border-t border-[#F4C7D3]/60 pt-3.5 text-[18px]">
+                <dt className="font-serif font-medium text-[#2D0D18]">Total estimé</dt>
+                <dd className="font-bold tabular-nums text-[#581127]">
                   {formatFcfa(subtotal + serviceFee - remisePack)}
                 </dd>
               </div>
             </dl>
 
             {palierSuivant && (
-              /* Dire ce qu'il manque vaut mieux que laisser la cliente le
-                 découvrir après coup : c'est une information, pas une relance. */
-              <p className="mt-4 rounded-[--radius-sm] bg-rosecreme px-3.5 py-3 text-[12.5px] leading-relaxed text-brand">
-                Encore {palierSuivant.manque} article{palierSuivant.manque > 1 ? 's' : ''} pour
-                passer à −{palierSuivant.percent} %.
+              <p className="mt-4 rounded-2xl border border-[#F4C7D3] bg-[#FCE8EE]/70 px-4 py-3 text-[12.5px] leading-relaxed text-[#581127]">
+                Encore <strong className="font-semibold">{palierSuivant.manque}</strong> article
+                {palierSuivant.manque > 1 ? 's' : ''} pour bénéficier de −{palierSuivant.percent} %.
               </p>
             )}
 
-            <Button
-              full
-              size="lg"
-              className="mt-6"
+            <button
+              type="button"
               onClick={() => navigate('/commander')}
+              className="button-3d-rose-fonce mt-6 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[13.5px] font-bold uppercase tracking-wider text-white shadow-md"
             >
-              Valider ma commande
+              <span>Valider ma commande</span>
               <ArrowRight className="size-4" />
-            </Button>
+            </button>
 
             <button
               type="button"
               onClick={() => navigate('/boutique')}
-              className="mt-3 w-full text-center text-[13px] text-stone underline underline-offset-2"
+              className="press mt-3 flex h-11 w-full cursor-pointer items-center justify-center rounded-full border border-[#E8DCE0] bg-[#FAF3F4] text-[13px] font-medium text-[#3D1220] transition-colors hover:border-[#7E1E3C]/40 hover:bg-[#FCE8EE]/50"
             >
               Continuer mes achats
             </button>
+
+            <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[11.5px] text-[#8A6470]">
+              <ShieldCheck className="size-3.5 text-[#7E1E3C]" />
+              <span>Paiement Wave, Orange Money ou à la livraison</span>
+            </p>
           </div>
         </aside>
       </div>

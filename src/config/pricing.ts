@@ -22,34 +22,34 @@ export const DEFAULT_PRICING: PricingConfig = {
    * le même travail de préparation.
    */
   tiers: [
-    { id: 't1', minItems: 1, maxItems: 10, fee: 2000 },
-    { id: 't2', minItems: 11, maxItems: 20, fee: 2500 },
+    { id: 't1', minItems: 1, maxItems: 10, fee: 1000 },
+    { id: 't2', minItems: 11, maxItems: 20, fee: 2000 },
     { id: 't3', minItems: 21, maxItems: null, fee: 3000 },
   ],
 
   /** Stratégie alternative : pourcentage de la valeur déclarée des articles. */
-  valuePercent: { percent: 12, minFee: 2000, maxFee: null },
+  valuePercent: { percent: 12, minFee: 1000, maxFee: null },
 
   /** Livraison propre au service SHEIN (destination du groupage). */
   deliveryOptions: [
     {
       id: 'pickup',
-      label: 'Retrait en main propre',
-      hint: 'Point de remise communiqué sur WhatsApp.',
+      label: 'Retrait sur place (Saint-Louis)',
+      hint: 'Gratuit uniquement si vous passez récupérer votre colis chez nous à Saint-Louis.',
       fee: 0,
       type: 'pickup',
     },
     {
       id: 'local',
-      label: 'Livraison locale',
-      hint: 'Dans la ville de destination du groupage.',
-      fee: null,
+      label: 'Livraison locale à Saint-Louis',
+      hint: 'Livraison à domicile dans la ville de Saint-Louis.',
+      fee: 2000,
       type: 'delivery',
     },
     {
       id: 'home',
-      label: 'Livraison à domicile',
-      hint: 'Adresse précise, hors ville de destination.',
+      label: 'Livraison hors ville (Louga, Thiès, Dakar…)',
+      hint: 'Tarif appliqué automatiquement selon la localité configurée.',
       fee: null,
       type: 'delivery',
     },
@@ -57,91 +57,57 @@ export const DEFAULT_PRICING: PricingConfig = {
 
   /**
    * Conversion vers le FCFA.
-   * L'euro a une parité fixe avec le franc CFA (1 € = 655,957 FCFA) : ce taux
-   * n'est pas une estimation. Les autres devises flottent, donc leur taux
-   * reste vide tant qu'il n'est pas saisi — le site affiche alors « à confirmer »
-   * plutôt qu'un montant inventé.
    */
   conversionRates: {
     XOF: 1,
     EUR: 655.957,
-    /*
-     * Taux du dollar fixé par la boutique, et non relevé sur un marché : il
-     * couvre aussi les frais de transfert, que le cours brut ignore. Il se
-     * change depuis Administration → Tarification le jour où elle le décide.
-     */
-    USD: 550,
+    USD: 575,
   },
 
   defaultCurrency: 'EUR',
 
-  /**
-   * ─────────────────────────────────────────────────────────────
-   *  LES RUBRIQUES DE SERVICE — valeurs de départ
-   * ─────────────────────────────────────────────────────────────
-   *  Elles étaient écrites en dur dans la page des services. Le jour où
-   *  TEMU est arrivé, il a fallu rouvrir le code pour une ligne de prix.
-   *  Elles se modifient maintenant depuis Administration → Tarification.
-   *
-   *  LES DÉLAIS REPRIS ICI SONT CEUX QUI FIGURAIENT DÉJÀ SUR LA PAGE.
-   *  Aucun n'a été inventé pour l'occasion, et ceux qui manquent restent
-   *  vides : la page dit alors « confirmé sur WhatsApp avant tout
-   *  paiement », ce qui est vrai, au lieu d'un chiffre qui ne le serait
-   *  peut-être pas.
-   */
   serviceRubrics: [
     {
       id: 'shein-express',
       service: 'SHEIN',
-      label: 'SHEIN Express',
+      label: 'SHEIN Standard',
       delay: '15 jours max (2 semaines)',
       perKilo: null,
       flatFee: null,
-      note: 'Acheminement régulier par groupage.',
+      note: 'Frais de traitement par nombre d’articles : 1 000 F (1–10), 2 000 F (11–20), 3 000 F (21+).',
       active: true,
     },
     {
       id: 'alibaba-avion',
       service: 'ALIBABA',
-      label: 'ALIBABA Fret Avion',
-      delay: '15 à 20 jours',
-      perKilo: null,
-      flatFee: null,
-      note: 'Idéal grossistes & commandes urgentes.',
+      label: 'Alibaba Fret Aérien',
+      delay: '15 à 20 jours ouvrés',
+      perKilo: 8500,
+      flatFee: 1000,
+      note: '8 500 FCFA / kg + 1 000 FCFA de frais de service (quel que soit le poids).',
       active: true,
     },
     {
-      id: 'alibaba-maritime',
+      id: 'alibaba-express',
       service: 'ALIBABA',
-      label: 'ALIBABA Fret Maritime',
-      delay: '2 à 3 mois maximum',
-      perKilo: null,
-      flatFee: null,
-      note: 'Ultra économique pour les gros volumes & cartons.',
+      label: 'Alibaba Express',
+      delay: '7 à 12 jours ouvrés',
+      perKilo: 13000,
+      flatFee: 1000,
+      note: '13 000 FCFA / kg + 1 000 FCFA de frais de service pour les commandes urgentes.',
       active: true,
     },
     {
-      /*
-       * Les deux seuls montants au kilo que la boutique ait arrêtés à ce
-       * jour. Ils ne sont pas un tarif officiel figé : ils se changent
-       * depuis l'administration comme tout le reste.
-       */
       id: 'temu-standard',
       service: 'TEMU',
       label: 'TEMU Standard',
-      delay: '',
+      delay: 'Confirmé sur WhatsApp',
       perKilo: 9000,
       flatFee: 1000,
-      note: 'Validation et achat de votre panier.',
+      note: '9 000 FCFA / kg + 1 000 FCFA de frais de service.',
       active: true,
     },
     {
-      /*
-       * TEMU Express existe, mais ses montants ne sont pas encore
-       * arrêtés. La rubrique attend donc décochée : elle ne s'affiche
-       * pas sur le site, et il suffit de saisir ses deux chiffres dans
-       * l'administration puis de la cocher pour qu'elle apparaisse.
-       */
       id: 'temu-express',
       service: 'TEMU',
       label: 'TEMU Express',
@@ -154,21 +120,11 @@ export const DEFAULT_PRICING: PricingConfig = {
     {
       id: '1688-avion',
       service: '1688',
-      label: '1688.com Fret Avion',
+      label: '1688.com Fret Aérien',
       delay: '15 à 20 jours ouvrés',
-      perKilo: null,
-      flatFee: null,
-      note: 'Achat direct fournisseur Chine & expédition rapide.',
-      active: true,
-    },
-    {
-      id: '1688-maritime',
-      service: '1688',
-      label: '1688.com Fret Maritime',
-      delay: '2 à 3 mois maximum',
-      perKilo: null,
-      flatFee: null,
-      note: 'Solution économique pour gros cartons & stocks usine.',
+      perKilo: 8500,
+      flatFee: 1000,
+      note: '8 500 FCFA / kg + 1 000 FCFA de frais de service.',
       active: true,
     },
   ],

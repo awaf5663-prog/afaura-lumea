@@ -88,7 +88,7 @@ export function WhatsAppCommunityCard({ compact = false, className = '' }: Whats
               rel="noopener noreferrer"
               className="press inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-[12.5px] font-bold text-[#075E54] shadow-xs hover:bg-emerald-50"
             >
-              <span>Rejoindre</span>
+              <span>Rejoindre le groupe</span>
               <ExternalLink className="size-3.5" />
             </a>
           </div>

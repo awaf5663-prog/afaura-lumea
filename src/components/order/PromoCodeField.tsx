@@ -5,13 +5,7 @@ import { useSettings } from '@/src/hooks/useSettings';
 import { cn } from '@/src/lib/cn';
 
 /**
- * Saisie d'un code promo.
- *
- * La vérification faite ici sert à répondre tout de suite — « code appliqué »,
- * « réservé aux étudiantes », « pas en cours ». Elle ne décide de rien : le
- * montant définitif est recalculé au moment d'enregistrer la commande, à partir
- * des règles enregistrées. Une cliente qui trafiquerait cette page verrait un
- * message flatteur et paierait quand même le tarif normal.
+ * Saisie d'un code promo — restylée aux couleurs Espace AFAURA.
  */
 export function PromoCodeField({
   value,
@@ -20,7 +14,6 @@ export function PromoCodeField({
 }: {
   value: string;
   onChange: (next: string) => void;
-  /** Le contexte de la commande, sans le code : il est ajouté ici. */
   context: Omit<PromotionContext, 'code'>;
 }) {
   const { settings } = useSettings();
@@ -35,14 +28,19 @@ export function PromoCodeField({
   const problem = touched && result && 'reason' in result ? result.reason : null;
 
   return (
-    <div>
-      <label htmlFor="promo-code" className="block text-[13px] font-medium text-graphite">
-        Code promo
-        <span className="ml-1.5 font-normal text-stone">(facultatif)</span>
+    <div className="rounded-2xl border border-[#F4C7D3]/80 bg-[#FAF3F4]/75 p-4">
+      <label
+        htmlFor="promo-code"
+        className="flex items-center justify-between gap-2 text-[13px] font-semibold text-[#2D0D18]"
+      >
+        <span className="inline-flex items-center gap-2">
+          <BadgePercent className="size-4 text-[#7E1E3C]" />
+          <span>Code promotionnel</span>
+        </span>
+        <span className="text-[11.5px] font-normal text-[#6E4956]">Facultatif</span>
       </label>
 
-      <div className="relative mt-1.5">
-        <BadgePercent className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone" />
+      <div className="relative mt-2.5">
         <input
           id="promo-code"
           value={value}
@@ -53,14 +51,18 @@ export function PromoCodeField({
           autoCorrect="off"
           spellCheck={false}
           className={cn(
-            'w-full rounded-[--radius-sm] border bg-white py-3 pl-10 pr-10 text-[15px] uppercase tracking-[0.08em] focus:outline-none',
-            applied ? 'border-[#17803f]' : problem ? 'border-[#8a2f2f]' : 'border-line focus:border-ink',
+            'w-full rounded-xl border bg-white py-2.5 pl-4 pr-10 text-[14.5px] font-semibold uppercase tracking-[0.08em] text-[#2D0D18] placeholder:font-normal placeholder:tracking-normal placeholder:text-[#8A6470]/70 focus:outline-none focus:ring-2',
+            applied
+              ? 'border-emerald-600 focus:border-emerald-600 focus:ring-emerald-600/15'
+              : problem
+                ? 'border-[#8a2f2f] focus:border-[#8a2f2f] focus:ring-[#8a2f2f]/15'
+                : 'border-[#F4C7D3] focus:border-[#7E1E3C] focus:ring-[#7E1E3C]/15',
           )}
         />
         {value.trim() !== '' && (
           <span className="absolute right-3.5 top-1/2 -translate-y-1/2">
             {applied ? (
-              <Check className="size-4 text-[#17803f]" />
+              <Check className="size-4 text-emerald-700" />
             ) : touched ? (
               <X className="size-4 text-[#8a2f2f]" />
             ) : null}
@@ -69,11 +71,14 @@ export function PromoCodeField({
       </div>
 
       {applied && (
-        <p className="mt-1.5 text-[12.5px] text-[#17803f]">
-          <span className="font-medium">{applied.label}</span> — {describeEffect(applied.effect)}.
+        <p className="mt-2 flex items-center gap-1.5 text-[12.5px] font-medium text-emerald-700">
+          <Check className="size-3.5 shrink-0" />
+          <span>
+            {applied.label} — {describeEffect(applied.effect)}.
+          </span>
         </p>
       )}
-      {problem && <p className="mt-1.5 text-[12.5px] text-[#8a2f2f]">{problem}</p>}
+      {problem && <p className="mt-2 text-[12.5px] text-[#8a2f2f]">{problem}</p>}
     </div>
   );
 }

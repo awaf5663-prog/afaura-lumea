@@ -1,14 +1,16 @@
 export type PlateformeId = 'shein' | 'alibaba' | 'temu' | '1688';
 
-export type TransitOptionId = 'express_avion' | 'fret_maritime';
+export type TransitOptionId = 'express_avion' | 'alibaba_express';
 
 export interface PlateformeMode {
   id: TransitOptionId;
   rubricId: string;
   label: string;
   badge: string;
-  icon: 'plane' | 'ship';
+  icon: 'plane' | 'zap';
   delaiDefaut: string;
+  perKiloDefaut: number;
+  flatFeeDefaut: number;
   idealPour: string;
   details: string[];
 }
@@ -25,7 +27,9 @@ export interface PlateformeInfo {
   recadre: string;
   resume: string;
   delaiDefaut: string;
-  /** Modes d'acheminement sélectionnables (ex. Fret Avion vs Fret Maritime sur Alibaba / 1688). */
+  perKiloDefaut?: number;
+  flatFeeDefaut?: number;
+  /** Modes d'acheminement sélectionnables (Fret Aérien vs Alibaba Express sur Alibaba). */
   modes?: PlateformeMode[];
   etapes: Array<{ titre: string; texte: string }>;
   infosRequises: string[];
@@ -68,60 +72,64 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
     infosRequises: [
       'Le lien SHEIN de chaque article (ou une capture claire de votre panier)',
       'La taille et le coloris exacts souhaités',
-      'La quantité et le prix affiché dans l’application',
+      'La quantité et le prix affiché dans l’application (converti au taux USD du jour)',
     ],
   },
   {
     id: 'alibaba',
     serviceKey: 'ALIBABA',
     nom: 'Alibaba',
-    sousTitre: 'Lots & gros',
+    sousTitre: 'Aérien & Express',
     couleursTexte: 'text-[#E85B00]',
     appUrl: 'https://www.alibaba.com',
     appButtonLabel: 'Ouvrir l’application Alibaba',
     logo: `${BASE}assets/aistudio/1132373900038676064_b6cc997e.jpg`,
     recadre: 'scale-[1.26]',
     resume:
-      'Commandes en gros, lots pour revendeuses ou pièces uniques chez les fournisseurs Alibaba — sans chercher de transitaire.',
-    delaiDefaut: '15 à 20 jours (avion) · 2 à 3 mois max (bateau)',
+      'Commandes en gros, lots pour revendeuses ou pièces uniques chez les fournisseurs Alibaba — par Fret Aérien ou Alibaba Express, sans transitaire.',
+    delaiDefaut: '15 à 20 jours (Aérien) · 7 à 12 jours (Express)',
     modes: [
       {
         id: 'express_avion',
         rubricId: 'alibaba-avion',
-        label: 'Fret Express Avion',
-        badge: 'Rapide · 15 à 20 jours',
+        label: 'Fret Aérien (Standard)',
+        badge: '8 500 FCFA / kg · + 1 000 F frais',
         icon: 'plane',
         delaiDefaut: '15 à 20 jours ouvrés',
-        idealPour: 'Commandes urgentes, échantillons et lots légers à moyens.',
+        perKiloDefaut: 8500,
+        flatFeeDefaut: 1000,
+        idealPour: 'Commandes régulières, lots boutique et réassorts économiques.',
         details: [
-          'Acheminement aérien rapide jusqu’au Sénégal (15 à 20 jours ouvrés).',
-          'Négociation fournisseur, vérification et dédouanement gérés à 100 % par AFAURA.',
-          'Montant complet (articles + fret au poids) confirmé en FCFA avant tout paiement.',
+          'Transport aérien facturé à 8 500 FCFA par kilogramme.',
+          'Frais de service fixes : 1 000 FCFA seulement, quel que soit le poids du colis.',
+          'Négociation fournisseur, dédouanement et livraison locale pris en charge à 100 % par AFAURA.',
         ],
       },
       {
-        id: 'fret_maritime',
-        rubricId: 'alibaba-maritime',
-        label: 'Fret Maritime (Bateau)',
-        badge: 'Économique · 2 à 3 mois max',
-        icon: 'ship',
-        delaiDefaut: '2 à 3 mois maximum',
-        idealPour: 'Gros cartons, stocks de boutique et volumes importants.',
+        id: 'alibaba_express',
+        rubricId: 'alibaba-express',
+        label: 'Alibaba Express',
+        badge: '13 000 FCFA / kg · + 1 000 F frais',
+        icon: 'zap',
+        delaiDefaut: '7 à 12 jours ouvrés',
+        perKiloDefaut: 13000,
+        flatFeeDefaut: 1000,
+        idealPour: 'Commandes urgentes et livraisons prioritaires rapides.',
         details: [
-          'Solution la plus économique pour les gros volumes et cartons lourds.',
-          'Aucun transitaire à chercher : prise en charge du fournisseur jusqu’au retrait/livraison.',
-          'Tarif et frais confirmés sur WhatsApp selon le volume (CBM) ou le poids avant paiement.',
+          'Acheminement prioritaire Express à 13 000 FCFA par kilogramme.',
+          'Frais de service fixes : 1 000 FCFA seulement, quel que soit le poids.',
+          'Aucun transitaire à chercher : nous gérons l’envoi du fournisseur jusqu’au Sénégal.',
         ],
       },
     ],
     etapes: [
       {
         titre: 'Repérez vos lots sur Alibaba',
-        texte: 'Ouvrez Alibaba, choisissez vos produits et notez la quantité minimale ou les variantes souhaitées.',
+        texte: 'Ouvrez Alibaba, choisissez vos produits et notez la quantité ou les variantes souhaitées.',
       },
       {
-        titre: 'Choisissez Avion ou Bateau',
-        texte: 'Sélectionnez le Fret Express Avion (rapide) ou le Fret Maritime (économique pour gros cartons).',
+        titre: 'Choisissez Aérien ou Express',
+        texte: 'Sélectionnez le Fret Aérien (8 500 F/kg) ou Alibaba Express (13 000 F/kg) selon votre urgence.',
       },
       {
         titre: 'Envoyez votre demande sans transitaire',
@@ -129,12 +137,12 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
       },
       {
         titre: 'Validation du devis en FCFA',
-        texte: 'Nous chiffrons l’achat, le fret et la livraison en FCFA sur WhatsApp avant toute validation.',
+        texte: 'Nous confirmons l’achat, les 1 000 F de frais et le transport sur WhatsApp avant tout paiement.',
       },
     ],
     infosRequises: [
-      'Le lien du produit Alibaba (ou capture d’écran avec nom du fournisseur / référence)',
-      'Le mode souhaité : Fret Express Avion ou Fret Maritime (Bateau)',
+      'Le lien du produit Alibaba (ou capture d’écran avec référence / fournisseur)',
+      'Le mode souhaité : Fret Aérien (8 500 F/kg) ou Alibaba Express (13 000 F/kg)',
       'La quantité exacte, les variantes/couleurs et le prix affiché en USD ($)',
     ],
   },
@@ -149,8 +157,10 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
     logo: `${BASE}assets/aistudio/9781324182824597_baaf7370.jpg`,
     recadre: 'scale-[1.06]',
     resume:
-      'Accessoires tendance, rangements, gadgets du quotidien et déco TEMU regroupés et expédiés au Sénégal en toute simplicité.',
+      'Accessoires tendance, rangements, gadgets du quotidien et déco TEMU regroupés et expédiés au Sénégal à 9 000 FCFA / kg + 1 000 FCFA de frais.',
     delaiDefaut: 'Confirmé sur WhatsApp',
+    perKiloDefaut: 9000,
+    flatFeeDefaut: 1000,
     etapes: [
       {
         titre: 'Choisissez vos articles sur TEMU',
@@ -166,7 +176,7 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
       },
       {
         titre: 'Chiffrage transparent en FCFA',
-        texte: 'Nous confirmons les frais, le tarif au kilo et le délai sur WhatsApp avant tout paiement.',
+        texte: 'Tarif à 9 000 F/kg + 1 000 F de frais confirmé sur WhatsApp avant tout paiement.',
       },
     ],
     infosRequises: [
@@ -186,46 +196,18 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
     logo: `${BASE}assets/aistudio/1010706341374017931_b7122fbd.jpg`,
     recadre: 'scale-[1.06]',
     resume:
-      'Achats directs usine en Chine sur 1688.com aux meilleurs prix grossiste : nous gérons la langue, le paiement fournisseur et le fret.',
-    delaiDefaut: '15 à 20 jours (avion) · 2 à 3 mois max (bateau)',
-    modes: [
-      {
-        id: 'express_avion',
-        rubricId: '1688-avion',
-        label: 'Fret Express Avion',
-        badge: 'Rapide · 15 à 20 jours',
-        icon: 'plane',
-        delaiDefaut: '15 à 20 jours ouvrés',
-        idealPour: 'Réassorts rapides de boutique et lots légers.',
-        details: [
-          'Achat direct chez le fournisseur chinois en RMB/Yuans convertis pour vous en FCFA.',
-          'Expédition aérienne rapide en 15 à 20 jours ouvrés avec suivi complet.',
-          'Aucune barrière de langue ni besoin de carte chinoise Alipay : AFAURA gère tout.',
-        ],
-      },
-      {
-        id: 'fret_maritime',
-        rubricId: '1688-maritime',
-        label: 'Fret Maritime (Bateau)',
-        badge: 'Économique · 2 à 3 mois max',
-        icon: 'ship',
-        delaiDefaut: '2 à 3 mois maximum',
-        idealPour: 'Grosses quantités usine, cartons lourds et lancement de stock.',
-        details: [
-          'Idéal pour réduire au maximum le coût d’acheminement sur les gros lots.',
-          'Regroupement en entrepôt Chine, dédouanement et livraison au Sénégal pris en charge.',
-          'Devis complet validé ensemble sur WhatsApp avant tout règlement.',
-        ],
-      },
-    ],
+      'Achats directs usine en Chine sur 1688.com aux meilleurs prix grossiste : Fret Aérien à 8 500 FCFA / kg + 1 000 FCFA de frais de service.',
+    delaiDefaut: '15 à 20 jours ouvrés',
+    perKiloDefaut: 8500,
+    flatFeeDefaut: 1000,
     etapes: [
       {
         titre: 'Repérez vos produits sur 1688.com',
         texte: 'Ouvrez 1688.com ou envoyez-nous les captures / liens des articles repérés chez le fournisseur.',
       },
       {
-        titre: 'Choisissez Avion ou Bateau',
-        texte: 'Sélectionnez le fret aérien pour aller vite ou le fret maritime pour les gros volumes.',
+        titre: 'Fret Aérien à 8 500 FCFA / kg',
+        texte: 'Expédition aérienne directe avec 1 000 FCFA de frais de service fixes (pas d’option Express sur 1688).',
       },
       {
         titre: 'Nous gérons le fournisseur pour vous',
@@ -238,8 +220,8 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
     ],
     infosRequises: [
       'Le lien 1688.com ou une capture d’écran du produit (photo + prix en ¥/RMB)',
-      'Le choix entre Fret Express Avion ou Fret Maritime (Bateau)',
       'Les quantités, coloris et tailles souhaités pour le lot',
+      'Fret Aérien standard à 8 500 FCFA / kg + 1 000 FCFA de frais de service',
     ],
   },
 ] as const;

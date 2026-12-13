@@ -583,7 +583,9 @@ export const toShein = (r: Row): SheinRequest => ({
       ? r.platform
       : undefined,
   alibabaTransitMode:
-    r.alibaba_transit_mode === 'express_avion' || r.alibaba_transit_mode === 'fret_maritime'
+    r.alibaba_transit_mode === 'express_avion' ||
+    r.alibaba_transit_mode === 'alibaba_express' ||
+    r.alibaba_transit_mode === 'fret_maritime'
       ? r.alibaba_transit_mode
       : undefined,
   currencyAmount: typeof r.currency_amount === 'number' ? r.currency_amount : null,

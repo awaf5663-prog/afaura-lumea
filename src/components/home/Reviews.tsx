@@ -3,12 +3,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Heart,
-  MapPin,
   MessageSquarePlus,
   Send,
-  Sparkles,
   Star,
-  ThumbsUp,
   X,
 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
@@ -20,10 +17,8 @@ import { openWhatsapp } from '@/src/lib/whatsappHandoff';
 import type { Review } from '@/src/types';
 
 const USER_REVIEWS_KEY = 'afaura.userReviews.v1';
-const USER_LIKES_KEY = 'afaura.reviewLikes.v1';
 
 export interface VerifiedReview extends Review {
-  likes?: number;
   avatarBg?: string;
   productName?: string;
 }
@@ -34,12 +29,11 @@ export const DEFAULT_REVIEWS: VerifiedReview[] = [
     productId: 'abaya-leopard-fauve',
     productName: 'Abaya Soie & Mousseline',
     customerName: 'Fatou Diop',
-    city: 'Saint-Louis (Ndar)',
+    city: 'Saint-Louis',
     rating: 5,
     date: 'Il y a 2 jours',
-    text: 'Franchement gros coup de cœur ! Colis reçu à Saint-Louis en moins de 24h. Le produit est exactement comme sur la vidéo WhatsApp, finition impeccable et emballage très soigné. Bravo AFAURA !',
+    text: 'Colis reçu à Saint-Louis en moins de 24h. La finition est impeccable et l’emballage très soigné.',
     published: true,
-    likes: 19,
     avatarBg: 'bg-[#7E1E3C]',
   },
   {
@@ -47,102 +41,59 @@ export const DEFAULT_REVIEWS: VerifiedReview[] = [
     productId: 'dentelle-noir-blanc',
     productName: 'Voiles Soie de Médine',
     customerName: 'Aminata Sylla',
-    city: 'Dakar (Mermoz)',
+    city: 'Dakar',
     rating: 5,
     date: 'Il y a 4 jours',
-    text: 'Paiement Wave direct rapide et sécurisé. J’ai reçu mon numéro de suivi instantanément sur WhatsApp. Très belle matière en soie de Médine, opaque et au tombé parfait. J’ai déjà recommandé pour ma sœur !',
+    text: 'Paiement Wave rapide et suivi immédiat sur WhatsApp. Très belle soie de Médine, opaque et fluide.',
     published: true,
-    likes: 14,
     avatarBg: 'bg-[#C26D85]',
   },
   {
     id: 'rev-3',
     productId: 'shein-groupage',
-    productName: 'Groupage SHEIN & ALIBABA',
+    productName: 'Validation SHEIN',
     customerName: 'Mariama Ba',
     city: 'Thiès',
     rating: 5,
     date: 'Il y a 6 jours',
-    text: 'Validation de mon panier SHEIN en 10 minutes chrono ! Zéro transitaire à chercher, mon colis est arrivé complet et bien pesé. Service logistique d’une efficacité rare.',
+    text: 'Panier SHEIN validé en quelques minutes. Zéro transitaire à chercher, mon colis est arrivé complet.',
     published: true,
-    likes: 11,
     avatarBg: 'bg-[#581127]',
   },
   {
     id: 'rev-4',
     productId: 'jersey-frise-volants',
-    productName: 'Jersey Ondulé Volants',
+    productName: 'Jersey Ondulé',
     customerName: 'Khadija Ndiaye',
-    city: 'Saint-Louis (Sor)',
+    city: 'Saint-Louis',
     rating: 5,
     date: 'Il y a 1 semaine',
-    text: 'Superbe qualité ! Le tissu ne glisse pas du tout sur la tête, très chic et résistant au lavage. Tout le monde me demande où je l’ai acheté au travail. Merci infiniment à l’équipe AFAURA !',
+    text: 'Tissu très agréable qui ne glisse pas, coupe élégante et tenue parfaite au fil des lavages.',
     published: true,
-    likes: 22,
     avatarBg: 'bg-[#8A6470]',
   },
   {
     id: 'rev-5',
-    productId: 'abaya-marbre',
-    productName: 'Abaya Kaki Marbre',
-    customerName: 'Awa Cissé',
-    city: 'Dakar (Almadies)',
-    rating: 5,
-    date: 'Il y a 1 semaine',
-    text: 'Livraison express à domicile à Dakar. La coupe ample est d’une élégance rare, le tissu est noble et ne froisse pas. Rapport qualité-prix imbattable au Sénégal.',
-    published: true,
-    likes: 16,
-    avatarBg: 'bg-[#7E1E3C]',
-  },
-  {
-    id: 'rev-6',
     productId: 'organza-eventail',
-    productName: 'Organza d’Exception',
+    productName: 'Voile Organza',
     customerName: 'Ndeye Coumba',
     city: 'Louga',
     rating: 5,
     date: 'Il y a 10 jours',
-    text: 'Reçu via GP à Louga très rapidement. Aucun défaut, la nuance dorée est magnifique et fidèle aux photos du catalogue. Merci pour le professionnalisme et la gentillesse du service client.',
+    text: 'Reçu à Louga rapidement, couleur fidèle aux photos et service client très attentif.',
     published: true,
-    likes: 15,
-    avatarBg: 'bg-[#C26D85]',
-  },
-  {
-    id: 'rev-7',
-    productId: 'pack-grossiste',
-    productName: 'Lot Grossiste 10 pièces',
-    customerName: 'Oumou Khairy',
-    city: 'Saint-Louis',
-    rating: 5,
-    date: 'Récemment',
-    text: 'J’ai pris un lot revendeur de 10 pièces : prix de gros très avantageux, mes clientes se sont arrachées les voiles en 3 jours ! Partenaire de confiance numéro 1 pour mon commerce.',
-    published: true,
-    likes: 28,
-    avatarBg: 'bg-[#581127]',
-  },
-  {
-    id: 'rev-8',
-    productId: 'parfum-choco-musk',
-    productName: 'Brume & Musc Oriental',
-    customerName: 'Mame Diarra Bousso',
-    city: 'Touba / Mbacké',
-    rating: 5,
-    date: 'Récemment',
-    text: 'Parfait ! Tout est arrivé intact et bien protégé dans du papier de soie avec un petit cadeau parfumé. Odeur envoûtante qui tient toute la journée. Je valide à 1000% !',
-    published: true,
-    likes: 18,
-    avatarBg: 'bg-[#8A6470]',
+    avatarBg: 'bg-[#7E1E3C]',
   },
 ];
 
 function Stars({ count = 5 }: { count?: number }) {
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex items-center gap-0.5" aria-label={`${count} sur 5`}>
       {Array.from({ length: 5 }, (_, i) => (
         <Star
           key={i}
           className={cn(
-            'size-3.5 sm:size-4',
+            'size-3.5',
             i < count ? 'fill-amber-400 text-amber-400' : 'fill-transparent text-[#F4C7D3]',
           )}
         />
@@ -160,13 +111,8 @@ export function Reviews() {
   const [submittedReviews, setSubmittedReviews] = useState<VerifiedReview[]>(() =>
     readJson<VerifiedReview[]>(USER_REVIEWS_KEY, []),
   );
-  const [likedMap, setLikedMap] = useState<Record<string, number>>(() =>
-    readJson<Record<string, number>>(USER_LIKES_KEY, {}),
-  );
-  const [cityFilter, setCityFilter] = useState<string>('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  // Form states
   const [formName, setFormName] = useState('');
   const [formCity, setFormCity] = useState('Saint-Louis');
   const [formProduct, setFormProduct] = useState('');
@@ -180,29 +126,16 @@ export function Reviews() {
         ...r,
         avatarBg: 'bg-[#7E1E3C]',
         productName: r.productId || 'Pièce AFAURA',
-        likes: likedMap[r.id] ? 1 : 0,
       }));
-    const base = [...submittedReviews, ...DEFAULT_REVIEWS].map((r) => ({
-      ...r,
-      likes: (r.likes || 0) + (likedMap[r.id] || 0),
-    }));
-    const merged = [...custom, ...base];
-    if (cityFilter === 'all') return merged;
-    return merged.filter((r) => r.city.toLowerCase().includes(cityFilter.toLowerCase()));
-  }, [settings?.reviews, submittedReviews, likedMap, cityFilter]);
+    return [...custom, ...submittedReviews, ...DEFAULT_REVIEWS];
+  }, [settings?.reviews, submittedReviews]);
 
   const scroll = (direction: 'left' | 'right') => {
     if (!carouselRef.current) return;
-    const offset = direction === 'left' ? -290 : 290;
-    carouselRef.current.scrollBy({ left: offset, behavior: 'smooth' });
-  };
-
-  const handleLike = (id: string) => {
-    if (likedMap[id]) return;
-    const nextLikes = { ...likedMap, [id]: 1 };
-    setLikedMap(nextLikes);
-    writeJson(USER_LIKES_KEY, nextLikes);
-    notify('Merci pour votre vote !');
+    carouselRef.current.scrollBy({
+      left: direction === 'left' ? -300 : 300,
+      behavior: 'smooth',
+    });
   };
 
   const handleSubmitReview = (e: React.FormEvent) => {
@@ -219,7 +152,6 @@ export function Reviews() {
       date: "À l'instant",
       text: formText.trim(),
       published: true,
-      likes: 1,
       avatarBg: 'bg-[#7E1E3C]',
     };
 
@@ -230,12 +162,12 @@ export function Reviews() {
     setFormName('');
     setFormProduct('');
     setFormText('');
-    notify('Votre avis a été publié avec succès ! Merci de votre confiance.');
+    notify('Votre avis a été publié. Merci pour votre confiance.');
   };
 
   const handleSendWhatsAppReview = () => {
     if (!formName.trim() || !formText.trim()) return;
-    const msg = `Bonjour Espace AFAURA ✨\nJe souhaite déposer un avis client certifié :\n\n⭐ Note : ${formRating}/5\n👤 Nom : ${formName} (${formCity})\n🛍️ Article : ${formProduct || 'Commande générale'}\n💬 Témoignage : "${formText}"\n\nMerci pour la qualité de votre service !`;
+    const msg = `Bonjour Espace AFAURA\nVoici mon avis client :\nNote : ${formRating}/5\nNom : ${formName} (${formCity})\nArticle : ${formProduct || 'Commande générale'}\nAvis : "${formText}"`;
     const href = whatsapp.url(msg);
     if (!href) {
       notify('Numéro WhatsApp non configuré.', 'error');
@@ -245,269 +177,165 @@ export function Reviews() {
     setIsModalOpen(false);
   };
 
-  const cities = [
-    { id: 'all', label: 'Toutes les villes' },
-    { id: 'Saint-Louis', label: 'Saint-Louis (Ndar/Sor)' },
-    { id: 'Dakar', label: 'Dakar' },
-    { id: 'Thiès', label: 'Thiès' },
-    { id: 'Louga', label: 'Louga' },
-  ];
-
   return (
-    <section className="container-page mt-14 overflow-x-hidden sm:mt-16">
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#F4C7D3]/40">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-2 flex-wrap text-xs font-semibold text-[#7E1E3C]">
-            <span className="inline-flex items-center gap-1 uppercase tracking-wider">
-              <Sparkles className="size-3.5 text-[#E296A9]" />
-              Témoignages & Preuve Sociale
-            </span>
-            <span className="text-[#8A6470]" aria-hidden>·</span>
-            <span className="inline-flex items-center gap-1 text-emerald-700">
-              <CheckCircle2 className="size-3 text-emerald-600" />
-              100% Vérifiés
-            </span>
-          </div>
-
-          <h2 className="text-xl sm:text-3xl font-serif font-bold text-[#3D1220]">
-            Ce qu'en disent nos clientes
+    <section className="container-page mt-14 overflow-x-hidden sm:mt-20">
+      {/* En-tête sobre et aligné */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">Avis clientes · 4,9 / 5</p>
+          <h2 className="mt-1.5 font-serif text-[26px] font-medium text-[#2D0D18] sm:text-[34px]">
+            Elles commandent chez nous
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-[#8A6470] max-w-xl">
-            Retours réels de nos clientes à Saint-Louis, Dakar, Thiès, Louga et partout au Sénégal.
-          </p>
-
-          <div className="mt-2.5 flex items-center gap-2 text-xs text-[#581127] font-semibold flex-wrap">
-            <Stars count={5} />
-            <span>4.9 / 5</span>
-            <span className="text-[#8A6470]">·</span>
-            <span className="text-[#8A6470] font-normal">
-              Plus de 500 livraisons réussies
-            </span>
-          </div>
         </div>
 
-        {/* Action Controls */}
-        <div className="flex items-center gap-2 self-start md:self-auto">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="button-3d-rose-poudre px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-[11.5px] sm:text-xs font-bold uppercase tracking-wider text-[#581127] flex items-center gap-1.5 shadow-sm cursor-pointer whitespace-nowrap"
+            className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#F4C7D3] bg-white px-4 py-2 text-[12px] font-semibold text-[#581127] transition-colors hover:border-[#7E1E3C] hover:bg-[#FAF3F4]"
           >
             <MessageSquarePlus className="size-3.5 text-[#7E1E3C]" />
             <span>Donner mon avis</span>
           </button>
 
-          <div className="flex items-center gap-1.5 ml-1">
-            <button
-              type="button"
-              onClick={() => scroll('left')}
-              className="size-8 sm:size-10 rounded-full bg-white border border-[#F4C7D3] text-[#581127] hover:bg-[#FAF3F4] flex items-center justify-center shadow-xs transition-transform active:scale-90 cursor-pointer"
-              aria-label="Avis précédents"
-            >
-              <ChevronLeft className="size-4 sm:size-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scroll('right')}
-              className="size-8 sm:size-10 rounded-full bg-white border border-[#F4C7D3] text-[#581127] hover:bg-[#FAF3F4] flex items-center justify-center shadow-xs transition-transform active:scale-90 cursor-pointer"
-              aria-label="Avis suivants"
-            >
-              <ChevronRight className="size-4 sm:size-5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => scroll('left')}
+            className="grid size-9 cursor-pointer place-items-center rounded-full border border-[#F4C7D3] bg-white text-[#581127] transition-colors hover:bg-[#FAF3F4]"
+            aria-label="Avis précédents"
+          >
+            <ChevronLeft className="size-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => scroll('right')}
+            className="grid size-9 cursor-pointer place-items-center rounded-full border border-[#F4C7D3] bg-white text-[#581127] transition-colors hover:bg-[#FAF3F4]"
+            aria-label="Avis suivants"
+          >
+            <ChevronRight className="size-4" />
+          </button>
         </div>
       </div>
 
-      {/* City Filters */}
-      <div className="mt-4 flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1">
-        {cities.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => setCityFilter(c.id)}
-            className={cn(
-              'px-3 py-1.5 rounded-full text-[11.5px] font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0',
-              cityFilter === c.id
-                ? 'bg-[#581127] text-white shadow-xs'
-                : 'bg-white border border-[#F4C7D3]/70 text-[#8A6470] hover:text-[#581127] hover:border-[#E296A9]',
-            )}
+      {/* Carrousel horizontal sobre et adapté au mobile */}
+      <div
+        ref={carouselRef}
+        className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 no-scrollbar"
+      >
+        {allReviews.map((review) => (
+          <figure
+            key={review.id}
+            className="flex w-[calc(100vw-3rem)] max-w-[310px] shrink-0 snap-start flex-col justify-between rounded-[22px] border border-[#F4C7D3]/75 bg-white p-5 shadow-[0_12px_30px_-22px_rgba(88,17,39,0.2)] sm:w-[320px]"
           >
-            {c.label}
-          </button>
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <Stars count={review.rating} />
+                <span className="text-[11px] text-[#8A6470]">{review.date}</span>
+              </div>
+
+              <blockquote className="mt-3 text-[13.5px] leading-relaxed text-[#2D0D18]">
+                « {review.text} »
+              </blockquote>
+            </div>
+
+            <figcaption className="mt-4 flex items-center justify-between gap-2 border-t border-[#F4C7D3]/45 pt-3 text-[12px]">
+              <span className="truncate font-semibold text-[#581127]">
+                {review.customerName}
+              </span>
+              <span className="shrink-0 text-[#8A6470]">{review.city}</span>
+            </figcaption>
+          </figure>
         ))}
       </div>
 
-      {/* Fluid Carousel with compact card-3d sizing for mobile */}
-      <div
-        ref={carouselRef}
-        className="mt-4 flex gap-3 sm:gap-5 overflow-x-auto scroll-smooth snap-x snap-mandatory hide-scrollbar pb-5 pt-2 px-0.5"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-      >
-        {allReviews.map((review) => {
-          const hasLiked = !!likedMap[review.id];
-          return (
-            <figure
-              key={review.id}
-              className="card-3d bg-white p-4 sm:p-5 rounded-[20px] sm:rounded-[24px] border border-[#F4C7D3]/60 relative flex flex-col justify-between select-none w-[calc(100vw-3rem)] max-w-[292px] sm:w-[320px] sm:max-w-[330px] md:w-[350px] md:max-w-[360px] snap-start shrink-0 transition-transform duration-300"
-            >
-              <div className="min-w-0">
-                {/* Top User Info */}
-                <div className="flex items-start justify-between gap-2 mb-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div
-                      className={cn(
-                        'size-9 sm:size-10 rounded-full text-white font-serif font-bold text-xs sm:text-sm flex items-center justify-center shadow-xs shrink-0',
-                        review.avatarBg || 'bg-[#7E1E3C]',
-                      )}
-                    >
-                      {review.customerName.charAt(0)}
-                    </div>
-                    <div className="min-w-0">
-                      <figcaption className="font-serif font-bold text-[13.5px] sm:text-[14.5px] text-[#3D1220] truncate">
-                        {review.customerName}
-                      </figcaption>
-                      <p className="flex items-center gap-1 text-[11px] text-[#8A6470] truncate">
-                        <MapPin className="size-3 shrink-0 text-[#7E1E3C]" />
-                        <span className="truncate">{review.city}</span>
-                      </p>
-                    </div>
-                  </div>
-
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 shrink-0">
-                    <CheckCircle2 className="size-3 text-emerald-600" />
-                    Vérifié
-                  </span>
-                </div>
-
-                {/* Stars and Date */}
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <Stars count={review.rating} />
-                  <span className="text-[11px] text-[#8A6470] font-medium shrink-0">{review.date}</span>
-                </div>
-
-                {/* Product Metadata */}
-                {review.productName && (
-                  <p className="mb-2 text-[11px] font-semibold text-[#7E1E3C] truncate">
-                    {review.productName}
-                  </p>
-                )}
-
-                {/* Quote Text */}
-                <blockquote className="text-[12.5px] sm:text-[13.5px] leading-relaxed text-[#4A1D2D] font-normal italic break-words">
-                  « {review.text} »
-                </blockquote>
-              </div>
-
-              {/* Card Footer: Interactive Like button */}
-              <div className="mt-3 pt-2.5 border-t border-[#F4C7D3]/40 flex items-center justify-between gap-2 text-xs text-[#8A6470]">
-                <span className="text-[10.5px] font-medium truncate">Livrée au Sénégal</span>
-                <button
-                  type="button"
-                  onClick={() => handleLike(review.id)}
-                  className={cn(
-                    'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer shrink-0',
-                    hasLiked
-                      ? 'bg-[#FAF3F4] text-[#7E1E3C] shadow-xs'
-                      : 'hover:bg-[#FAF3F4] text-[#8A6470] hover:text-[#581127]',
-                  )}
-                  title="Marquer comme utile"
-                >
-                  <ThumbsUp className={cn('size-3', hasLiked && 'fill-[#7E1E3C] text-[#7E1E3C]')} />
-                  <span>Utile ({review.likes ?? 0})</span>
-                </button>
-              </div>
-            </figure>
-          );
-        })}
-      </div>
-
-      {/* Review Submission Modal */}
+      {/* Fenêtre de dépôt d'avis */}
       {isModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
         >
-          <div className="relative w-full max-w-lg bg-white rounded-[28px] p-6 sm:p-8 shadow-2xl border border-[#F4C7D3] my-8 max-h-[90vh] overflow-y-auto animate-fade">
+          <div className="animate-fade relative my-8 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-[#F4C7D3] bg-white p-6 shadow-2xl sm:p-8">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-5 right-5 size-9 rounded-full bg-[#FAF3F4] text-[#7E1E3C] hover:bg-[#FCE8EE] flex items-center justify-center cursor-pointer transition-all"
+              className="absolute right-5 top-5 flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#FAF3F4] text-[#7E1E3C] hover:bg-[#FCE8EE]"
+              aria-label="Fermer"
             >
               <X className="size-5" />
             </button>
 
-            <div className="flex items-center gap-2.5 mb-4">
-              <div className="size-10 rounded-2xl bg-[#7E1E3C] text-white flex items-center justify-center shadow-xs">
+            <div className="mb-4 flex items-center gap-2.5">
+              <div className="flex size-10 items-center justify-center rounded-2xl bg-[#7E1E3C] text-white">
                 <Heart className="size-5 text-[#F4C7D3]" />
               </div>
               <div>
-                <h3 className="font-serif font-bold text-lg text-[#3D1220]">
-                  Votre Avis Compte Énormément
+                <h3 className="font-serif text-lg font-bold text-[#3D1220]">
+                  Partager votre avis
                 </h3>
                 <p className="text-xs text-[#8A6470]">
-                  Partagez votre expérience avec la communauté AFAURA
+                  Votre retour aide nos prochaines clientes.
                 </p>
               </div>
             </div>
 
             <form onSubmit={handleSubmitReview} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-[#581127] mb-1">Votre Nom & Prénom</label>
+                <label className="mb-1 block text-xs font-bold text-[#581127]">
+                  Nom &amp; prénom
+                </label>
                 <input
                   type="text"
                   required
-                  placeholder="Ex: Aminata Fall"
+                  placeholder="Ex : Aminata Fall"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4C7D3] text-sm text-[#3D1220] focus:outline-hidden focus:border-[#7E1E3C]"
+                  className="w-full rounded-xl border border-[#F4C7D3] px-3.5 py-2.5 text-sm text-[#3D1220] focus:border-[#7E1E3C] focus:outline-hidden"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold text-[#581127] mb-1">Votre Ville</label>
+                  <label className="mb-1 block text-xs font-bold text-[#581127]">Ville</label>
                   <select
                     value={formCity}
                     onChange={(e) => setFormCity(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4C7D3] text-sm text-[#3D1220] bg-white focus:outline-hidden focus:border-[#7E1E3C]"
+                    className="w-full rounded-xl border border-[#F4C7D3] bg-white px-3.5 py-2.5 text-sm text-[#3D1220] focus:border-[#7E1E3C] focus:outline-hidden"
                   >
-                    <option value="Saint-Louis">Saint-Louis (Ndar/Sor)</option>
+                    <option value="Saint-Louis">Saint-Louis</option>
                     <option value="Dakar">Dakar</option>
                     <option value="Thiès">Thiès</option>
                     <option value="Louga">Louga</option>
-                    <option value="Touba / Mbacké">Touba / Mbacké</option>
-                    <option value="Autre région Sénégal">Autre région</option>
+                    <option value="Autre région">Autre région</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#581127] mb-1">
-                    Article ou Service
+                  <label className="mb-1 block text-xs font-bold text-[#581127]">
+                    Voile ou service
                   </label>
                   <input
                     type="text"
-                    placeholder="Ex: Hijab Soie, Abaya, SHEIN..."
+                    placeholder="Ex : Voile soie, SHEIN…"
                     value={formProduct}
                     onChange={(e) => setFormProduct(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4C7D3] text-sm text-[#3D1220] focus:outline-hidden focus:border-[#7E1E3C]"
+                    className="w-full rounded-xl border border-[#F4C7D3] px-3.5 py-2.5 text-sm text-[#3D1220] focus:border-[#7E1E3C] focus:outline-hidden"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#581127] mb-1.5">Votre Note</label>
-                <div className="flex items-center gap-2">
+                <label className="mb-1.5 block text-xs font-bold text-[#581127]">Note</label>
+                <div className="flex items-center gap-1.5">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
                       type="button"
                       onClick={() => setFormRating(star)}
-                      className="p-1 cursor-pointer transition-transform hover:scale-110"
+                      className="cursor-pointer p-1"
                     >
                       <Star
                         className={cn(
-                          'size-6 sm:size-7',
+                          'size-6',
                           star <= formRating
                             ? 'fill-amber-400 text-amber-400'
                             : 'fill-transparent text-[#F4C7D3]',
@@ -515,30 +343,28 @@ export function Reviews() {
                       />
                     </button>
                   ))}
-                  <span className="text-xs font-bold text-[#581127] ml-2">
-                    {formRating} / 5 étoiles
-                  </span>
+                  <span className="ml-2 text-xs font-bold text-[#581127]">{formRating} / 5</span>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#581127] mb-1">
-                  Votre Témoignage
+                <label className="mb-1 block text-xs font-bold text-[#581127]">
+                  Votre commentaire
                 </label>
                 <textarea
                   required
-                  rows={4}
-                  placeholder="Qualité du tissu, rapidité de livraison, emballage, échange WhatsApp..."
+                  rows={3}
+                  placeholder="Qualité du voile, livraison, accompagnement…"
                   value={formText}
                   onChange={(e) => setFormText(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#F4C7D3] text-sm text-[#3D1220] focus:outline-hidden focus:border-[#7E1E3C]"
+                  className="w-full rounded-xl border border-[#F4C7D3] px-3.5 py-2.5 text-sm text-[#3D1220] focus:border-[#7E1E3C] focus:outline-hidden"
                 />
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+              <div className="flex flex-col gap-2.5 pt-2 sm:flex-row">
                 <button
                   type="submit"
-                  className="flex-1 button-3d-bordeaux py-3 rounded-full text-xs font-bold uppercase tracking-wider text-white shadow-md cursor-pointer flex items-center justify-center gap-2"
+                  className="button-3d-bordeaux flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md"
                 >
                   <Send className="size-4" />
                   <span>Publier sur le site</span>
@@ -546,9 +372,9 @@ export function Reviews() {
                 <button
                   type="button"
                   onClick={handleSendWhatsAppReview}
-                  className="flex-1 bg-[#25D366] hover:bg-[#20b858] text-white py-3 rounded-full text-xs font-bold uppercase tracking-wider shadow-md cursor-pointer flex items-center justify-center gap-2 transition-colors"
+                  className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#25D366] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors hover:bg-[#20b858]"
                 >
-                  <span>Envoyer via WhatsApp</span>
+                  <span>Envoyer sur WhatsApp</span>
                 </button>
               </div>
             </form>
@@ -573,24 +399,23 @@ export function usePublishedReviews(productId?: string): Review[] {
 
 export function ReviewCard({ review }: { review: Review }) {
   return (
-    <figure className="card-3d bg-white p-5 rounded-2xl border border-[#F4C7D3]/60 relative flex flex-col justify-between">
+    <figure className="card-3d relative flex flex-col justify-between rounded-2xl border border-[#F4C7D3]/60 bg-white p-5">
       <div>
-        <div className="flex items-center justify-between mb-2">
-          <figcaption className="font-serif font-bold text-sm text-[#3D1220]">
+        <div className="mb-2 flex items-center justify-between">
+          <figcaption className="font-serif text-sm font-bold text-[#3D1220]">
             {review.customerName}
           </figcaption>
           <Stars count={review.rating} />
         </div>
-        {review.city && <p className="text-xs text-[#8A6470] mb-2">{review.city}</p>}
-        <blockquote className="text-xs sm:text-[13px] leading-relaxed text-[#4A1D2D] italic">
+        {review.city && <p className="mb-2 text-xs text-[#8A6470]">{review.city}</p>}
+        <blockquote className="text-xs italic leading-relaxed text-[#4A1D2D] sm:text-[13px]">
           « {review.text} »
         </blockquote>
       </div>
-      <p className="mt-3 pt-2 border-t border-[#F4C7D3]/30 text-[11px] text-emerald-700 font-medium flex items-center gap-1">
+      <p className="mt-3 flex items-center gap-1 border-t border-[#F4C7D3]/30 pt-2 text-[11px] font-medium text-emerald-700">
         <CheckCircle2 className="size-3 text-emerald-600" />
         Achat vérifié
       </p>
     </figure>
   );
 }
-

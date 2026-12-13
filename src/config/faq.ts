@@ -31,7 +31,7 @@ export const FAQ_PAR_DEFAUT: FaqQuestion[] = [
   {
     id: 'faq-03',
     question: 'Gérez-vous aussi les commandes groupées ALIBABA ?',
-    answer: 'Oui ! Nous validons, commandons et acheminons vos articles et lots ALIBABA. Vous n\'avez pas besoin de chercher un transitaire : Espace AFAURA prend tout en charge de A à Z (contact fournisseur, formalités fret par avion 15-20j ou bateau 2-3 mois, dédouanement et livraison à Saint-Louis, Dakar, Thiès et Louga).',
+    answer: 'Oui ! Nous validons, commandons et acheminons vos articles et lots ALIBABA et 1688.com. Vous n\'avez pas besoin de chercher un transitaire : Espace AFAURA prend tout en charge de A à Z (contact fournisseur, Fret Aérien 8 500 FCFA/kg ou Alibaba Express 13 000 FCFA/kg + 1 000 FCFA de frais, dédouanement et livraison à Saint-Louis, Dakar, Thiès et Louga).',
     active: true,
     category: 'Groupage & Grossiste',
   },
@@ -94,7 +94,7 @@ export const FAQ_PAR_DEFAUT: FaqQuestion[] = [
   {
     id: 'faq-12',
     question: 'Combien de temps prend le groupage ?',
-    answer: 'Pour SHEIN, comptez environ 15 jours (2 semaines). Pour ALIBABA, le fret express avion prend 15 à 20 jours ouvrés, et le fret maritime bateau prend 2 à 3 mois maximum (idéal gros volumes économiques).',
+    answer: 'Pour SHEIN, comptez environ 15 jours (2 semaines). Pour ALIBABA et 1688.com, le Fret Aérien standard (8 500 FCFA/kg) prend 15 à 20 jours ouvrés, et Alibaba Express (13 000 FCFA/kg) prend 7 à 12 jours ouvrés.',
     active: true,
     category: 'Livraison & Délais',
   },

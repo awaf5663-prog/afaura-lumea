@@ -1,80 +1,41 @@
-import { ArrowRight, Sparkles, ShieldCheck, Truck, Package, MessageCircle, ExternalLink } from 'lucide-react';
+import { ArrowRight, MessageCircle, Package } from 'lucide-react';
 import symbole from '@/src/assets/brand/logo-afaura.webp';
 import heroImage from '@/src/assets/products/dentelle-noir-blanc.webp';
 import secondHeroImage from '@/src/assets/products/abaya-leopard-fauve.webp';
-import { SERVICES_ET } from '@/src/config/site';
-import { useOuvertureGroupage } from '@/src/hooks/useOuvertureGroupage';
+import { SERVICES_OU } from '@/src/config/site';
 import { useProducts } from '@/src/hooks/useProducts';
-import { useSettings, useWhatsapp } from '@/src/hooks/useSettings';
+import { useWhatsapp } from '@/src/hooks/useSettings';
 import { IMAGE_ACCUEIL, IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import { apercuDe } from '@/src/lib/apercu';
-import { prettyPhone } from '@/src/lib/format';
-import { Link, useRouter } from '@/src/lib/router';
-import { GroupingBadge } from './GroupingBadge';
+import { formatFcfa, prettyPhone } from '@/src/lib/format';
+import { useRouter } from '@/src/lib/router';
 
 /**
- * ─────────────────────────────────────────────────────────────
- *  LE CADRE D'ACCUEIL
- * ─────────────────────────────────────────────────────────────
- *  Il faisait 959 pixels de haut sur un téléphone de 664 : une écran et
- *  demi à traverser avant de voir le premier article. Un catalogue dont
- *  on ne voit aucun article en arrivant se referme.
- *
- *  Il tient maintenant sous la hauteur d'écran, et les premières pièces
- *  dépassent en bas — ce qui donne envie de faire défiler, au lieu d'y
- *  obliger. Rien n'est supprimé : ce qui comptait reste, plus serré, et
- *  les précisions passent en seconde ligne sur petit écran.
- *
- *  La photo d'arrière-plan vient de l'administration. Tant qu'il n'y en a
- *  pas, le dégradé seul — exactement ce qui s'affichait avant. Elle
- *  arrive après le premier affichage et se fond par-dessus : la page
- *  n'attend jamais une image pour s'ouvrir.
+ * En-tête d'accueil motivant et convaincant sur l'accompagnement international,
+ * avec une évocation discrète des voiles disponibles en boutique.
  */
 export function Hero() {
   const { navigate } = useRouter();
-  const { bandeau } = useOuvertureGroupage();
   const { products } = useProducts();
-  const { settings } = useSettings();
   const whatsapp = useWhatsapp();
   const contactHref = whatsapp.url(
-    'Bonjour Espace AFAURA, je souhaite des informations sur vos pièces !',
+    'Bonjour Espace AFAURA, je souhaite valider une commande !',
   );
   const fond = useSiteImage(IMAGE_ACCUEIL);
   const logo = useSiteImage(IMAGE_LOGO) ?? symbole;
 
-  const productA = products[0] || null;
-  const productB = products.find((p) => p.isPopular || p.id !== productA?.id) || products[1] || null;
-
-  /*
-   * Le taux affiché vient des réglages, jamais du code.
-   *
-   * Il était écrit « 650 FCFA » en dur ici alors que la boutique en
-   * applique 600 : une cliente lisait un taux que sa commande ne
-   * respectait pas.
-   *
-   * Il se lit dans `pricing.conversionRates`, là où la Tarification
-   * l'enregistre et où le calcul des devis le prend — et non dans
-   * `sheinUsdRate`, un ancien champ que rien ne remplit. Annoncer le
-   * taux d'un endroit et facturer avec celui d'un autre, c'est le même
-   * défaut sous une autre forme. Sans taux enregistré, la phrase
-   * disparaît : mieux vaut ne rien annoncer qu'annoncer faux.
-   */
-  const taux = settings?.pricing?.conversionRates?.USD ?? null;
+  const activeProducts = products.filter((p) => p.status === 'active');
+  const productA = activeProducts[0] ?? products[0] ?? null;
+  const productB =
+    activeProducts.find((p) => p.id !== productA?.id && (p.isPopular || p.isNew)) ??
+    activeProducts[1] ??
+    products[1] ??
+    null;
 
   return (
-    <section className="container-page pt-3 sm:pt-6 pb-4">
-      <div
-        className={[
-          'relative isolate overflow-hidden rounded-[26px] sm:rounded-[36px] text-white',
-          'p-4 sm:p-8 lg:p-10',
-          // Le dégradé, le filet clair et les trois ombres : voir
-          // `.cadre-3d-bordeaux` dans index.css. La page des services
-          // porte le même cadre, et une seule définition pour les deux.
-          'cadre-3d-bordeaux',
-        ].join(' ')}
-      >
-        {/* Photo d'arrière-plan, nette mais légèrement atténuée pour garder les écritures bien lisibles. */}
-        {fond && (
+    <section className="container-page pt-4 sm:pt-7">
+      <div className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-6 text-white sm:rounded-[36px] sm:p-10 lg:px-12 lg:py-12">
+        {fond ? (
           <>
             <img
               src={fond}
@@ -82,79 +43,74 @@ export function Hero() {
               aria-hidden
               className="animate-fade absolute inset-0 -z-10 size-full object-cover object-center brightness-[0.76] contrast-[1.03]"
             />
-            {/* Voile directionnel bordeaux qui assombrit juste assez la photo pour que le texte
-                blanc et les liens restent bien nets sans rendre l'image floue ni trop sombre. */}
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(32,7,16,0.78)_0%,rgba(32,7,16,0.58)_54%,rgba(32,7,16,0.42)_100%)] lg:bg-[linear-gradient(to_right,rgba(32,7,16,0.82)_0%,rgba(32,7,16,0.56)_50%,rgba(32,7,16,0.34)_100%)]"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(32,7,16,0.82)_0%,rgba(32,7,16,0.60)_55%,rgba(32,7,16,0.44)_100%)] lg:bg-[linear-gradient(to_right,rgba(32,7,16,0.86)_0%,rgba(32,7,16,0.58)_54%,rgba(32,7,16,0.34)_100%)]"
+            />
+          </>
+        ) : (
+          <>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -top-20 -right-20 -z-10 size-80 rounded-full bg-white/10 blur-3xl"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -bottom-24 -left-20 -z-10 size-80 rounded-full bg-[#E296A9]/20 blur-3xl"
             />
           </>
         )}
 
-        {/* Halos d'ambiance (discrets si une photo est active) */}
-        {!fond && (
-          <>
-            <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 size-72 rounded-full bg-white/10 blur-3xl" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 size-80 rounded-full bg-[#E296A9]/20 blur-3xl" />
-          </>
-        )}
-
-        {/* ── Bandeau du haut ── */}
-        <div className="relative z-10 mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6 sm:gap-2.5">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/35 px-3 py-1.5 text-[11px] font-semibold text-[#FCE8EE] backdrop-blur-md sm:gap-2 sm:px-3.5 sm:text-xs">
-            <Sparkles className="size-3.5 shrink-0 text-[#F4C7D3]" />
-            <span>
-              Catalogue Officiel
-              {/* La liste des villes tient sur une ligne à partir de la
-                  tablette ; sur téléphone elle en prenait deux à elle seule. */}
-              <span className="hidden sm:inline"> · Saint-Louis, Dakar, Thiès &amp; Louga</span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 rounded-full border border-white/20 bg-black/35 py-1 pl-1.5 pr-3 shadow-md backdrop-blur-md">
-            <img src={logo} alt="" className="size-6 rounded-full bg-white/10 object-contain p-0.5 sm:size-8" />
-            <span className="font-serif text-[11px] font-bold uppercase tracking-[0.2em] text-[#FCE8EE] sm:text-xs">
+        {/* Ligne supérieure sobre */}
+        <div className="relative z-10 flex items-center justify-between gap-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F4C7D3]">
+            Saint-Louis · Dakar · Thiès · Louga
+          </p>
+          <div className="flex items-center gap-2">
+            <img
+              src={logo}
+              alt=""
+              className="size-7 rounded-full bg-white/10 object-contain p-0.5 sm:size-8"
+            />
+            <span className="font-serif text-[11px] font-semibold uppercase tracking-[0.22em] text-[#FCE8EE]">
               AFAURA
             </span>
           </div>
         </div>
 
-        {/* ── Corps ── */}
-        <div className="relative z-10 mb-4 grid grid-cols-1 items-center gap-5 sm:mb-6 sm:gap-8 lg:grid-cols-12">
+        {/* Corps motivant et convaincant */}
+        <div className="relative z-10 mt-6 grid grid-cols-1 items-center gap-8 lg:mt-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h1 className="mb-2.5 font-serif text-[27px] font-medium leading-[1.14] tracking-tight text-white drop-shadow-md sm:mb-3 sm:text-5xl">
-              Bienvenue sur <br className="hidden sm:inline" />
-              <span className="font-semibold text-[#FCE8EE]">l'Espace AFAURA</span>
+            <h1 className="max-w-2xl text-balance font-serif text-[31px] font-medium leading-[1.1] tracking-tight text-white drop-shadow-md sm:text-[48px]">
+              Commandez sans frontières.{' '}
+              <span className="text-[#FCE8EE]">Nous gérons tout jusqu’à chez vous.</span>
             </h1>
 
-            <p className="mb-5 max-w-lg text-[13.5px] font-light leading-relaxed text-[#FCE8EE] drop-shadow-sm sm:mb-7 sm:text-base">
-              Maison de confection &amp; sélection modeste.
-              {/* Le détail des rayons passe en seconde ligne sur téléphone :
-                  la phrase reste vraie, elle tient en trois lignes au lieu de cinq. */}
-              <span className="hidden sm:inline">
-                {' '}
-                Voiles de soie de Médine, abayas raffinées, parfums et soins du corps.
-              </span>{' '}
-              Commandez en FCFA ou confiez-nous vos commandes {SERVICES_ET}.
+            <p className="mt-4 max-w-xl text-[14.5px] font-light leading-relaxed text-[#FCE8EE]/95 sm:text-[16px]">
+              Choisissez vos coups de cœur sur {SERVICES_OU} et transmettez-nous votre panier en deux minutes : zéro carte internationale, zéro transitaire, tarifs transparents en FCFA et suivi garanti.
             </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-4">
+            <p className="mt-2.5 max-w-xl text-[13px] font-normal text-[#F4C7D3]/90">
+              Retrouvez également en toute discrétion notre sélection de voiles choisis au catalogue.
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => navigate('/boutique')}
-                className="button-3d-rose-poudre flex cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-[11px] font-bold uppercase tracking-wider text-[#581127] shadow-xl sm:px-7 sm:py-3.5 sm:text-xs"
+                onClick={() => navigate('/shein/demande')}
+                className="button-3d-rose-poudre flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-6 py-3.5 text-[12px] font-bold uppercase tracking-wider text-[#581127] shadow-xl sm:px-7"
               >
-                <span>Explorer le catalogue</span>
-                <ArrowRight className="size-4 text-[#581127]" strokeWidth={2.5} />
+                <Package className="size-4 text-[#581127]" strokeWidth={2.3} />
+                <span>Valider mon panier</span>
               </button>
 
               <button
                 type="button"
-                onClick={() => navigate('/shein')}
-                className="flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-3 text-[11px] font-semibold text-[#FCE8EE] backdrop-blur-md transition-all hover:bg-white/20 sm:px-5 sm:py-3.5 sm:text-xs"
+                onClick={() => navigate('/boutique')}
+                className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/10 px-5 py-3.5 text-[12px] font-semibold text-[#FCE8EE] backdrop-blur-md transition-all hover:bg-white/20 sm:px-6"
               >
-                <Package className="size-4 text-[#F4C7D3]" />
-                <span>{SERVICES_ET}</span>
+                <span>Découvrir le catalogue</span>
+                <ArrowRight className="size-4 text-[#F4C7D3]" />
               </button>
             </div>
 
@@ -163,7 +119,7 @@ export function Hero() {
                 href={contactHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-medium tracking-wide text-[#F4C7D3] underline underline-offset-4 drop-shadow-xs hover:text-white sm:text-xs"
+                className="mt-4 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#F4C7D3] underline underline-offset-4 hover:text-white"
               >
                 <MessageCircle className="size-3.5" />
                 <span>
@@ -175,97 +131,36 @@ export function Hero() {
             )}
           </div>
 
-          {/* ── Les deux pièces en vitrine ── */}
-          <div className="flex items-center justify-center gap-3 lg:col-span-5 sm:justify-end sm:gap-4">
+          <div className="flex items-center justify-center gap-4 lg:col-span-5 lg:justify-end">
             <VitrineCarte
               image={apercuDe(productA?.thumbnails?.[0] ?? productA?.images[0]) || heroImage}
-              nom={productA?.name || 'Hijabs Dentelle'}
-              rubrique="Pièce Iconique"
-              prix={productA ? `${productA.price.toLocaleString('fr-FR')} FCFA` : 'Prix direct'}
+              nom={productA?.name || 'Voiles d’Exception'}
+              prix={productA ? formatFcfa(productA.price) : 'Catalogue'}
               onClick={() => (productA ? navigate(`/produit/${productA.slug}`) : navigate('/boutique'))}
             />
             <VitrineCarte
               image={apercuDe(productB?.thumbnails?.[0] ?? productB?.images[0]) || secondHeroImage}
-              nom={productB?.name || 'Abaya Soie & Mousseline'}
-              rubrique="Haute Ligne"
-              prix={productB ? `${productB.price.toLocaleString('fr-FR')} FCFA` : 'Sur mesure'}
+              nom={productB?.name || 'Collection Soie'}
+              prix={productB ? formatFcfa(productB.price) : 'Catalogue'}
               decalee
               onClick={() => (productB ? navigate(`/produit/${productB.slug}`) : navigate('/boutique'))}
             />
           </div>
         </div>
-
-        {/* Le rappel de groupage ne s'affiche ici qu'à partir de la
-            tablette : sur téléphone il coûtait cent pixels dans le cadre
-            alors que la page le développe en entier quelques écrans plus
-            bas. Rien n'est perdu, c'est le même groupage. */}
-        {!bandeau && (
-          <div className="relative z-10 mb-3 hidden max-w-sm sm:mb-4 sm:block">
-            <GroupingBadge />
-          </div>
-        )}
-
-        {/* ── Bandeau du bas ── */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-2xl border-t border-white/15 bg-black/25 px-3.5 py-2 text-xs backdrop-blur-md sm:gap-3 sm:px-4 sm:py-2.5">
-          <div className="flex flex-wrap items-center gap-2 text-white/95">
-            <span className="size-2 animate-pulse rounded-full bg-emerald-400" />
-            <span className="text-[11.5px] font-semibold text-[#FCE8EE] sm:text-xs">
-              Validation {SERVICES_ET} au Sénégal
-            </span>
-            <span className="hidden text-white/60 sm:inline">·</span>
-            <span className="hidden text-[11px] text-[#F4C7D3] sm:inline">
-              {taux ? `1 USD = ${taux.toLocaleString('fr-FR')} FCFA · ` : ''}
-              Zéro transitaire à chercher · Suivi en direct
-            </span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => navigate('/shein')}
-            className="ml-auto inline-flex shrink-0 cursor-pointer items-center gap-1 text-[11.5px] font-bold text-[#F4C7D3] underline underline-offset-4 hover:text-white sm:text-xs"
-          >
-            <span>Accéder aux services</span>
-            <ExternalLink className="size-3" />
-          </button>
-        </div>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-2 text-[13px] text-stone">
-        <div className="inline-flex items-center gap-2">
-          <ShieldCheck className="size-4 text-brand" strokeWidth={1.8} />
-          <span>Prix confirmés en FCFA avant tout paiement</span>
-        </div>
-        <div className="inline-flex items-center gap-2">
-          <Truck className="size-4 text-brand" strokeWidth={1.8} />
-          <span>Livraison Saint-Louis, Dakar, Thiès, Louga</span>
-        </div>
-        <Link to="/comment-ca-marche" className="link-underline font-medium text-brand hover:text-mauve">
-          Première commande ? Voir comment ça marche en 4 étapes →
-        </Link>
       </div>
     </section>
   );
 }
 
-/**
- * Une pièce en vitrine.
- *
- * Les deux cartes étaient écrites deux fois, à vingt lignes d'écart : une
- * correction sur l'une s'oubliait sur l'autre. Le léger basculement n'est
- * pas une coquetterie — il donne au couple une profondeur que deux
- * rectangles alignés n'ont pas, et il s'efface au survol.
- */
 function VitrineCarte({
   image,
   nom,
-  rubrique,
   prix,
   decalee = false,
   onClick,
 }: {
   image: string;
   nom: string;
-  rubrique: string;
   prix: string;
   decalee?: boolean;
   onClick: () => void;
@@ -276,27 +171,26 @@ function VitrineCarte({
       onClick={onClick}
       aria-label={nom}
       className={[
-        'group relative aspect-[3/4] w-[7rem] shrink-0 select-none overflow-hidden text-left',
-        'rounded-[20px] border-2 border-white/60 bg-white sm:w-44 sm:rounded-[26px]',
-        'shadow-[0_18px_34px_-12px_rgba(0,0,0,0.55)]',
-        'transition-transform duration-300 hover:-translate-y-1.5 hover:rotate-0',
-        decalee ? 'mt-4 rotate-[2deg] sm:mt-8' : 'rotate-[-2deg]',
+        'group relative aspect-[3/4] w-[8rem] shrink-0 cursor-pointer select-none overflow-hidden text-left',
+        'rounded-[20px] border border-white/45 bg-white sm:w-40 sm:rounded-[24px]',
+        'shadow-[0_18px_36px_-14px_rgba(0,0,0,0.5)]',
+        'transition-transform duration-300 hover:-translate-y-1',
+        decalee ? 'mt-5 sm:mt-8' : '',
         'motion-reduce:transform-none motion-reduce:transition-none',
       ].join(' ')}
     >
       <img
         src={image}
-        alt=""
+        alt={nom}
         className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
       />
-      <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/25 to-transparent p-2.5 sm:p-3">
-        <span className="text-[8px] font-bold uppercase tracking-wider text-[#F4C7D3] sm:text-[9px]">
-          {rubrique}
-        </span>
-        <span className="line-clamp-1 text-[10px] font-semibold leading-tight text-white sm:text-[11px]">
+      <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/20 to-transparent p-2.5 sm:p-3">
+        <span className="line-clamp-1 text-[10.5px] font-semibold leading-tight text-white sm:text-[11.5px]">
           {nom}
         </span>
-        <span className="mt-0.5 text-[10px] font-bold text-[#F4C7D3] sm:text-[11px]">{prix}</span>
+        <span className="mt-0.5 text-[10.5px] font-bold tabular-nums text-[#F4C7D3]">
+          {prix}
+        </span>
       </div>
     </button>
   );

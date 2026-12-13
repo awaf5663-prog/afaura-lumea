@@ -109,9 +109,13 @@ export function buildSheinMessage(request: SheinRequest): string {
 
   if (isAlibaba || isMixed) {
     const transit =
-      request.alibabaTransitMode === 'express_avion'
-        ? 'Fret Express Avion (15 à 20 jours)'
-        : 'Fret Maritime Bateau (2 à 3 mois max - idéal gros volumes)';
+      request.platform === '1688'
+        ? 'Fret Aérien (8 500 FCFA/kg + 1 000 FCFA de frais)'
+        : request.alibabaTransitMode === 'alibaba_express'
+          ? 'Alibaba Express (13 000 FCFA/kg + 1 000 FCFA de frais)'
+          : request.alibabaTransitMode === 'fret_maritime'
+            ? 'Fret Maritime'
+            : 'Fret Aérien (8 500 FCFA/kg + 1 000 FCFA de frais)';
     lines.push(`Acheminement ${request.platform === '1688' ? '1688' : 'Alibaba'} : ${transit}`);
     lines.push(`Transit : Prise en charge intégrale par AFAURA (sans transitaire externe)`);
   }

@@ -1,45 +1,48 @@
 import {
   AlertCircle,
-  Building2,
   Calculator,
   Check,
   ImagePlus,
+  Layers,
+  MapPin,
   Package,
   Plane,
   Plus,
-  Ship,
   Sparkles,
   Trash2,
+  Truck,
   X,
+  Zap,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { RappelMesures } from '@/src/components/guide/GuideMesures';
-import { GroupingCapacity } from '@/src/components/shein/GroupingCapacity';
 import { ConfirmerEnvoi, type LigneRecap } from '@/src/components/order/ConfirmerEnvoi';
 import { PromoCodeField } from '@/src/components/order/PromoCodeField';
+import { DevisDemande, type RequestPlatform } from '@/src/components/shein/DevisDemande';
+import { GroupingCapacity } from '@/src/components/shein/GroupingCapacity';
 import { PromotionNotice } from '@/src/components/shein/PromotionNotice';
-import { QuoteSummary } from '@/src/components/shein/QuoteSummary';
 import { Button } from '@/src/components/ui/Button';
-import { ErrorText, FormRow, Input, Label, Textarea } from '@/src/components/ui/Field';
+import { ErrorText, FormRow, Input, Label, Select, Textarea } from '@/src/components/ui/Field';
 import { QuantityStepper } from '@/src/components/ui/QuantityStepper';
-import { Select } from '@/src/components/ui/Field';
+import { PLATEFORMES, type TransitOptionId } from '@/src/config/plateformes';
+import { DEFAULT_PRICING } from '@/src/config/pricing';
+import { SERVICES_ET } from '@/src/config/site';
 import { useGroupings } from '@/src/hooks/useGroupings';
 import { useSettings, useWhatsapp } from '@/src/hooks/useSettings';
+import { IMAGE_SERVICES, useSiteImage } from '@/src/hooks/useSiteImage';
 import { useToast } from '@/src/hooks/useToast';
-import { computeQuote } from '@/src/lib/pricing';
-import { visiblePromotions } from '@/src/lib/pricing/promotions';
-import { MAX_UPLOAD_BYTES, compressImage } from '@/src/lib/image';
 import { cn } from '@/src/lib/cn';
 import { formatFcfa, isValidSenegalPhone, normalizePhone, prettyPhone } from '@/src/lib/format';
+import { MAX_UPLOAD_BYTES, compressImage } from '@/src/lib/image';
+import { computeQuote } from '@/src/lib/pricing';
+import { visiblePromotions } from '@/src/lib/pricing/promotions';
 import { Link, useRouter } from '@/src/lib/router';
 import { useSeo } from '@/src/lib/seo';
 import { STORAGE_KEYS, readJson, writeJson } from '@/src/lib/storage';
 import { buildSheinMessage } from '@/src/lib/whatsapp';
 import { openWhatsapp } from '@/src/lib/whatsappHandoff';
-import { DEFAULT_PRICING } from '@/src/config/pricing';
-import { SERVICES_ET } from '@/src/config/site';
 import { db } from '@/src/services';
-import type { SheinItem } from '@/src/types';
+import type { PricingConfig, SheinItem } from '@/src/types';
 
 const emptyItem = (currency: string): SheinItem => ({
   productUrl: '',
@@ -58,7 +61,6 @@ const CURRENCY_LABELS: Record<string, string> = {
   USD: '$',
 };
 
-/** Texte lisible du prix, réutilisé dans le message WhatsApp. */
 function priceLabel(amount: number | null, currency: string): string {
   if (amount === null) return '';
   const symbol = CURRENCY_LABELS[currency] ?? currency;
@@ -71,13 +73,14 @@ export function SheinRequestPage() {
   const { settings } = useSettings();
   const whatsapp = useWhatsapp();
   const { active, displayed } = useGroupings();
+  const fondServices = useSiteImage(IMAGE_SERVICES);
 
-  const pricing = settings?.pricing;
-  const currencies = useMemo(() => Object.keys(pricing?.conversionRates ?? { XOF: 1 }), [pricing]);
-  const defaultCurrency = pricing?.defaultCurrency ?? 'XOF';
+  const rawPricing = settings?.pricing ?? DEFAULT_PRICING;
+  const currencies = useMemo(() => Object.keys(rawPricing.conversionRates ?? { XOF: 1 }), [rawPricing]);
+  const defaultCurrency = rawPricing.defaultCurrency ?? 'EUR';
 
   const paramPlateforme = search.get('plateforme');
-  const [platform, setPlatform] = useState<'shein' | 'alibaba' | 'temu' | '1688' | 'mixed'>(() =>
+  const [platform, setPlatform] = useState<RequestPlatform>(() =>
     paramPlateforme === 'alibaba' ||
     paramPlateforme === 'temu' ||
     paramPlateforme === '1688' ||
@@ -85,64 +88,142 @@ export function SheinRequestPage() {
       ? paramPlateforme
       : 'shein',
   );
-  const [alibabaTransitMode, setAlibabaTransitMode] = useState<'express_avion' | 'fret_maritime'>('express_avion');
+  const [alibabaTransitMode, setAlibabaTransitMode] = useState<TransitOptionId>('express_avion');
   const [usdAmount, setUsdAmount] = useState('');
   const [city, setCity] = useState('Saint-Louis');
 
+  useEffect(() => {
+    if (
+      paramPlateforme === 'shein' ||
+      paramPlateforme === 'alibaba' ||
+      paramPlateforme === 'temu' ||
+      paramPlateforme === '1688' ||
+      paramPlateforme === 'mixed'
+    ) {
+      setPlatform(paramPlateforme);
+    }
+  }, [paramPlateforme]);
+
   const usdRate =
-    settings?.pricing?.conversionRates?.USD || DEFAULT_PRICING.conversionRates.USD || 550;
+    rawPricing.conversionRates?.USD || DEFAULT_PRICING.conversionRates.USD || 575;
 
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [note, setNote] = useState('');
-  const [deliveryOptionId, setDeliveryOptionId] = useState('');
+  const [deliveryOptionId, setDeliveryOptionId] = useState('pickup');
   const [isStudent, setIsStudent] = useState(false);
   const [promoCode, setPromoCode] = useState('');
-  const [items, setItems] = useState<SheinItem[]>([emptyItem('XOF')]);
+  const [items, setItems] = useState<SheinItem[]>([emptyItem(defaultCurrency)]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  /* Dernière relecture : voir components/order/ConfirmerEnvoi. */
   const [relecture, setRelecture] = useState(false);
 
   const platformName = platform === 'mixed' ? 'Multi-boutiques' : platform.toUpperCase();
 
   useSeo({
-    title: `Transmettre mon panier ${SERVICES_ET}`,
-    description: `Envoyez-nous vos articles ${SERVICES_ET} : lien, taille, couleur, quantité et prix affiché.`,
+    title: `Transmettre mon panier ${SERVICES_ET} — Espace AFAURA`,
+    description: `Envoyez-nous vos articles ${SERVICES_ET} : lien, taille, couleur, quantité, choix de livraison et devis estimatif PDF.`,
   });
 
-  // Les réglages arrivent de façon asynchrone : on aligne devise et livraison dessus.
   useEffect(() => {
-    if (!pricing) return;
-    setDeliveryOptionId((current) => current || pricing.deliveryOptions[0]?.id || '');
+    if (!settings?.pricing) return;
+    setDeliveryOptionId((current) => current || settings.pricing.deliveryOptions[0]?.id || 'pickup');
     setItems((prev) =>
       prev.map((item) =>
         item.priceAmount === null && item.priceCurrency === 'XOF'
-          ? { ...item, priceCurrency: pricing.defaultCurrency }
+          ? { ...item, priceCurrency: settings.pricing.defaultCurrency }
           : item,
       ),
     );
-  }, [pricing]);
+  }, [settings?.pricing]);
 
-  /**
-   * Offres en cours sur les demandes SHEIN. Sert à décider ce qu'on affiche —
-   * l'encadré de l'offre, la question « êtes-vous étudiante ? » — jamais à
-   * calculer un montant : le devis définitif est refait côté données.
-   */
+  /* Bascule intelligente entre Saint-Louis locale et hors ville quand la ville change (sans toucher au retrait sur place). */
+  const handleCityChange = (nextCity: string) => {
+    setCity(nextCity);
+    if (nextCity === 'Saint-Louis' && deliveryOptionId === 'home') {
+      setDeliveryOptionId('local');
+    } else if (nextCity !== 'Saint-Louis' && deliveryOptionId === 'local') {
+      setDeliveryOptionId('home');
+    }
+  };
+
+  /* Options de livraison dynamiques : retrait sur place gratuit à Saint-Louis, 2 000 F en local à Saint-Louis, et tarif de la ville configuré dans /admin pour Louga / Thiès / Dakar. */
+  const effectiveDeliveryOptions = useMemo(() => {
+    const fees = settings?.deliveryFees ?? {};
+    const baseOptions = rawPricing.deliveryOptions?.length
+      ? rawPricing.deliveryOptions
+      : DEFAULT_PRICING.deliveryOptions;
+
+    return baseOptions.map((option) => {
+      if (option.id === 'pickup') {
+        return {
+          ...option,
+          label: 'Retrait sur place (Saint-Louis)',
+          hint: 'Gratuit uniquement si vous passez récupérer votre colis sur place à Saint-Louis.',
+          fee: 0,
+        };
+      }
+      if (option.id === 'local') {
+        return {
+          ...option,
+          label: 'Livraison locale à Saint-Louis',
+          hint: 'Livraison à domicile dans la ville de Saint-Louis (Île, Sor et quartiers).',
+          fee: fees.city ?? option.fee ?? 2000,
+        };
+      }
+      if (option.id === 'home') {
+        let cityFee: number | null = fees.regions ?? option.fee ?? null;
+        if (city === 'Louga') cityFee = fees.louga ?? fees.regions ?? null;
+        else if (city === 'Thiès') cityFee = fees.thies ?? fees.regions ?? null;
+        else if (city === 'Dakar') cityFee = fees.dakar ?? fees.regions ?? null;
+        else if (city === 'Saint-Louis') cityFee = fees.around ?? fees.regions ?? null;
+
+        return {
+          ...option,
+          label:
+            city !== 'Saint-Louis'
+              ? `Livraison hors ville (${city})`
+              : 'Livraison hors ville (Louga, Thiès, Dakar…)',
+          hint:
+            city !== 'Saint-Louis'
+              ? `Expédition jusqu’à ${city}. Tarif appliqué automatiquement selon nos zones.`
+              : 'Expédition vers Louga, Thiès, Dakar ou autre ville.',
+          fee: cityFee,
+        };
+      }
+      return option;
+    });
+  }, [rawPricing.deliveryOptions, settings?.deliveryFees, city]);
+
+  /* Tarification effective selon la plateforme :
+     - SHEIN / Multi : grille par nombre d'articles (1 000 F / 2 000 F / 3 000 F)
+     - Alibaba / 1688 / TEMU : frais de service fixes de 1 000 FCFA (indépendants du poids ou du nombre d'articles) */
+  const effectivePricing = useMemo<PricingConfig>(() => {
+    const isFixedFeePlatform =
+      platform === 'alibaba' || platform === '1688' || platform === 'temu';
+    return {
+      ...rawPricing,
+      deliveryOptions: effectiveDeliveryOptions,
+      ...(isFixedFeePlatform
+        ? {
+            strategy: 'item_tiers',
+            tiers: [{ id: 'fixed-service', minItems: 1, maxItems: null, fee: 1000 }],
+          }
+        : {}),
+    };
+  }, [rawPricing, effectiveDeliveryOptions, platform]);
+
   const offers = useMemo(
     () => visiblePromotions(settings?.promotions ?? [], 'shein'),
     [settings?.promotions],
   );
   const asksStudent = offers.some((offer) => offer.studentOnly);
 
-  /** Estimation affichée en direct. Elle est recalculée côté données à l'envoi. */
   const promoContext = useMemo(
     () => ({
       kind: 'shein' as const,
       isStudent,
-      // Le groupage n'est attribué qu'à l'enregistrement : ici on ne restreint
-      // pas, l'estimation reste une estimation.
       groupingId: null,
       deliveryOptionId,
     }),
@@ -151,13 +232,11 @@ export function SheinRequestPage() {
 
   const quote = useMemo(
     () =>
-      pricing
-        ? computeQuote(items, deliveryOptionId, pricing, settings?.promotions ?? [], {
-            ...promoContext,
-            code: promoCode,
-          })
-        : null,
-    [items, deliveryOptionId, pricing, settings?.promotions, promoContext, promoCode],
+      computeQuote(items, deliveryOptionId, effectivePricing, settings?.promotions ?? [], {
+        ...promoContext,
+        code: promoCode,
+      }),
+    [items, deliveryOptionId, effectivePricing, settings?.promotions, promoContext, promoCode],
   );
 
   const updateItem = (index: number, patch: Partial<SheinItem>) => {
@@ -219,15 +298,26 @@ export function SheinRequestPage() {
     setSubmitting(true);
     setSubmitError(null);
     try {
+      const resolvedTransitMode: TransitOptionId | undefined =
+        platform === 'alibaba'
+          ? alibabaTransitMode
+          : platform === '1688'
+            ? 'express_avion'
+            : undefined;
+
       const noteParts = [
         note.trim(),
-        platform === 'alibaba' || platform === '1688' || platform === 'mixed'
-          ? `Acheminement ${platform === '1688' ? '1688' : 'Alibaba'} : ${
-              alibabaTransitMode === 'express_avion'
-                ? 'Fret Express Avion (15-20j)'
-                : 'Fret Maritime Bateau (2-3 mois max)'
-            } (Transit géré par AFAURA)`
-          : '',
+        platform === 'alibaba'
+          ? `Acheminement Alibaba : ${
+              alibabaTransitMode === 'alibaba_express'
+                ? 'Alibaba Express (13 000 FCFA/kg + 1 000 FCFA frais)'
+                : 'Fret Aérien (8 500 FCFA/kg + 1 000 FCFA frais)'
+            }`
+          : platform === '1688'
+            ? 'Acheminement 1688 : Fret Aérien (8 500 FCFA/kg + 1 000 FCFA frais)'
+            : platform === 'temu'
+              ? 'Tarif TEMU : 9 000 FCFA/kg + 1 000 FCFA frais'
+              : '',
         usdAmount
           ? `Panier déclaré : ${usdAmount} $ USD (~${Math.round(
               parseFloat(usdAmount) * usdRate,
@@ -244,576 +334,650 @@ export function SheinRequestPage() {
         isStudent,
         promoCode,
         platform,
-        alibabaTransitMode:
-          platform === 'alibaba' || platform === '1688' || platform === 'mixed'
-            ? alibabaTransitMode
-            : undefined,
+        alibabaTransitMode: resolvedTransitMode,
         currencyAmount: usdAmount ? parseFloat(usdAmount) : null,
         usdRateApplied: usdRate,
         items: items.filter((item) => item.productUrl.trim() || item.reference.trim()),
       });
 
-    const mine = readJson<Array<{ requestNumber: string; phone: string }>>(STORAGE_KEYS.myShein, []);
-    writeJson(STORAGE_KEYS.myShein, [
-      { requestNumber: request.requestNumber, phone: normalizePhone(phone) },
-      ...mine.filter((m) => m.requestNumber !== request.requestNumber),
-    ]);
+      const mine = readJson<Array<{ requestNumber: string; phone: string }>>(STORAGE_KEYS.myShein, []);
+      writeJson(STORAGE_KEYS.myShein, [
+        { requestNumber: request.requestNumber, phone: normalizePhone(phone) },
+        ...mine.filter((m) => m.requestNumber !== request.requestNumber),
+      ]);
 
-    setRelecture(false);
-    navigate(`/shein/confirmation/${request.requestNumber}`);
-    // WhatsApp part avec la demande en main : c'est ce message qui
-    // prévient la boutique qu'une demande vient d'arriver.
-    openWhatsapp(whatsapp.url(buildSheinMessage(request)));
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Envoi impossible pour le moment.';
-    setSubmitError(message);
-    notify(message, 'error');
-    setSubmitting(false);
-    setRelecture(false);
-  }
-};
+      setRelecture(false);
+      navigate(`/shein/confirmation/${request.requestNumber}`);
+      openWhatsapp(whatsapp.url(buildSheinMessage(request)));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Envoi impossible pour le moment.';
+      setSubmitError(message);
+      notify(message, 'error');
+      setSubmitting(false);
+      setRelecture(false);
+    }
+  };
 
-const retenus = items.filter((item) => item.productUrl.trim() || item.reference.trim());
-const nbArticles = retenus.reduce((n, i) => n + Math.max(1, i.quantity), 0);
-const optionLivraison = (pricing?.deliveryOptions ?? []).find((o) => o.id === deliveryOptionId);
-const recapitulatif: LigneRecap[] = [
-  { label: 'Nom', value: customerName.trim() || '—' },
-  { label: 'Téléphone', value: prettyPhone(phone) || '—', cle: true },
-  {
-    label: 'Plateforme',
-    value: platform === 'mixed' ? 'Plusieurs boutiques' : platform.toUpperCase(),
-  },
-  { label: 'Ville', value: city },
-  { label: 'Livraison', value: optionLivraison?.label ?? '—' },
-  { label: 'Articles', value: `${nbArticles} article${nbArticles > 1 ? 's' : ''}` },
-  {
-    label: 'Estimation',
-    value:
-      quote && quote.total !== null
-        ? `${formatFcfa(quote.total)} — à confirmer`
-        : 'confirmée avant paiement',
-  },
-];
+  const retenus = items.filter((item) => item.productUrl.trim() || item.reference.trim());
+  const nbArticles = retenus.reduce((n, i) => n + Math.max(1, i.quantity), 0);
+  const optionLivraison = effectiveDeliveryOptions.find((o) => o.id === deliveryOptionId);
+  const recapitulatif: LigneRecap[] = [
+    { label: 'Nom', value: customerName.trim() || '—' },
+    { label: 'Téléphone', value: prettyPhone(phone) || '—', cle: true },
+    {
+      label: 'Plateforme',
+      value: platform === 'mixed' ? 'Multi-boutiques' : platform.toUpperCase(),
+    },
+    { label: 'Ville', value: city },
+    { label: 'Livraison', value: optionLivraison?.label ?? '—' },
+    { label: 'Articles', value: `${nbArticles} article${nbArticles > 1 ? 's' : ''}` },
+    {
+      label: 'Devis estimé',
+      value:
+        quote && quote.total !== null
+          ? `${formatFcfa(quote.total)} — à confirmer`
+          : 'confirmé avant paiement',
+    },
+  ];
 
   return (
-    <form onSubmit={submit} className="container-page py-8">
-      {/*
-        Sur téléphone, une seule colonne étroite : c'est le bon format pour
-        remplir un formulaire au pouce. Sur ordinateur, le devis passe à droite
-        et reste visible pendant la saisie — sinon il se trouve à deux mille
-        pixels plus bas, et la cliente remplit sans jamais voir ce qu'elle paie.
-      */}
-      <div className="mx-auto max-w-3xl lg:mx-0 lg:max-w-none">
-        <p className="eyebrow">Commande groupée</p>
-        <h1 className="mt-3 text-[32px] sm:text-[42px]">Transmettre mon panier</h1>
-        <p className="mt-3 max-w-xl text-[15px] text-graphite">
-          Un article = un bloc. Le lien suffit dans la plupart des cas ; le reste nous aide à commander
-          exactement ce que vous voulez.
+    <form onSubmit={submit} className="container-page py-6 sm:py-8">
+      {/* ── En-tête Bordeaux signature ── */}
+      <div className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-6 text-white sm:rounded-[34px] sm:p-8 lg:p-10">
+        {fondServices ? (
+          <>
+            <img
+              src={fondServices}
+              alt=""
+              aria-hidden
+              className="animate-fade absolute inset-0 -z-10 size-full object-cover object-center brightness-[0.72] contrast-[1.03]"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-[linear-gradient(to_right,rgba(32,7,16,0.86)_0%,rgba(32,7,16,0.62)_55%,rgba(32,7,16,0.42)_100%)]"
+            />
+          </>
+        ) : (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_88%_14%,rgba(226,150,169,0.28),transparent_46%),radial-gradient(circle_at_12%_86%,rgba(251,146,60,0.22),transparent_48%)]"
+          />
+        )}
+
+        <p className="relative z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FCE8EE]">
+          <Sparkles className="size-3.5 text-[#F4C7D3]" />
+          <span>Commande groupée sur mesure · {SERVICES_ET}</span>
         </p>
+        <h1 className="relative z-10 mt-2.5 text-balance font-serif text-[30px] leading-[1.08] text-white sm:text-[44px]">
+          Transmettre mon panier
+        </h1>
+        <p className="relative z-10 mt-3 max-w-2xl text-[14.5px] leading-relaxed text-[#FCE8EE]/95 sm:text-[15.5px]">
+          Choisissez votre plateforme, ajoutez vos liens ou captures puis téléchargez votre devis estimatif en PDF. Aucun paiement n’est demandé à cette étape.
+        </p>
+      </div>
 
-        <div className="mt-6 space-y-3">
-          <PromotionNotice kind="shein" />
+      {/* ── Alertes Groupage & Offres ── */}
+      <div className="mt-6 grid gap-3 lg:grid-cols-2 lg:items-start">
+        <PromotionNotice kind="shein" />
+        <GroupingCapacity grouping={displayed} settings={settings} compact />
+      </div>
+      {!active && displayed && (
+        <p className="mt-2.5 text-[12.5px] leading-relaxed text-[#6E4956]">
+          Ce départ est complet : votre demande sera rattachée au groupage suivant dès son ouverture.
+        </p>
+      )}
 
-          <GroupingCapacity grouping={displayed} settings={settings} compact />
-
-          {!active && displayed && (
-            <p className="mt-2.5 text-[12.5px] leading-relaxed text-stone">
-              Ce départ est complet : votre demande sera rattachée au groupage suivant dès son
-              ouverture. Vous ne payez rien avant d'avoir reçu et validé votre montant.
-            </p>
-          )}
-        </div>
-
-        <div className="grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:items-start lg:gap-14">
-          <div>
-            {/* 1. Choix de la boutique d'origine */}
-            <section className="mt-8 rounded-[--radius-lg] border border-mauve/25 bg-gradient-to-br from-cream/90 via-blush/25 to-cream/80 p-5 shadow-xs">
-              <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-brand" />
-                <h2 className="text-[18px] font-medium text-rosedark">Plateforme de commande groupée</h2>
+      {/* ── Grille principale Formulaire + Devis PDF à droite ── */}
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start lg:gap-10">
+        <div className="space-y-8">
+          {/* 1. Choix de la plateforme avec logos officiels */}
+          <section className="rounded-[26px] border border-[#F4C7D3]/80 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(88,17,39,0.16)] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="eyebrow">Étape 1</p>
+                <h2 className="mt-0.5 font-serif text-[22px] font-medium text-[#2D0D18]">
+                  Plateforme de commande
+                </h2>
               </div>
-              <p className="mt-1 text-[13px] text-graphite">
-                Sélectionnez d'où proviennent vos articles. Espace AFAURA valide, commande et organise
-                le fret sans transitaire tiers.
-              </p>
+              <Link
+                to={`/shein?service=${platform === 'mixed' ? 'shein' : platform}`}
+                className="text-[12px] font-semibold text-[#7E1E3C] underline underline-offset-4 hover:text-[#581127]"
+              >
+                Voir le détail des tarifs →
+              </Link>
+            </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-                <button
-                  type="button"
-                  onClick={() => setPlatform('shein')}
-                  className={`press flex flex-col items-start rounded-[--radius-md] border p-3 text-left transition ${
-                    platform === 'shein'
-                      ? 'border-brand bg-white shadow-xs ring-2 ring-brand/20'
-                      : 'border-line bg-white/70 hover:bg-white'
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between">
-                    <span className="font-semibold text-[14px] text-ink">SHEIN</span>
-                    {platform === 'shein' && <Check className="size-4 text-brand" />}
-                  </div>
-                  <span className="mt-1 text-[11.5px] text-stone">Délai ~15 jours max</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPlatform('alibaba')}
-                  className={`press flex flex-col items-start rounded-[--radius-md] border p-3 text-left transition ${
-                    platform === 'alibaba'
-                      ? 'border-[#ff6a00] bg-orange-50/60 shadow-xs ring-2 ring-orange-500/20'
-                      : 'border-line bg-white/70 hover:bg-white'
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between">
-                    <span className="font-semibold text-[14px] text-[#c94d00]">ALIBABA</span>
-                    {platform === 'alibaba' && <Check className="size-4 text-[#c94d00]" />}
-                  </div>
-                  <span className="mt-1 text-[11.5px] text-stone">Grossiste &amp; lots</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPlatform('temu')}
-                  className={`press flex flex-col items-start rounded-[--radius-md] border p-3 text-left transition ${
-                    platform === 'temu'
-                      ? 'border-[#ff6a00] bg-orange-50/60 shadow-xs ring-2 ring-orange-500/20'
-                      : 'border-line bg-white/70 hover:bg-white'
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between">
-                    <span className="font-semibold text-[14px] text-[#c94d00]">TEMU</span>
-                    {platform === 'temu' && <Check className="size-4 text-[#c94d00]" />}
-                  </div>
-                  <span className="mt-1 text-[11.5px] text-stone">Confirmé WhatsApp</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPlatform('1688')}
-                  className={`press flex flex-col items-start rounded-[--radius-md] border p-3 text-left transition ${
-                    platform === '1688'
-                      ? 'border-[#EE3D00] bg-orange-50/60 shadow-xs ring-2 ring-[#EE3D00]/20'
-                      : 'border-line bg-white/70 hover:bg-white'
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between">
-                    <span className="font-semibold text-[14px] text-[#EE3D00]">1688.com</span>
-                    {platform === '1688' && <Check className="size-4 text-[#EE3D00]" />}
-                  </div>
-                  <span className="mt-1 text-[11.5px] text-stone">Fournisseurs Chine</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setPlatform('mixed')}
-                  className={`press flex flex-col items-start rounded-[--radius-md] border p-3 text-left transition ${
-                    platform === 'mixed'
-                      ? 'border-mauve bg-white shadow-xs ring-2 ring-mauve/20'
-                      : 'border-line bg-white/70 hover:bg-white'
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between">
-                    <span className="font-semibold text-[14px] text-mauve">Multi-boutiques</span>
-                    {platform === 'mixed' && <Check className="size-4 text-mauve" />}
-                  </div>
-                  <span className="mt-1 text-[11.5px] text-stone">Plusieurs sites</span>
-                </button>
-              </div>
-
-              {/* Options spécifiques Alibaba / 1688 si concerné */}
-              {(platform === 'alibaba' || platform === '1688' || platform === 'mixed') && (
-                <div className="mt-4 rounded-[--radius-md] border border-orange-200 bg-white/95 p-4">
-                  <div className="flex items-center gap-2 text-[13px] font-medium text-[#c94d00]">
-                    <Plane className="size-4" />
-                    <span>
-                      Mode d'acheminement Groupage {platform === '1688' ? '1688.com' : 'ALIBABA'}
-                    </span>
-                  </div>
-                  <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setAlibabaTransitMode('express_avion')}
-                      className={`press flex items-start gap-2.5 rounded-[--radius-sm] border p-2.5 text-left text-[12.5px] ${
-                        alibabaTransitMode === 'express_avion'
-                          ? 'border-[#ff6a00] bg-orange-50 text-ink font-medium shadow-2xs'
-                          : 'border-line bg-white text-stone'
-                      }`}
-                    >
-                      <Plane className="mt-0.5 size-4 text-[#c94d00] shrink-0" />
-                      <div>
-                        <div className="font-semibold text-ink">Fret Express Avion</div>
-                        <div className="text-[11px] text-stone">15 à 20 jours ouvrés</div>
-                      </div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setAlibabaTransitMode('fret_maritime')}
-                      className={`press flex items-start gap-2.5 rounded-[--radius-sm] border p-2.5 text-left text-[12.5px] ${
-                        alibabaTransitMode === 'fret_maritime'
-                          ? 'border-[#ff6a00] bg-orange-50 text-ink font-medium shadow-2xs'
-                          : 'border-line bg-white text-stone'
-                      }`}
-                    >
-                      <Ship className="mt-0.5 size-4 text-blue-600 shrink-0" />
-                      <div>
-                        <div className="font-semibold text-ink">Fret Maritime (Bateau)</div>
-                        <div className="text-[11px] text-stone">2 à 3 mois max (très économique)</div>
-                      </div>
-                    </button>
-                  </div>
-
-                  <p className="mt-2.5 text-[11.5px] leading-relaxed text-stone">
-                    <strong className="font-medium text-graphite">
-                      Vous n'avez pas besoin de chercher un transitaire !
-                    </strong>{' '}
-                    L'Espace AFAURA se charge de TOUT pour Alibaba : contact fournisseur, dédouanement,
-                    formalités fret et acheminement jusqu'au Sénégal.
-                  </p>
-                </div>
-              )}
-
-              {/* Convertisseur rapide USD -> FCFA */}
-              <div className="mt-4 pt-3.5 border-t border-mauve/15">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-                  <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-graphite">
-                    <Calculator className="size-3.5 text-mauve" />
-                    <span>Montant total panier sur l'application (en USD $) :</span>
-                  </div>
-                  <span className="text-[11px] text-stone bg-white/80 px-2.5 py-0.5 rounded-full border border-mauve/15 w-fit">
-                    Taux indicatif : 1 $ = {usdRate} FCFA
-                  </span>
-                </div>
-                <div className="mt-2 flex items-center gap-3">
-                  <div className="relative w-36">
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      placeholder="Ex: 50"
-                      value={usdAmount}
-                      onChange={(e) => setUsdAmount(e.target.value)}
-                      className="w-full rounded-[--radius-sm] border border-line bg-white px-3 py-1.5 text-[14px] font-semibold text-ink focus:border-brand focus:outline-none"
-                    />
-                    <span className="absolute right-3 top-2 text-[12.5px] text-stone">$ USD</span>
-                  </div>
-                  {parseFloat(usdAmount) > 0 && (
-                    <div className="text-[13px] text-graphite font-medium">
-                      ≈{' '}
-                      <strong className="text-rosedark font-bold text-[15px]">
-                        {formatFcfa(Math.round(parseFloat(usdAmount) * usdRate))}
-                      </strong>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </section>
-
-            <section className="mt-8">
-              <h2 className="text-[22px]">Vos coordonnées & livraison</h2>
-              <div className="mt-5 grid gap-x-4 sm:grid-cols-2">
-                <FormRow>
-                  <Label htmlFor="name">Nom complet</Label>
-                  <Input
-                    id="name"
-                    value={customerName}
-                    onChange={(e) => {
-                      setCustomerName(e.target.value);
-                      setErrors((prev) => ({ ...prev, customerName: '' }));
-                    }}
-                    error={errors.customerName}
-                    autoComplete="name"
-                  />
-                  <ErrorText>{errors.customerName}</ErrorText>
-                </FormRow>
-                <FormRow>
-                  <Label htmlFor="phone">Numéro WhatsApp</Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    inputMode="tel"
-                    placeholder="77 123 45 67"
-                    value={phone}
-                    onChange={(e) => {
-                      setPhone(e.target.value);
-                      setErrors((prev) => ({ ...prev, phone: '' }));
-                    }}
-                    error={errors.phone}
-                    autoComplete="tel"
-                  />
-                  <ErrorText>{errors.phone}</ErrorText>
-                </FormRow>
-
-                <FormRow className="sm:col-span-2">
-                  <Label htmlFor="city">Ville de livraison</Label>
-                  <Select
-                    id="city"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+              {PLATEFORMES.map((p) => {
+                const selected = platform === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPlatform(p.id)}
+                    aria-pressed={selected}
+                    className={cn(
+                      'press flex cursor-pointer items-center gap-2.5 rounded-2xl border p-3 text-left transition-all',
+                      selected
+                        ? 'border-[#7E1E3C] bg-[#FAF3F4] shadow-xs ring-2 ring-[#7E1E3C]/20'
+                        : 'border-[#F4C7D3]/75 bg-white hover:border-[#E296A9]',
+                    )}
                   >
-                    <option value="Saint-Louis">Saint-Louis (Île, Sor et quartiers)</option>
-                    <option value="Dakar">Dakar (Mermoz, Almadies, Plateau, etc.)</option>
-                    <option value="Thiès">Thiès</option>
-                    <option value="Louga">Louga</option>
-                    <option value="Autre localité">Autre ville / région (Sénégal)</option>
-                  </Select>
-                </FormRow>
-              </div>
-            </section>
-
-            <section className="mt-8">
-              <div className="flex items-baseline justify-between gap-3">
-                <h2 className="text-[22px]">Vos articles</h2>
-                <span className="text-[13px] text-stone">
-                  {items.length} article{items.length > 1 ? 's' : ''}
-                </span>
-              </div>
-
-              <ul className="mt-5 space-y-4">
-                {items.map((item, index) => (
-                  <li key={index} className="rounded-[--radius-lg] border border-line bg-white p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="font-display text-[19px]">Article {index + 1}</p>
-                      {items.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => removeItem(index)}
-                          className="press inline-flex items-center gap-1.5 text-[12.5px] text-stone hover:text-[#8a2f2f]"
-                        >
-                          <Trash2 className="size-3.5" /> Retirer
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="mt-4">
-                      <FormRow>
-                        <Label htmlFor={`url-${index}`}>
-                          {platform === 'mixed' ? 'Lien du produit' : `Lien du produit ${platformName}`}
-                        </Label>
-                        <Input
-                          id={`url-${index}`}
-                          type="url"
-                          inputMode="url"
-                          placeholder="https://…"
-                          value={item.productUrl}
-                          onChange={(e) => updateItem(index, { productUrl: e.target.value })}
-                          error={errors[`item-${index}`]}
-                        />
-                        <ErrorText>{errors[`item-${index}`]}</ErrorText>
-                      </FormRow>
-
-                      <div className="grid gap-x-4 sm:grid-cols-2">
-                        <FormRow>
-                          <Label htmlFor={`ref-${index}`} hint="(si vous l'avez)">
-                            Référence / nom
-                          </Label>
-                          <Input
-                            id={`ref-${index}`}
-                            value={item.reference}
-                            onChange={(e) => updateItem(index, { reference: e.target.value })}
-                            placeholder="Ex : sw2309… ou « robe satin noire »"
-                          />
-                        </FormRow>
-                        <FormRow>
-                          <Label htmlFor={`price-${index}`} hint="tel qu'affiché">
-                            {platform === 'mixed' ? 'Prix sur la boutique' : `Prix sur ${platformName}`}
-                          </Label>
-                          <div className="flex gap-2">
-                            <Input
-                              id={`price-${index}`}
-                              type="number"
-                              inputMode="decimal"
-                              min={0}
-                              step="0.01"
-                              className="flex-1"
-                              value={item.priceAmount ?? ''}
-                              onChange={(e) => {
-                                const amount = e.target.value === '' ? null : Number(e.target.value);
-                                updateItem(index, {
-                                  priceAmount: amount,
-                                  displayedPrice: priceLabel(amount, item.priceCurrency),
-                                });
-                              }}
-                              placeholder="12,99"
-                            />
-                            {/* Le champ occupe toute la largeur de son conteneur :
-                                c'est le conteneur qui porte la largeur, sinon les
-                                classes se neutralisent et la liste déborde. */}
-                            <div className="w-24 shrink-0">
-                              <Select
-                                aria-label="Devise"
-                                value={item.priceCurrency}
-                                onChange={(e) => {
-                                  const currency = e.target.value;
-                                  updateItem(index, {
-                                    priceCurrency: currency,
-                                    displayedPrice: priceLabel(item.priceAmount, currency),
-                                  });
-                                }}
-                              >
-                                {currencies.map((code) => (
-                                  <option key={code} value={code}>
-                                    {CURRENCY_LABELS[code] ?? code}
-                                  </option>
-                                ))}
-                              </Select>
-                            </div>
-                          </div>
-                        </FormRow>
-                        <FormRow>
-                          <Label htmlFor={`size-${index}`}>Taille</Label>
-                          <Input
-                            id={`size-${index}`}
-                            value={item.size}
-                            onChange={(e) => updateItem(index, { size: e.target.value })}
-                            placeholder="M, 38, XL…"
-                          />
-                        </FormRow>
-                        <FormRow>
-                          <Label htmlFor={`color-${index}`}>Couleur</Label>
-                          <Input
-                            id={`color-${index}`}
-                            value={item.color}
-                            onChange={(e) => updateItem(index, { color: e.target.value })}
-                            placeholder="Noir, beige…"
-                          />
-                        </FormRow>
-                      </div>
-
-                      <div className="flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                          <p className="mb-2 text-[13px] font-medium text-graphite">Quantité</p>
-                          <QuantityStepper
-                            value={item.quantity}
-                            onChange={(quantity) => updateItem(index, { quantity })}
-                            size="sm"
-                          />
-                        </div>
-
-                        <div>
-                          {item.screenshotData ? (
-                            <div className="flex items-center gap-3">
-                              <img
-                                src={item.screenshotData}
-                                alt=""
-                                className="size-14 rounded-[--radius-xs] object-cover"
-                              />
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  updateItem(index, { screenshotData: undefined, screenshotName: undefined })
-                                }
-                                className="press inline-flex items-center gap-1.5 text-[12.5px] text-stone"
-                              >
-                                <X className="size-3.5" /> Retirer la capture
-                              </button>
-                            </div>
-                          ) : (
-                            <label className="press inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-4 py-2.5 text-[13px]">
-                              <ImagePlus className="size-4" />
-                              Ajouter une capture
-                              <input
-                                type="file"
-                                accept="image/*"
-                                className="sr-only"
-                                onChange={(e) => void handleScreenshot(index, e.target.files?.[0])}
-                              />
-                            </label>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                    <span className="size-10 shrink-0 overflow-hidden rounded-xl border border-[#F4C7D3]/50 bg-white">
+                      <img
+                        src={p.logo}
+                        alt={`Logo ${p.nom}`}
+                        referrerPolicy="no-referrer"
+                        className={`size-full object-cover ${p.recadre}`}
+                      />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-1">
+                        <span className={cn('truncate text-[13.5px] font-bold', p.couleursTexte)}>
+                          {p.nom}
+                        </span>
+                        {selected && <Check className="size-3.5 shrink-0 text-[#7E1E3C]" />}
+                      </span>
+                      <span className="block truncate text-[11px] text-[#6E4956]">{p.sousTitre}</span>
+                    </span>
+                  </button>
+                );
+              })}
 
               <button
                 type="button"
-                onClick={addItem}
-                className="press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-[--radius-md] border border-dashed border-line bg-white/60 py-4 text-[14px] font-medium"
+                onClick={() => setPlatform('mixed')}
+                aria-pressed={platform === 'mixed'}
+                className={cn(
+                  'press col-span-2 flex cursor-pointer items-center gap-2.5 rounded-2xl border p-3 text-left transition-all sm:col-span-1',
+                  platform === 'mixed'
+                    ? 'border-[#7E1E3C] bg-[#FAF3F4] shadow-xs ring-2 ring-[#7E1E3C]/20'
+                    : 'border-[#F4C7D3]/75 bg-white hover:border-[#E296A9]',
+                )}
               >
-                <Plus className="size-4" /> Ajouter un article
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FCE8EE] text-[#7E1E3C]">
+                  <Layers className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-1">
+                    <span className="truncate text-[13.5px] font-bold text-[#2D0D18]">Multi</span>
+                    {platform === 'mixed' && <Check className="size-3.5 shrink-0 text-[#7E1E3C]" />}
+                  </span>
+                  <span className="block truncate text-[11px] text-[#6E4956]">Plusieurs sites</span>
+                </span>
               </button>
-            </section>
+            </div>
 
-            <section className="mt-10">
-              <h2 className="text-[22px]">Livraison</h2>
-              <p className="mt-1.5 text-[13.5px] text-stone">
-                Comment souhaitez-vous récupérer votre commande une fois le groupage arrivé ?
-              </p>
-              <div className="mt-4 space-y-3">
-                {(pricing?.deliveryOptions ?? []).map((option) => (
+            {/* Détails tarifaires selon la plateforme choisie */}
+            {platform === 'alibaba' && (
+              <div className="mt-4 rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-4">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#7E1E3C]">
+                  Mode d’acheminement Alibaba (sans transitaire)
+                </p>
+                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setAlibabaTransitMode('express_avion')}
+                    className={cn(
+                      'press flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition-all',
+                      alibabaTransitMode === 'express_avion'
+                        ? 'border-[#7E1E3C] bg-white shadow-xs ring-2 ring-[#7E1E3C]/15'
+                        : 'border-[#F4C7D3]/70 bg-white/75 hover:bg-white',
+                    )}
+                  >
+                    <Plane className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" />
+                    <div>
+                      <p className="text-[13.5px] font-bold text-[#2D0D18]">Fret Aérien (Standard)</p>
+                      <p className="mt-0.5 text-[12px] font-semibold tabular-nums text-[#581127]">
+                        8 500 FCFA / kg · + 1 000 F frais
+                      </p>
+                      <p className="text-[11px] text-[#6E4956]">15 à 20 jours ouvrés</p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setAlibabaTransitMode('alibaba_express')}
+                    className={cn(
+                      'press flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition-all',
+                      alibabaTransitMode === 'alibaba_express'
+                        ? 'border-[#7E1E3C] bg-white shadow-xs ring-2 ring-[#7E1E3C]/15'
+                        : 'border-[#F4C7D3]/70 bg-white/75 hover:bg-white',
+                    )}
+                  >
+                    <Zap className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" />
+                    <div>
+                      <p className="text-[13.5px] font-bold text-[#2D0D18]">Alibaba Express</p>
+                      <p className="mt-0.5 text-[12px] font-semibold tabular-nums text-[#581127]">
+                        13 000 FCFA / kg · + 1 000 F frais
+                      </p>
+                      <p className="text-[11px] text-[#6E4956]">7 à 12 jours ouvrés (prioritaire)</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {platform === '1688' && (
+              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-4 text-[12.5px] text-[#4A2030]">
+                <Plane className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" />
+                <div>
+                  <p className="font-bold text-[#2D0D18]">
+                    1688.com — Fret Aérien uniquement (8 500 FCFA / kg + 1 000 FCFA de frais fixes)
+                  </p>
+                  <p className="mt-0.5 text-[#6E4956]">
+                    Pas d’option Express ni Maritime sur 1688. Nous gérons le fournisseur et l’expédition jusqu’au Sénégal.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {platform === 'temu' && (
+              <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-4 text-[12.5px] text-[#4A2030]">
+                <Package className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" />
+                <div>
+                  <p className="font-bold text-[#2D0D18]">
+                    TEMU — 9 000 FCFA / kg + 1 000 FCFA de frais fixes
+                  </p>
+                  <p className="mt-0.5 text-[#6E4956]">
+                    Frais de service fixes quel que soit le poids du colis.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {platform === 'shein' && (
+              <div className="mt-4 rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-4 text-[12.5px] text-[#4A2030]">
+                <p className="font-bold text-[#2D0D18]">
+                  Grille SHEIN : 1–10 articles (1 000 F) · 11–20 articles (2 000 F) · 21+ articles (3 000 F)
+                </p>
+                <p className="mt-0.5 text-[#6E4956]">
+                  Délai maximum 15 jours (2 semaines). Taux USD appliqué : 1 $ = {usdRate} FCFA.
+                </p>
+              </div>
+            )}
+
+            {/* Convertisseur rapide USD -> FCFA */}
+            <div className="mt-4 border-t border-[#F4C7D3]/60 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label
+                  htmlFor="usd-total"
+                  className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#2D0D18]"
+                >
+                  <Calculator className="size-4 text-[#7E1E3C]" />
+                  <span>Montant total du panier affiché en $ USD (facultatif) :</span>
+                </label>
+                <span className="text-[12px] font-semibold tabular-nums text-[#7E1E3C]">
+                  1 $ USD = {usdRate} FCFA
+                </span>
+              </div>
+              <div className="mt-2.5 flex flex-wrap items-center gap-3">
+                <div className="relative w-40">
+                  <input
+                    id="usd-total"
+                    type="number"
+                    min="0"
+                    step="any"
+                    placeholder="Ex: 50"
+                    value={usdAmount}
+                    onChange={(e) => setUsdAmount(e.target.value)}
+                    className="w-full rounded-xl border border-[#F4C7D3] bg-white px-3.5 py-2 pr-14 text-[14px] font-semibold tabular-nums text-[#2D0D18] focus:border-[#7E1E3C] focus:outline-none focus:ring-2 focus:ring-[#7E1E3C]/15"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-medium text-[#8A6470]">
+                    $ USD
+                  </span>
+                </div>
+                {parseFloat(usdAmount) > 0 && (
+                  <p className="text-[13.5px] font-medium text-[#4A2030]">
+                    Soit environ{' '}
+                    <strong className="font-bold tabular-nums text-[#581127]">
+                      {formatFcfa(Math.round(parseFloat(usdAmount) * usdRate))}
+                    </strong>
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* 2. Vos coordonnées & ville */}
+          <section className="rounded-[26px] border border-[#F4C7D3]/80 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(88,17,39,0.16)] sm:p-6">
+            <div className="flex items-center gap-2.5">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#FAF3F4] text-[#7E1E3C]">
+                <MapPin className="size-4" />
+              </span>
+              <div>
+                <p className="eyebrow">Étape 2</p>
+                <h2 className="font-serif text-[22px] font-medium text-[#2D0D18]">
+                  Vos coordonnées &amp; ville
+                </h2>
+              </div>
+            </div>
+
+            <div className="mt-5 grid gap-x-4 sm:grid-cols-2">
+              <FormRow>
+                <Label htmlFor="name">Nom complet</Label>
+                <Input
+                  id="name"
+                  value={customerName}
+                  onChange={(e) => {
+                    setCustomerName(e.target.value);
+                    setErrors((prev) => ({ ...prev, customerName: '' }));
+                  }}
+                  error={errors.customerName}
+                  autoComplete="name"
+                />
+                <ErrorText>{errors.customerName}</ErrorText>
+              </FormRow>
+              <FormRow>
+                <Label htmlFor="phone">Numéro WhatsApp</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="77 123 45 67"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    setErrors((prev) => ({ ...prev, phone: '' }));
+                  }}
+                  error={errors.phone}
+                  autoComplete="tel"
+                />
+                <ErrorText>{errors.phone}</ErrorText>
+              </FormRow>
+
+              <FormRow className="sm:col-span-2">
+                <Label htmlFor="city">Ville de destination</Label>
+                <Select
+                  id="city"
+                  value={city}
+                  onChange={(e) => handleCityChange(e.target.value)}
+                >
+                  <option value="Saint-Louis">Saint-Louis (Île, Sor et quartiers)</option>
+                  <option value="Dakar">Dakar (Mermoz, Almadies, Plateau, etc.)</option>
+                  <option value="Thiès">Thiès</option>
+                  <option value="Louga">Louga</option>
+                  <option value="Autre localité">Autre ville / région (Sénégal)</option>
+                </Select>
+              </FormRow>
+            </div>
+          </section>
+
+          {/* 3. Vos articles (bloc complet conservé) */}
+          <section className="rounded-[26px] border border-[#F4C7D3]/80 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(88,17,39,0.16)] sm:p-6">
+            <div className="flex items-baseline justify-between gap-3">
+              <div>
+                <p className="eyebrow">Étape 3</p>
+                <h2 className="mt-0.5 font-serif text-[22px] font-medium text-[#2D0D18]">
+                  Vos articles
+                </h2>
+              </div>
+              <span className="text-[13px] font-medium tabular-nums text-[#6E4956]">
+                {items.length} article{items.length > 1 ? 's' : ''}
+              </span>
+            </div>
+
+            <ul className="mt-5 space-y-4">
+              {items.map((item, index) => (
+                <li
+                  key={index}
+                  className="rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/45 p-4 sm:p-5"
+                >
+                  <div className="flex items-center justify-between">
+                    <p className="font-display text-[19px] font-medium text-[#2D0D18]">
+                      Article {index + 1}
+                    </p>
+                    {items.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeItem(index)}
+                        className="press inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] text-[#8A6470] hover:text-[#8a2f2f]"
+                      >
+                        <Trash2 className="size-3.5" /> Retirer
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="mt-4">
+                    <FormRow>
+                      <Label htmlFor={`url-${index}`}>
+                        {platform === 'mixed' ? 'Lien du produit' : `Lien du produit ${platformName}`}
+                      </Label>
+                      <Input
+                        id={`url-${index}`}
+                        type="url"
+                        inputMode="url"
+                        placeholder="https://…"
+                        value={item.productUrl}
+                        onChange={(e) => updateItem(index, { productUrl: e.target.value })}
+                        error={errors[`item-${index}`]}
+                      />
+                      <ErrorText>{errors[`item-${index}`]}</ErrorText>
+                    </FormRow>
+
+                    <div className="grid gap-x-4 sm:grid-cols-2">
+                      <FormRow>
+                        <Label htmlFor={`ref-${index}`} hint="(si vous l'avez)">
+                          Référence / nom
+                        </Label>
+                        <Input
+                          id={`ref-${index}`}
+                          value={item.reference}
+                          onChange={(e) => updateItem(index, { reference: e.target.value })}
+                          placeholder="Ex : sw2309… ou « robe satin noire »"
+                        />
+                      </FormRow>
+                      <FormRow>
+                        <Label htmlFor={`price-${index}`} hint="tel qu'affiché">
+                          {platform === 'mixed' ? 'Prix sur la boutique' : `Prix sur ${platformName}`}
+                        </Label>
+                        <div className="flex gap-2">
+                          <Input
+                            id={`price-${index}`}
+                            type="number"
+                            inputMode="decimal"
+                            min={0}
+                            step="0.01"
+                            className="flex-1"
+                            value={item.priceAmount ?? ''}
+                            onChange={(e) => {
+                              const amount = e.target.value === '' ? null : Number(e.target.value);
+                              updateItem(index, {
+                                priceAmount: amount,
+                                displayedPrice: priceLabel(amount, item.priceCurrency),
+                              });
+                            }}
+                            placeholder="12,99"
+                          />
+                          <div className="w-24 shrink-0">
+                            <Select
+                              aria-label="Devise"
+                              value={item.priceCurrency}
+                              onChange={(e) => {
+                                const currency = e.target.value;
+                                updateItem(index, {
+                                  priceCurrency: currency,
+                                  displayedPrice: priceLabel(item.priceAmount, currency),
+                                });
+                              }}
+                            >
+                              {currencies.map((code) => (
+                                <option key={code} value={code}>
+                                  {CURRENCY_LABELS[code] ?? code}
+                                </option>
+                              ))}
+                            </Select>
+                          </div>
+                        </div>
+                      </FormRow>
+                      <FormRow>
+                        <Label htmlFor={`size-${index}`}>Taille</Label>
+                        <Input
+                          id={`size-${index}`}
+                          value={item.size}
+                          onChange={(e) => updateItem(index, { size: e.target.value })}
+                          placeholder="M, 38, XL…"
+                        />
+                      </FormRow>
+                      <FormRow>
+                        <Label htmlFor={`color-${index}`}>Couleur</Label>
+                        <Input
+                          id={`color-${index}`}
+                          value={item.color}
+                          onChange={(e) => updateItem(index, { color: e.target.value })}
+                          placeholder="Noir, beige…"
+                        />
+                      </FormRow>
+                    </div>
+
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                      <div>
+                        <p className="mb-2 text-[13px] font-medium text-[#2D0D18]">Quantité</p>
+                        <QuantityStepper
+                          value={item.quantity}
+                          onChange={(quantity) => updateItem(index, { quantity })}
+                          size="sm"
+                        />
+                      </div>
+
+                      <div>
+                        {item.screenshotData ? (
+                          <div className="flex items-center gap-3">
+                            <img
+                              src={item.screenshotData}
+                              alt=""
+                              className="size-14 rounded-xl border border-[#F4C7D3] object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateItem(index, { screenshotData: undefined, screenshotName: undefined })
+                              }
+                              className="press inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] text-[#6E4956] hover:text-[#581127]"
+                            >
+                              <X className="size-3.5" /> Retirer la capture
+                            </button>
+                          </div>
+                        ) : (
+                          <label className="press inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#F4C7D3] bg-white px-4 py-2 text-[13px] font-medium text-[#581127] hover:border-[#7E1E3C]">
+                            <ImagePlus className="size-4 text-[#7E1E3C]" />
+                            <span>Ajouter une capture</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="sr-only"
+                              onChange={(e) => void handleScreenshot(index, e.target.files?.[0])}
+                            />
+                          </label>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <button
+              type="button"
+              onClick={addItem}
+              className="press mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-dashed border-[#E296A9] bg-[#FAF3F4]/60 py-3.5 text-[14px] font-semibold text-[#581127] transition-colors hover:bg-[#FCE8EE]"
+            >
+              <Plus className="size-4" /> Ajouter un article
+            </button>
+          </section>
+
+          {/* 4. Livraison & Code Promo */}
+          <section className="rounded-[26px] border border-[#F4C7D3]/80 bg-white p-5 shadow-[0_18px_40px_-24px_rgba(88,17,39,0.16)] sm:p-6">
+            <div className="flex items-center gap-2.5">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#FAF3F4] text-[#7E1E3C]">
+                <Truck className="size-4" />
+              </span>
+              <div>
+                <p className="eyebrow">Étape 4</p>
+                <h2 className="font-serif text-[22px] font-medium text-[#2D0D18]">
+                  Mode de livraison
+                </h2>
+              </div>
+            </div>
+            <p className="mt-2 text-[13px] text-[#6E4956]">
+              Le retrait est gratuit uniquement sur place à Saint-Louis. La livraison à Saint-Louis est à 2 000 FCFA et les expéditions vers Louga, Thiès ou Dakar suivent nos tarifs de zone.
+            </p>
+
+            <div className="mt-4 space-y-2.5">
+              {effectiveDeliveryOptions.map((option) => {
+                const selected = deliveryOptionId === option.id;
+                return (
                   <label
                     key={option.id}
                     className={cn(
-                      'press flex cursor-pointer items-start gap-3 rounded-[--radius-md] border bg-white p-4 transition-colors',
-                      deliveryOptionId === option.id ? 'border-ink' : 'border-line',
+                      'press flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-all',
+                      selected
+                        ? 'border-[#7E1E3C] bg-[#FAF3F4] shadow-2xs ring-2 ring-[#7E1E3C]/15'
+                        : 'border-[#F4C7D3]/75 bg-white hover:border-[#E296A9]',
                     )}
                   >
                     <input
                       type="radio"
                       name="shein-delivery"
                       value={option.id}
-                      checked={deliveryOptionId === option.id}
+                      checked={selected}
                       onChange={() => setDeliveryOptionId(option.id)}
-                      className="mt-1 accent-[#8e2961]"
+                      className="mt-1 accent-[#7E1E3C]"
                     />
                     <span className="flex-1">
-                      {/*
-                        La mention « Tarif communiqué après validation »
-                        mesure 195 px et refusait de rétrécir : sur un
-                        écran de 320 px elle poussait toute la page de
-                        huit pixels. Elle passe à la ligne au lieu de
-                        forcer le passage.
-                      */}
                       <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                        <span className="text-[15px] font-medium">{option.label}</span>
-                        <span className="shrink-0 text-[13.5px] tabular-nums text-graphite">
+                        <span className="text-[14.5px] font-semibold text-[#2D0D18]">
+                          {option.label}
+                        </span>
+                        <span className="shrink-0 text-[13.5px] font-bold tabular-nums text-[#581127]">
                           {option.fee === null
-                            ? 'Tarif communiqué après validation'
+                            ? 'Tarif confirmé sur WhatsApp'
                             : option.fee === 0
-                              ? 'Gratuit'
+                              ? 'Gratuit (sur place)'
                               : formatFcfa(option.fee)}
                         </span>
                       </span>
-                      {option.hint && <span className="mt-1 block text-[12.5px] text-stone">{option.hint}</span>}
+                      {option.hint && (
+                        <span className="mt-1 block text-[12px] text-[#6E4956]">{option.hint}</span>
+                      )}
                     </span>
                   </label>
-                ))}
-              </div>
+                );
+              })}
+            </div>
 
-              {asksStudent && (
-                <div className="mt-4 rounded-[--radius-md] border border-line bg-cream/60 p-4">
-                  <label className="flex cursor-pointer items-start gap-3">
-                    <input
-                      type="checkbox"
-                      checked={isStudent}
-                      onChange={(e) => setIsStudent(e.target.checked)}
-                      className="mt-1 size-4 accent-[#8e2961]"
-                    />
-                    <span className="text-[13.5px] leading-relaxed text-graphite">
-                      <span className="font-medium">Je suis étudiante</span>
-                      <span className="mt-1 block text-[12.5px] text-stone">
-                        Une offre en cours est réservée aux étudiantes. Nous vous demanderons
-                        simplement votre carte d'étudiante sur WhatsApp avant de l'appliquer.
-                      </span>
+            {asksStudent && (
+              <div className="mt-4 rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4] p-4">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input
+                    type="checkbox"
+                    checked={isStudent}
+                    onChange={(e) => setIsStudent(e.target.checked)}
+                    className="mt-1 size-4 accent-[#7E1E3C]"
+                  />
+                  <span className="text-[13.5px] leading-relaxed text-[#2D0D18]">
+                    <span className="font-semibold">Je suis étudiante</span>
+                    <span className="mt-1 block text-[12px] text-[#6E4956]">
+                      Une offre en cours est réservée aux étudiantes. Nous vous demanderons votre carte
+                      d’étudiante sur WhatsApp avant de l’appliquer.
                     </span>
-                  </label>
-                </div>
-              )}
-
-              <div className="mt-4">
-                <PromoCodeField
-                  value={promoCode}
-                  onChange={setPromoCode}
-                  context={{ ...promoContext, subtotal: quote?.itemsSubtotal ?? null }}
-                />
+                  </span>
+                </label>
               </div>
-            </section>
+            )}
 
-            <section className="mt-8">
+            <div className="mt-4">
+              <PromoCodeField
+                value={promoCode}
+                onChange={setPromoCode}
+                context={{ ...promoContext, subtotal: quote?.itemsSubtotal ?? null }}
+              />
+            </div>
+
+            <div className="mt-5">
               <FormRow>
                 <Label htmlFor="note" hint="(facultatif)">
-                  Un mot pour nous
+                  Précisions complémentaires
                 </Label>
                 <Textarea
                   id="note"
@@ -822,48 +986,54 @@ const recapitulatif: LigneRecap[] = [
                   placeholder="Ex : si le noir n'est pas disponible, prenez le beige."
                 />
               </FormRow>
-            </section>
-          </div>
-
-          <aside className="lg:sticky lg:top-24 lg:mt-10 lg:self-start">
-            {quote && quote.itemCount > 0 && (
-              <>
-                <h2 className="text-[22px]">Ce que vous allez payer</h2>
-                <div className="mt-4">
-                  <QuoteSummary quote={quote} />
-                </div>
-              </>
-            )}
-
-            {submitError && (
-              <p className="mt-4 flex gap-2 rounded-[--radius-sm] bg-[#f6e9e9] px-4 py-3 text-[13px] text-[#8a2f2f]">
-                <AlertCircle className="mt-0.5 size-4 shrink-0" />
-                {submitError}
-              </p>
-            )}
-
-            <div className="mt-6">
-              <RappelMesures contexte="shein" />
             </div>
-
-            <div className="mt-4">
-              <Button type="submit" size="lg" full loading={submitting}>
-                Envoyer ma demande
-              </Button>
-              <p className="mt-3 text-center text-[12.5px] leading-relaxed text-stone">
-                Un doute sur une taille ?{' '}
-                <Link to="/guide-des-tailles" className="underline underline-offset-2">
-                  Guide des tailles
-                </Link>
-              </p>
-              <p className="mt-2 text-center text-[12.5px] leading-relaxed text-stone">
-                Vous recevez un numéro de demande
-                {whatsapp.prefill ? ", puis WhatsApp s'ouvre avec le message déjà écrit" : ''}.
-                Aucun paiement n'est demandé à cette étape.
-              </p>
-            </div>
-          </aside>
+          </section>
         </div>
+
+        {/* ── Colonne droite : Devis Estimatif PDF + Rappel Mesures + Envoi ── */}
+        <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
+          <DevisDemande
+            quote={quote}
+            platform={platform}
+            transitMode={alibabaTransitMode}
+            customerName={customerName}
+            phone={phone}
+            city={city}
+            items={items}
+            usdAmount={usdAmount}
+            usdRate={usdRate}
+            pricing={effectivePricing}
+          />
+
+          {submitError && (
+            <p className="flex gap-2 rounded-2xl border border-[#8a2f2f]/25 bg-[#f6e9e9] px-4 py-3 text-[13px] text-[#8a2f2f]">
+              <AlertCircle className="mt-0.5 size-4 shrink-0" />
+              {submitError}
+            </p>
+          )}
+
+          <RappelMesures contexte="shein" />
+
+          <div>
+            <Button type="submit" size="lg" full loading={submitting}>
+              Envoyer ma demande sur WhatsApp
+            </Button>
+            <p className="mt-3 text-center text-[12.5px] leading-relaxed text-[#6E4956]">
+              Un doute sur une taille&nbsp;?{' '}
+              <Link
+                to="/guide-des-tailles"
+                className="font-semibold text-[#7E1E3C] underline underline-offset-2"
+              >
+                Ouvrir le guide des tailles
+              </Link>
+            </p>
+            <p className="mt-1.5 text-center text-[12px] leading-relaxed text-[#8A6470]">
+              Vous recevez un numéro de suivi
+              {whatsapp.prefill ? ", puis WhatsApp s'ouvre avec le récapitulatif" : ''}. Aucun
+              paiement à cette étape.
+            </p>
+          </div>
+        </aside>
       </div>
 
       <ConfirmerEnvoi
@@ -873,7 +1043,7 @@ const recapitulatif: LigneRecap[] = [
         busy={submitting}
         lignes={recapitulatif}
         action="Oui, envoyer ma demande"
-        rappel="Vérifiez les tailles saisies : elles varient d'un article à l'autre, et un article commandé ne s'échange pas. Le guide des mesures est sur la page, au-dessus du bouton d'envoi."
+        rappel="Vérifiez les tailles saisies : elles varient d'un article à l'autre, et un article commandé ne s'échange pas. Le guide des mesures est disponible juste au-dessus du bouton d'envoi."
       />
     </form>
   );

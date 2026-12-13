@@ -149,12 +149,12 @@ export const WHATSAPP_GROUP_SUBTITLE: string =
 export const WHATSAPP_GROUP_BADGE: string = "Groupe VIP & Grossistes";
 
 /** Taux de conversion USD -> FCFA par défaut pour les estimations de paniers. */
-export const SHEIN_USD_RATE: number = 650;
+export const SHEIN_USD_RATE: number = 575;
 
 export const BRAND = {
   name: "Afaura Luméa",
   shortName: "Espace AFAURA",
-  tagline: "Tes envies, notre organisation.",
+  tagline: "Beyond Shopping",
   /**
    * Une phrase = tout le concept. Affichée dans le hero.
    */
@@ -184,18 +184,16 @@ export interface DeliveryZone {
 export const DELIVERY_ZONES: DeliveryZone[] = [
   {
     id: "pickup",
-    label: "Point de retrait",
-    hint: "Adresse et horaires communiqués sur WhatsApp après confirmation.",
+    label: "Retrait sur place (Saint-Louis)",
+    hint: "Gratuit uniquement si vous passez récupérer votre colis chez nous à Saint-Louis.",
     fee: 0,
     type: "pickup",
   },
   {
-    // Les identifiants restent neutres : changer de ville ne modifie que le libellé,
-    // et les commandes déjà enregistrées gardent une zone valide.
     id: "city",
-    label: "Livraison Saint-Louis",
-    hint: "Île, Sor et quartiers de la ville.",
-    fee: null,
+    label: "Livraison locale à Saint-Louis",
+    hint: "Livraison à domicile dans la ville de Saint-Louis (Île, Sor et quartiers).",
+    fee: 2000,
     type: "delivery",
   },
   {
@@ -206,15 +204,30 @@ export const DELIVERY_ZONES: DeliveryZone[] = [
     type: "delivery",
   },
   {
-    /*
-     * L'identifiant reste `regions` : les commandes déjà enregistrées le
-     * portent, et les frais configurés dans l'administration sont rangés
-     * sous cette clé. Seul le libellé change quand la boutique dessert de
-     * nouvelles villes — on ne nomme que celles où elle livre vraiment.
-     */
+    id: "louga",
+    label: "Livraison Louga",
+    hint: "Expédition par transporteur jusqu'à Louga.",
+    fee: null,
+    type: "delivery",
+  },
+  {
+    id: "thies",
+    label: "Livraison Thiès",
+    hint: "Expédition par transporteur jusqu'à Thiès.",
+    fee: null,
+    type: "delivery",
+  },
+  {
+    id: "dakar",
+    label: "Livraison Dakar",
+    hint: "Expédition par transporteur jusqu'à Dakar.",
+    fee: null,
+    type: "delivery",
+  },
+  {
     id: "regions",
-    label: "Louga, Thiès, Dakar",
-    hint: "Expédition par transporteur. Frais selon la ville, confirmés sur WhatsApp.",
+    label: "Autres villes hors Saint-Louis",
+    hint: "Expédition par transporteur. Tarif selon la destination.",
     fee: null,
     type: "delivery",
   },

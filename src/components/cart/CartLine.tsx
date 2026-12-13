@@ -21,10 +21,10 @@ export function CartLine({ item, product, onQuantity, onRemove, onOptions, compa
   const minQty = lotMatch ? Math.max(1, Number(lotMatch[1])) : 1;
 
   return (
-    <div className="flex gap-3 py-4">
+    <div className="flex gap-3.5 py-4 sm:py-5">
       <Link
         to={`/produit/${item.slug}`}
-        className="size-[84px] shrink-0 overflow-hidden rounded-[--radius-sm] bg-cream"
+        className="size-[84px] sm:size-[92px] shrink-0 overflow-hidden rounded-2xl border border-[#F4C7D3]/50 bg-[#FAF3F4]"
       >
         {item.image ? (
           <img src={item.image} alt={item.name} className="size-full object-cover" loading="lazy" />
@@ -34,21 +34,26 @@ export function CartLine({ item, product, onQuantity, onRemove, onOptions, compa
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <Link to={`/produit/${item.slug}`} className="block truncate font-display text-[16px]">
+            <Link
+              to={`/produit/${item.slug}`}
+              className="block truncate font-display text-[16px] font-medium text-[#2D0D18] hover:text-[#7E1E3C]"
+            >
               {item.name}
             </Link>
             {options.length > 0 && (
-              <p className="mt-0.5 truncate text-[12.5px] text-stone">
+              <p className="mt-0.5 truncate text-[12.5px] text-[#8A6470]">
                 {options.map(([key, value]) => `${key} : ${value}`).join(' · ')}
               </p>
             )}
-            <p className="mt-0.5 text-[12.5px] text-stone">{formatFcfa(item.unitPrice)} l'unité</p>
+            <p className="mt-0.5 text-[12.5px] tabular-nums text-[#8A6470]">
+              {formatFcfa(item.unitPrice)} l'unité
+            </p>
           </div>
           <button
             type="button"
             onClick={onRemove}
             aria-label={`Retirer ${item.name} du panier`}
-            className="press grid size-8 shrink-0 place-items-center rounded-full text-stone hover:text-[#8a2f2f]"
+            className="press grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-[#8A6470] transition-colors hover:bg-[#FAF3F4] hover:text-[#8a2f2f]"
           >
             <Trash2 className="size-4" />
           </button>
@@ -61,6 +66,7 @@ export function CartLine({ item, product, onQuantity, onRemove, onOptions, compa
               value={item.options}
               onChange={onOptions}
               size="sm"
+              layout="wrap"
             />
           </div>
         )}
@@ -74,7 +80,7 @@ export function CartLine({ item, product, onQuantity, onRemove, onOptions, compa
             size="sm"
             label={item.name}
           />
-          <span className="text-[15px] font-medium tabular-nums">
+          <span className="text-[15px] font-semibold tabular-nums text-[#581127]">
             {formatFcfa(item.unitPrice * item.quantity)}
           </span>
         </div>

@@ -1,10 +1,10 @@
-import { PackageSearch, Search } from 'lucide-react';
+import { PackageCheck, PackageSearch, Search, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { WhatsAppLink } from '@/src/components/whatsapp/WhatsAppLink';
 import { QuoteSummary } from '@/src/components/shein/QuoteSummary';
 import { StatusTimeline } from '@/src/components/order/StatusTimeline';
-import { Button } from '@/src/components/ui/Button';
 import { ErrorText, FormRow, Input, Label } from '@/src/components/ui/Field';
+import { SERVICES_ET } from '@/src/config/site';
 import { formatDateTime, formatFcfa, isValidSenegalPhone } from '@/src/lib/format';
 import {
   ORDER_STEPS,
@@ -78,18 +78,42 @@ export function TrackingPage() {
     }
   };
 
-
   return (
-    <div className="container-page py-10">
-      <div className="mx-auto max-w-2xl">
-        <p className="eyebrow">Suivi</p>
-        <h1 className="mt-3 text-[34px] sm:text-[44px]">Où en est ma commande ?</h1>
-        <p className="mt-3 text-[15px] text-graphite">
-          Entrez le numéro reçu à la validation (CMD-… ou SHEIN-…) et le numéro WhatsApp utilisé.
-        </p>
+    <div className="container-page pt-6 pb-12 sm:pt-8">
+      <div className="mx-auto max-w-3xl space-y-6">
+        {/* En-tête bordeaux harmonisé avec l'espace Services */}
+        <section className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[26px] p-6 text-white sm:rounded-[34px] sm:p-9">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-14 -top-14 -z-10 size-56 rounded-full bg-rose-300/20 blur-3xl"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -bottom-16 left-6 -z-10 size-56 rounded-full bg-amber-300/15 blur-3xl"
+          />
 
-        <form onSubmit={submit} className="mt-8 rounded-[--radius-lg] border border-line bg-white p-6">
-          <div className="grid gap-x-4 sm:grid-cols-2">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FCE8EE]">
+            <PackageCheck className="size-3.5 text-[#F4C7D3]" />
+            Suivi de colis · Boutique &amp; {SERVICES_ET}
+          </p>
+
+          <h1 className="mt-2.5 text-balance font-serif text-[28px] leading-[1.1] text-white sm:text-[42px]">
+            Où en est ma commande ?
+          </h1>
+
+          <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-[#FCE8EE]/90 sm:text-[15px]">
+            Saisissez votre référence (<strong className="font-semibold text-white">CMD-…</strong> ou{' '}
+            <strong className="font-semibold text-white">SHEIN-…</strong>) et votre numéro WhatsApp
+            pour suivre chaque étape en temps réel.
+          </p>
+        </section>
+
+        {/* Formulaire de recherche */}
+        <form
+          onSubmit={submit}
+          className="rounded-[26px] border border-[#F4C7D3]/80 bg-white p-5 shadow-[0_14px_34px_-16px_rgba(88,17,39,0.12)] sm:p-7"
+        >
+          <div className="grid gap-x-5 sm:grid-cols-2">
             <FormRow>
               <Label htmlFor="reference">Numéro de commande</Label>
               <Input
@@ -124,14 +148,14 @@ export function TrackingPage() {
           </div>
 
           {recent.length > 0 && (
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span className="text-[12.5px] text-stone">Sur cet appareil :</span>
+            <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl bg-[#FAF3F4] px-3.5 py-2.5">
+              <span className="text-[12px] font-medium text-[#8A6470]">Récentes sur cet appareil :</span>
               {recent.map((ref) => (
                 <button
                   key={ref}
                   type="button"
                   onClick={() => setReference(ref)}
-                  className="press rounded-full bg-cream px-3 py-1.5 text-[12px]"
+                  className="press cursor-pointer rounded-full border border-[#F4C7D3] bg-white px-3 py-1 text-[12px] font-semibold tabular-nums text-[#581127] transition-colors hover:border-[#7E1E3C] hover:bg-[#FCE8EE]"
                 >
                   {ref}
                 </button>
@@ -139,24 +163,30 @@ export function TrackingPage() {
             </div>
           )}
 
-          <Button type="submit" full size="lg" loading={loading} icon={<Search className="size-4" />}>
-            Rechercher
-          </Button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="button-3d-rose-fonce flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-[13.5px] font-bold uppercase tracking-wider text-white shadow-md disabled:opacity-60"
+          >
+            <Search className="size-4" />
+            <span>{loading ? 'Recherche en cours…' : 'Consulter le suivi'}</span>
+          </button>
         </form>
 
         {notFound && (
-          <div className="mt-6 rounded-[--radius-md] border border-line bg-cream/70 p-5 text-[14px] text-graphite">
-            <p className="font-medium">Aucune commande ne correspond.</p>
-            <p className="mt-1.5 text-stone">
-              Vérifiez le numéro et le numéro WhatsApp saisi. Si la commande a été passée par
-              message plutôt que sur le site, elle n'apparaît pas ici — écrivez-nous, on vous répond
-              avec l'avancement.
+          <div className="animate-fade rounded-[24px] border border-[#F4C7D3] bg-white p-6 shadow-xs">
+            <p className="font-serif text-[19px] font-semibold text-[#581127]">
+              Aucune commande trouvée
+            </p>
+            <p className="mt-2 text-[14px] leading-relaxed text-[#541225]/85">
+              Vérifiez la référence et le numéro WhatsApp saisi. Si vous avez commandé directement par
+              message privé plutôt que sur le site, écrivez-nous sur WhatsApp pour connaître son avancée.
             </p>
             <WhatsAppLink
               message={buildTrackingMessage(reference.trim().toUpperCase())}
-              className="mt-4 h-12 w-auto text-[14px]"
+              className="mt-4 h-11 w-auto px-6 text-[13.5px]"
             >
-              Demander sur WhatsApp
+              Vérifier sur WhatsApp
             </WhatsAppLink>
           </div>
         )}
@@ -166,12 +196,18 @@ export function TrackingPage() {
             title={result.data.orderNumber}
             createdAt={result.data.createdAt}
             rows={[
-              ['Montant', `${formatFcfa(result.data.total)}${result.data.deliveryFee === null ? ' + livraison' : ''}`],
+              [
+                'Montant',
+                `${formatFcfa(result.data.total)}${result.data.deliveryFee === null ? ' + livraison' : ''}`,
+              ],
               ...(result.data.serviceFee > 0
                 ? [['Frais de traitement', formatFcfa(result.data.serviceFee)] as [string, string]]
                 : []),
               ['Livraison', result.data.deliveryLabel],
-              ['Paiement', `${result.data.paymentMethodLabel} — ${PAYMENT_STATUS_LABEL[result.data.paymentStatus]}`],
+              [
+                'Paiement',
+                `${result.data.paymentMethodLabel} — ${PAYMENT_STATUS_LABEL[result.data.paymentStatus]}`,
+              ],
             ]}
           >
             <StatusTimeline
@@ -194,7 +230,7 @@ export function TrackingPage() {
                   ? 'En cours de vérification'
                   : formatFcfa(result.data.quotedTotal),
               ],
-              ['Étape', SHEIN_STATUS_LABEL[result.data.status]],
+              ['Étape actuelle', SHEIN_STATUS_LABEL[result.data.status]],
             ]}
           >
             <StatusTimeline
@@ -212,12 +248,15 @@ export function TrackingPage() {
         )}
 
         {!result && !notFound && (
-          <div className="mt-10 flex items-start gap-3 text-[13px] text-stone">
-            <PackageSearch className="mt-0.5 size-4 shrink-0" />
-            <p>
-              Le suivi affiche l'étape exacte enregistrée par notre équipe. Il est mis à jour au fur et
-              à mesure — pas de statut automatique inventé entre deux étapes.
-            </p>
+          <div className="flex items-start gap-3 rounded-2xl border border-[#F4C7D3]/60 bg-white/85 px-5 py-4 text-[13px] leading-relaxed text-[#541225]/85">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" />
+            <div>
+              <p className="font-semibold text-[#581127]">Suivi mis à jour par notre équipe</p>
+              <p className="mt-0.5 flex items-center gap-1.5 text-[#8A6470]">
+                <PackageSearch className="size-3.5 shrink-0" />
+                Chaque étape affichée correspond à l’état réel de votre colis jusqu’à la remise.
+              </p>
+            </div>
           </div>
         )}
       </div>
@@ -237,16 +276,22 @@ function ResultCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="animate-fade mt-8 rounded-[--radius-lg] border border-line bg-white p-6">
-      <p className="eyebrow">Commande trouvée</p>
-      <h2 className="mt-1 font-display text-[26px]">{title}</h2>
-      <p className="mt-1 text-[12.5px] text-stone">Créée le {formatDateTime(createdAt)}</p>
+    <div className="animate-fade rounded-[26px] border border-[#F4C7D3]/80 bg-white p-6 shadow-[0_14px_34px_-16px_rgba(88,17,39,0.12)] sm:p-7">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <p className="eyebrow">Commande trouvée</p>
+          <h2 className="mt-1 font-display text-[26px] font-medium text-[#2D0D18]">{title}</h2>
+        </div>
+        <p className="text-[12.5px] tabular-nums text-[#8A6470]">
+          Créée le {formatDateTime(createdAt)}
+        </p>
+      </div>
 
-      <dl className="mt-5 space-y-2.5 border-y border-line py-5 text-[14px]">
+      <dl className="mt-5 space-y-2.5 border-y border-[#F4C7D3]/60 py-4 text-[14px]">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4">
-            <dt className="text-stone">{label}</dt>
-            <dd className="text-right">{value}</dd>
+            <dt className="text-[#8A6470]">{label}</dt>
+            <dd className="text-right font-medium tabular-nums text-[#2D0D18]">{value}</dd>
           </div>
         ))}
       </dl>

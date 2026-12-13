@@ -8,14 +8,14 @@ import {
   MessageCircle,
   Package,
   Plane,
-  Ship,
   Sparkles,
+  Truck,
+  Zap,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { WhatsAppCommunityCard } from '@/src/components/brand/WhatsAppCommunityCard';
 import { GroupingCapacity } from '@/src/components/shein/GroupingCapacity';
 import { PromotionNotice } from '@/src/components/shein/PromotionNotice';
-import { BlocRepliable } from '@/src/components/ui/BlocRepliable';
 import { Button } from '@/src/components/ui/Button';
 import {
   PLATEFORMES,
@@ -23,7 +23,8 @@ import {
   type PlateformeId,
   type TransitOptionId,
 } from '@/src/config/plateformes';
-import { SERVICES_ET, SERVICES_OU } from '@/src/config/site';
+import { DEFAULT_PRICING } from '@/src/config/pricing';
+import { DELIVERY_ZONES, SERVICES_ET, SERVICES_OU } from '@/src/config/site';
 import { useGroupings } from '@/src/hooks/useGroupings';
 import { useSettings, useWhatsapp } from '@/src/hooks/useSettings';
 import { IMAGE_SERVICES, useSiteImage } from '@/src/hooks/useSiteImage';
@@ -46,13 +47,6 @@ function iconeService(id: PlateformeId) {
   }
 }
 
-function iconeRubrique(label: string) {
-  const l = label.toLowerCase();
-  if (l.includes('maritime') || l.includes('bateau') || l.includes('conteneur')) return Ship;
-  if (l.includes('avion') || l.includes('express')) return Plane;
-  return Package;
-}
-
 export function SheinPage() {
   const { navigate, search } = useRouter();
   const { displayed } = useGroupings();
@@ -71,12 +65,20 @@ export function SheinPage() {
   }, [paramService]);
 
   const activeService = useMemo(() => getPlateforme(selectedId), [selectedId]);
-  const pricing = settings?.pricing;
-  const allRubrics = pricing?.serviceRubrics ?? [];
+  const pricing = settings?.pricing ?? DEFAULT_PRICING;
+  const usdRate = pricing.conversionRates?.USD || DEFAULT_PRICING.conversionRates.USD || 575;
+  const allRubrics = pricing.serviceRubrics ?? [];
 
-  /* Rubriques actives configurées dans /admin → Tarification pour le service sélectionné. */
+  /* Rubriques actives pour le service sélectionné (en excluant les anciennes rubriques maritimes). */
   const serviceRubrics = useMemo<ServiceRubric[]>(
-    () => allRubrics.filter((r) => r.active && r.service === activeService.serviceKey),
+    () =>
+      allRubrics.filter(
+        (r) =>
+          r.active &&
+          r.service === activeService.serviceKey &&
+          !r.id.includes('maritime') &&
+          !r.label.toLowerCase().includes('maritime'),
+      ),
     [allRubrics, activeService.serviceKey],
   );
 
@@ -89,18 +91,50 @@ export function SheinPage() {
     if (!activeMode) return null;
     const byId = serviceRubrics.find((r) => r.id === activeMode.rubricId);
     if (byId) return byId;
-    const keyword = activeMode.id === 'express_avion' ? 'avion' : 'maritime';
+    const keyword = activeMode.id === 'alibaba_express' ? 'express' : 'avion';
     return serviceRubrics.find((r) => r.label.toLowerCase().includes(keyword)) ?? null;
   }, [activeMode, serviceRubrics]);
+
+  const singleServiceRubric = useMemo<ServiceRubric | null>(() => {
+    if (activeService.modes) return null;
+    return serviceRubrics[0] ?? null;
+  }, [activeService.modes, serviceRubrics]);
 
   const whatsappHelpUrl = whatsapp.url(
     `Bonjour Espace AFAURA, j’ai besoin d’aide pour commander sur ${activeService.nom}.`,
   );
 
+  /* Tarifs de livraison configurés pour l'affichage dans l'onglet SHEIN. */
+  const cityFees = useMemo(() => {
+    const fees = settings?.deliveryFees ?? {};
+    const pickupDefault =
+      DELIVERY_ZONES.find((z) => z.id === 'pickup')?.fee ?? 0;
+    const saintLouisFee =
+      fees.city ??
+      pricing.deliveryOptions.find((o) => o.id === 'local')?.fee ??
+      2000;
+    return {
+      pickup: fees.pickup ?? pickupDefault ?? 0,
+      saintLouis: saintLouisFee,
+      louga: fees.louga ?? null,
+      thies: fees.thies ?? null,
+      dakar: fees.dakar ?? null,
+      regions: fees.regions ?? null,
+    };
+  }, [settings?.deliveryFees, pricing.deliveryOptions]);
+
   useSeo({
     title: `Services & Commandes Groupées ${SERVICES_ET} — Espace AFAURA`,
-    description: `Commandez sur ${SERVICES_OU} avec Espace AFAURA : choix du service, fret avion ou maritime, prise en charge sans transitaire et livraison au Sénégal.`,
+    description: `Commandez sur ${SERVICES_OU} avec Espace AFAURA : tarifs transparents en FCFA, fret aérien ou express, prise en charge sans transitaire et livraison au Sénégal.`,
   });
+
+  const activePerKilo = activeMode
+    ? (activeModeRubric?.perKilo ?? activeMode.perKiloDefaut)
+    : (singleServiceRubric?.perKilo ?? activeService.perKiloDefaut ?? null);
+
+  const activeFlatFee = activeMode
+    ? (activeModeRubric?.flatFee ?? activeMode.flatFeeDefaut)
+    : (singleServiceRubric?.flatFee ?? activeService.flatFeeDefaut ?? null);
 
   return (
     <div className="pt-6 sm:pt-8">
@@ -122,7 +156,6 @@ export function SheinPage() {
             </>
           ) : (
             <>
-              {/* Dégradé multicolore irisé chaleureux quand aucune photo n'est importée */}
               <div
                 aria-hidden
                 className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_88%_14%,rgba(251,146,60,0.44),transparent_44%),radial-gradient(circle_at_12%_86%,rgba(168,85,247,0.38),transparent_46%),radial-gradient(circle_at_54%_10%,rgba(56,189,248,0.28),transparent_42%),radial-gradient(circle_at_76%_84%,rgba(236,72,153,0.44),transparent_46%)]"
@@ -132,12 +165,12 @@ export function SheinPage() {
             </>
           )}
 
-          <p className="relative z-10 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/35 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#FCE8EE] backdrop-blur-md">
+          <p className="relative z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#FCE8EE]">
             <Sparkles className="size-3.5 shrink-0 text-[#F4C7D3]" />
             Service de commande groupée officiel · {SERVICES_ET}
           </p>
 
-          <h1 className="relative z-10 mt-4 max-w-3xl font-serif text-[30px] leading-[1.08] text-white drop-shadow-md sm:text-[50px]">
+          <h1 className="relative z-10 mt-3 max-w-3xl text-balance font-serif text-[30px] leading-[1.08] text-white drop-shadow-md sm:text-[50px]">
             Tu choisis sur {SERVICES_OU}.{' '}
             <span className="font-semibold text-[#FCE8EE]">Nous, on s’occupe de TOUT.</span>
           </h1>
@@ -147,8 +180,8 @@ export function SheinPage() {
             <strong className="font-medium text-white">aucun transitaire à chercher</strong>.
             <span className="hidden sm:inline">
               {' '}
-              Sélectionnez votre plateforme ci-dessous, consultez les infos et délais exacts, puis
-              transmettez votre panier pour un chiffrage garanti en FCFA.
+              Sélectionnez votre plateforme ci-dessous, consultez les tarifs et délais exacts, puis
+              transmettez votre panier pour recevoir votre devis en FCFA.
             </span>
           </p>
 
@@ -156,7 +189,7 @@ export function SheinPage() {
             <button
               type="button"
               onClick={() => navigate(`/shein/demande?plateforme=${activeService.id}`)}
-              className="button-3d-rose-poudre flex cursor-pointer items-center gap-2 rounded-full px-6 py-3.5 text-[11.5px] font-bold uppercase tracking-wider text-[#581127] shadow-xl sm:px-7 sm:text-xs"
+              className="button-3d-rose-poudre flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-6 py-3.5 text-[11.5px] font-bold uppercase tracking-wider text-[#581127] shadow-xl sm:px-7 sm:text-xs"
             >
               <span>Transmettre mon panier</span>
               <ArrowRight className="size-4 text-[#581127]" strokeWidth={2.5} />
@@ -164,7 +197,7 @@ export function SheinPage() {
             <button
               type="button"
               onClick={() => navigate('/suivi')}
-              className="flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/15 px-5 py-3.5 text-[11.5px] font-semibold text-[#FCE8EE] backdrop-blur-md transition-all hover:bg-white/25 sm:text-xs"
+              className="flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/15 px-5 py-3.5 text-[11.5px] font-semibold text-[#FCE8EE] backdrop-blur-md transition-all hover:bg-white/25 sm:text-xs"
             >
               Suivre une demande
             </button>
@@ -288,24 +321,125 @@ export function SheinPage() {
               href={activeService.appUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="press inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-[#7E1E3C]/30 bg-[#FAF3F4] px-5 py-3 text-[12.5px] font-bold text-[#581127] transition-colors hover:border-[#7E1E3C] hover:bg-[#FCE8EE]"
+              className="press inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#7E1E3C]/30 bg-[#FAF3F4] px-5 py-3 text-[12.5px] font-bold text-[#581127] transition-colors hover:border-[#7E1E3C] hover:bg-[#FCE8EE]"
             >
               <span>{activeService.appButtonLabel}</span>
               <ExternalLink className="size-4 shrink-0" />
             </a>
           </div>
 
-          {/* ── Sélecteur Fret Avion / Fret Maritime (pour Alibaba & 1688) ── */}
-          {activeService.modes && activeMode ? (
+          {/* ── Tarifs & infos spécifiques au service sélectionné ── */}
+          {activeService.id === 'shein' ? (
+            /* ── SHEIN UNIQUEMENT : Frais par nombre d'articles + Taux USD + Livraison ── */
+            <div className="mt-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7E1E3C]">
+                  Tarifs &amp; ce que vous payez sur SHEIN, ligne par ligne
+                </p>
+                <span className="text-[12.5px] font-semibold tabular-nums text-[#581127]">
+                  Taux appliqué : 1 $ USD = {usdRate} FCFA · Délai {activeService.delaiDefaut}
+                </span>
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                {/* Frais de traitement selon le nombre d'articles (SHEIN uniquement) */}
+                <div className="rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#7E1E3C]">
+                      Frais de traitement SHEIN
+                    </p>
+                    <span className="text-[11.5px] text-[#6E4956]">Selon le nombre d’articles</span>
+                  </div>
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#4A2030]">
+                    Nous séparons toujours le prix de vos articles SHEIN (converti à{' '}
+                    <strong className="font-semibold text-[#581127] tabular-nums">{usdRate} FCFA/$</strong>) et
+                    nos frais de traitement :
+                  </p>
+                  <ul className="mt-4 divide-y divide-[#F4C7D3]/50 rounded-xl border border-[#F4C7D3]/60 bg-white px-4">
+                    {(pricing.tiers ?? DEFAULT_PRICING.tiers).map((tier) => (
+                      <li
+                        key={tier.id}
+                        className="flex items-baseline justify-between gap-4 py-3 text-[13.5px]"
+                      >
+                        <span className="font-medium text-[#2D0D18]">
+                          {tier.maxItems === null
+                            ? `Plus de ${tier.minItems - 1} articles (${tier.minItems} et +)`
+                            : `${tier.minItems} à ${tier.maxItems} articles`}
+                        </span>
+                        <span className="shrink-0 font-bold tabular-nums text-[#581127]">
+                          {tier.fee === null ? 'Calcul personnalisé' : formatFcfa(tier.fee)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Retrait & Livraison */}
+                <div className="rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11.5px] font-semibold uppercase tracking-[0.14em] text-[#7E1E3C]">
+                      Livraison &amp; retrait au Sénégal
+                    </p>
+                    <Truck className="size-4 text-[#7E1E3C]" />
+                  </div>
+                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#4A2030]">
+                    Le retrait est gratuit <strong className="font-semibold text-[#581127]">uniquement</strong> si
+                    vous passez récupérer votre colis sur place à Saint-Louis.
+                  </p>
+                  <ul className="mt-4 divide-y divide-[#F4C7D3]/50 rounded-xl border border-[#F4C7D3]/60 bg-white px-4">
+                    <li className="flex items-baseline justify-between gap-4 py-3 text-[13.5px]">
+                      <span className="font-medium text-[#2D0D18]">
+                        Retrait sur place (Saint-Louis)
+                      </span>
+                      <span className="shrink-0 font-bold text-emerald-700">
+                        {cityFees.pickup === 0 ? 'Gratuit' : formatFcfa(cityFees.pickup)}
+                      </span>
+                    </li>
+                    <li className="flex items-baseline justify-between gap-4 py-3 text-[13.5px]">
+                      <span className="font-medium text-[#2D0D18]">
+                        Livraison locale à Saint-Louis
+                      </span>
+                      <span className="shrink-0 font-bold tabular-nums text-[#581127]">
+                        {formatFcfa(cityFees.saintLouis)}
+                      </span>
+                    </li>
+                    <li className="flex items-baseline justify-between gap-4 py-3 text-[13.5px]">
+                      <span>
+                        <span className="block font-medium text-[#2D0D18]">
+                          Hors Saint-Louis (Louga, Thiès, Dakar…)
+                        </span>
+                        <span className="mt-0.5 block text-[11.5px] text-[#6E4956]">
+                          {[
+                            cityFees.louga !== null ? `Louga : ${formatFcfa(cityFees.louga)}` : null,
+                            cityFees.thies !== null ? `Thiès : ${formatFcfa(cityFees.thies)}` : null,
+                            cityFees.dakar !== null ? `Dakar : ${formatFcfa(cityFees.dakar)}` : null,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ') || 'Tarif appliqué automatiquement selon la ville choisie'}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-[12px] font-semibold text-[#7E1E3C]">
+                        {cityFees.regions !== null ? formatFcfa(cityFees.regions) : 'Selon la ville'}
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ) : activeService.modes && activeMode ? (
+            /* ── ALIBABA : Fret Aérien (8 500 F/kg + 1 000 F) vs Alibaba Express (13 000 F/kg + 1 000 F) ── */
             <div className="mt-6">
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7E1E3C]">
-                Choisissez le mode d’acheminement {activeService.nom}
+                Choisissez votre mode d’acheminement Alibaba
               </p>
 
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {activeService.modes.map((mode) => {
-                  const ModeIcon = mode.icon === 'plane' ? Plane : Ship;
+                  const ModeIcon = mode.icon === 'zap' ? Zap : Plane;
                   const isModeSelected = activeMode.id === mode.id;
+                  const modeRubric = serviceRubrics.find((r) => r.id === mode.rubricId);
+                  const modeKilo = modeRubric?.perKilo ?? mode.perKiloDefaut;
+                  const modeFlat = modeRubric?.flatFee ?? mode.flatFeeDefaut;
                   return (
                     <button
                       key={mode.id}
@@ -330,7 +464,9 @@ export function SheinPage() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-[15px] font-bold text-[#2D0D18]">{mode.label}</span>
-                          <span className="text-[11.5px] font-semibold text-[#7E1E3C]">{mode.badge}</span>
+                          <span className="text-[12px] font-bold tabular-nums text-[#7E1E3C]">
+                            {formatFcfa(modeKilo)}/kg · +{formatFcfa(modeFlat)}
+                          </span>
                         </div>
                         <p className="mt-1 text-[12.5px] leading-snug text-[#6E4956]">{mode.idealPour}</p>
                       </div>
@@ -339,36 +475,34 @@ export function SheinPage() {
                 })}
               </div>
 
-              {/* Détails complets du mode Avion ou Maritime sélectionné */}
+              {/* Détails complets du mode choisi */}
               <div className="mt-4 rounded-2xl border border-[#F4C7D3]/70 bg-[#FAF3F4]/70 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h4 className="font-serif text-[20px] font-medium text-[#2D0D18]">
                     {activeModeRubric?.label || `${activeService.nom} — ${activeMode.label}`}
                   </h4>
-                  <div className="flex flex-wrap items-center gap-2 text-[12.5px] font-semibold text-[#581127]">
-                    <span>
-                      Délai : {activeModeRubric?.delay.trim() || activeMode.delaiDefaut}
-                    </span>
-                    {activeModeRubric?.perKilo !== null && activeModeRubric?.perKilo !== undefined && (
+                  <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold tabular-nums text-[#581127]">
+                    <span>Délai : {activeModeRubric?.delay.trim() || activeMode.delaiDefaut}</span>
+                    {activePerKilo !== null && (
                       <>
                         <span aria-hidden>·</span>
-                        <span className="tabular-nums">{formatFcfa(activeModeRubric.perKilo)} / kg</span>
+                        <span className="rounded-lg bg-white px-2.5 py-1 shadow-2xs">
+                          {formatFcfa(activePerKilo)} / kg
+                        </span>
                       </>
                     )}
-                    {activeModeRubric?.flatFee !== null && activeModeRubric?.flatFee !== undefined && (
+                    {activeFlatFee !== null && (
                       <>
                         <span aria-hidden>·</span>
-                        <span className="tabular-nums">+ {formatFcfa(activeModeRubric.flatFee)} frais fixes</span>
+                        <span className="rounded-lg bg-white px-2.5 py-1 shadow-2xs">
+                          + {formatFcfa(activeFlatFee)} frais fixes
+                        </span>
                       </>
                     )}
                   </div>
                 </div>
 
-                {activeModeRubric?.note.trim() && (
-                  <p className="mt-2 text-[13.5px] font-medium text-[#581127]">{activeModeRubric.note}</p>
-                )}
-
-                <ul className="mt-3 space-y-2">
+                <ul className="mt-4 space-y-2">
                   {activeMode.details.map((detail) => (
                     <li key={detail} className="flex items-start gap-2.5 text-[13.5px] text-[#4A2030]">
                       <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" />
@@ -377,76 +511,59 @@ export function SheinPage() {
                   ))}
                 </ul>
 
-                {(!activeModeRubric || (activeModeRubric.perKilo === null && activeModeRubric.flatFee === null)) && (
-                  <p className="mt-3 text-[12.5px] text-[#6E4956]">
-                    Le tarif complet (prix fournisseur + fret) vous est confirmé en FCFA sur WhatsApp{' '}
-                    <strong className="font-semibold text-[#2D0D18]">avant tout paiement</strong>.
-                  </p>
-                )}
+                <p className="mt-3 text-[12px] text-[#6E4956]">
+                  Les frais de service de <strong className="font-semibold text-[#581127]">{formatFcfa(activeFlatFee ?? 1000)}</strong> sont fixes quel que soit le poids de votre commande. Le montant total (articles + transport au poids + livraison) est confirmé en FCFA avant tout paiement.
+                </p>
               </div>
             </div>
           ) : (
-            /* ── Infos & Rubriques pour SHEIN ou TEMU ── */
+            /* ── TEMU (9 000 F/kg + 1 000 F) & 1688.com (8 500 F/kg + 1 000 F, sans Express ni Maritime) ── */
             <div className="mt-6">
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7E1E3C]">
                 Tarifs &amp; délais {activeService.nom}
               </p>
 
-              {serviceRubrics.length > 0 ? (
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {serviceRubrics.map((rubrique) => {
-                    const RubIcon = iconeRubrique(rubrique.label);
-                    return (
-                      <div
-                        key={rubrique.id}
-                        className="rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-4"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#581127] text-white">
-                            <RubIcon className="size-4" />
-                          </span>
-                          <div>
-                            <h4 className="text-[15px] font-bold text-[#2D0D18]">{rubrique.label}</h4>
-                            <p className="text-[12px] text-[#6E4956]">
-                              {rubrique.delay.trim()
-                                ? `Réception en ${rubrique.delay}`
-                                : `Délai : ${activeService.delaiDefaut}`}
-                            </p>
-                          </div>
-                        </div>
+              <div className="mt-3 rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#581127] text-white">
+                      {activeService.id === '1688' ? (
+                        <Plane className="size-5" />
+                      ) : (
+                        <Package className="size-5" />
+                      )}
+                    </span>
+                    <div>
+                      <h4 className="font-serif text-[20px] font-medium text-[#2D0D18]">
+                        {singleServiceRubric?.label ||
+                          (activeService.id === '1688' ? '1688.com — Fret Aérien' : 'TEMU — Groupage Standard')}
+                      </h4>
+                      <p className="text-[12.5px] text-[#6E4956]">
+                        Délai estimé : {singleServiceRubric?.delay.trim() || activeService.delaiDefaut}
+                      </p>
+                    </div>
+                  </div>
 
-                        {rubrique.note.trim() && (
-                          <p className="mt-2.5 text-[13px] leading-relaxed text-[#4A2030]">{rubrique.note}</p>
-                        )}
+                  <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold tabular-nums text-[#581127]">
+                    {activePerKilo !== null && (
+                      <span className="rounded-lg bg-white px-3 py-1.5 shadow-2xs">
+                        {formatFcfa(activePerKilo)} / kg
+                      </span>
+                    )}
+                    {activeFlatFee !== null && (
+                      <span className="rounded-lg bg-white px-3 py-1.5 shadow-2xs">
+                        + {formatFcfa(activeFlatFee)} frais de service
+                      </span>
+                    )}
+                  </div>
+                </div>
 
-                        <div className="mt-3 flex flex-wrap gap-2 text-[12.5px] font-semibold text-[#581127]">
-                          {rubrique.perKilo !== null && (
-                            <span className="rounded-lg bg-white px-3 py-1 tabular-nums shadow-2xs">
-                              {formatFcfa(rubrique.perKilo)} / kg
-                            </span>
-                          )}
-                          {rubrique.flatFee !== null && (
-                            <span className="rounded-lg bg-white px-3 py-1 tabular-nums shadow-2xs">
-                              + {formatFcfa(rubrique.flatFee)} de frais
-                            </span>
-                          )}
-                          {rubrique.perKilo === null && rubrique.flatFee === null && (
-                            <span className="text-[12.5px] font-normal text-[#6E4956]">
-                              Montant confirmé en FCFA sur WhatsApp{' '}
-                              <strong className="font-semibold text-[#2D0D18]">avant tout paiement</strong>.
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="mt-3 rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-4 text-[13.5px] text-[#4A2030]">
-                  Délai estimé : <strong className="font-semibold text-[#2D0D18]">{activeService.delaiDefaut}</strong>.
-                  Le montant complet vous est confirmé en FCFA sur WhatsApp avant tout paiement.
-                </div>
-              )}
+                <p className="mt-3 text-[13px] leading-relaxed text-[#4A2030]">
+                  {activeService.id === '1688'
+                    ? 'Sur 1688.com, les expéditions se font uniquement par Fret Aérien au tarif de 8 500 FCFA / kg avec 1 000 FCFA de frais fixes (aucune option Express ni Maritime). Aucun transitaire externe n’est nécessaire.'
+                    : 'Sur TEMU, le transport est facturé à 9 000 FCFA / kg avec 1 000 FCFA de frais de service fixes, quel que soit le poids du colis.'}
+                </p>
+              </div>
             </div>
           )}
 
@@ -498,7 +615,7 @@ export function SheinPage() {
                     href={whatsappHelpUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="press mt-2 inline-flex items-center gap-2 rounded-full bg-[#10B981] px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#059669]"
+                    className="press mt-2 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#10B981] px-4 py-2 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#059669]"
                   >
                     <MessageCircle className="size-4" />
                     <span>Contacter sur WhatsApp direct</span>
@@ -538,76 +655,6 @@ export function SheinPage() {
             </Link>
           </div>
         </div>
-
-        {/* Grille détaillée repliable des frais de traitement et livraison */}
-        <div className="mt-6">
-          <BlocRepliable
-            relief
-            taille="section"
-            titre="Ce que vous payez, ligne par ligne"
-            resume="Frais de traitement et livraison, séparés du prix des articles."
-          >
-            <p className="max-w-2xl text-[14.5px] leading-relaxed text-graphite">
-              Nous séparons toujours le prix de vos articles et nos frais de service. Ces frais
-              couvrent la vérification, la commande, le regroupement, l’organisation de
-              l’acheminement et le suivi.
-            </p>
-
-            <div className="mt-7 grid gap-4 lg:grid-cols-2">
-              <div className="rounded-[--radius-lg] border border-line bg-white p-5">
-                <p className="eyebrow">Frais de traitement</p>
-                <ul className="mt-4 divide-y divide-line">
-                  {(pricing?.tiers ?? []).map((tier) => (
-                    <li key={tier.id} className="flex items-baseline justify-between gap-4 py-2.5 text-[14px]">
-                      <span>
-                        {tier.maxItems === null
-                          ? `${tier.minItems} articles et plus`
-                          : `${tier.minItems} à ${tier.maxItems} articles`}
-                      </span>
-                      <span className="shrink-0 tabular-nums">
-                        {tier.fee === null ? (
-                          <span className="text-[13px] text-stone">Calcul personnalisé</span>
-                        ) : (
-                          formatFcfa(tier.fee)
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="rounded-[--radius-lg] border border-line bg-white p-5">
-                <p className="eyebrow">Livraison</p>
-                <ul className="mt-4 divide-y divide-line">
-                  {(pricing?.deliveryOptions ?? []).map((option) => (
-                    <li key={option.id} className="flex items-baseline justify-between gap-4 py-2.5 text-[14px]">
-                      <span>
-                        {option.label}
-                        {option.hint && (
-                          <span className="mt-0.5 block text-[12px] leading-snug text-stone">{option.hint}</span>
-                        )}
-                      </span>
-                      <span className="shrink-0 tabular-nums">
-                        {option.fee === null ? (
-                          <span className="text-[13px] text-stone">Communiqué après validation</span>
-                        ) : option.fee === 0 ? (
-                          'Gratuit'
-                        ) : (
-                          formatFcfa(option.fee)
-                        )}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <p className="mt-4 text-[12.5px] leading-relaxed text-stone">
-              Le prix des articles s’ajoute à ces frais. Le montant final vous est confirmé après
-              vérification, avant tout paiement.
-            </p>
-          </BlocRepliable>
-        </div>
       </section>
 
       {/* ── 4. Communauté Privée WhatsApp ── */}
@@ -619,11 +666,11 @@ export function SheinPage() {
       <section className="container-page mt-12">
         <div className="cadre-3d-bordeaux relative isolate overflow-hidden rounded-[--radius-xl] px-6 py-12 text-center text-ivory sm:px-12">
           <div aria-hidden className="pointer-events-none absolute -top-16 left-1/2 size-72 -translate-x-1/2 rounded-full bg-[#E296A9]/20 blur-3xl" />
-          <h2 className="relative z-10 text-[28px] text-ivory drop-shadow-md sm:text-[36px]">
-            Prête à envoyer votre sélection ?
+          <h2 className="relative z-10 text-balance text-[28px] text-ivory drop-shadow-md sm:text-[36px]">
+            Prête à envoyer votre sélection&nbsp;?
           </h2>
           <p className="relative z-10 mx-auto mt-3 max-w-md text-[14.5px] text-ivory/80">
-            Comptez deux minutes. Vous recevez ensuite votre numéro de demande et notre réponse sur
+            Comptez deux minutes. Vous recevez ensuite votre devis estimatif et notre réponse sur
             WhatsApp.
           </p>
           <Button

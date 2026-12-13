@@ -306,8 +306,8 @@ export interface SheinRequest {
    * recommencer à en nommer deux.
    */
   platform?: 'shein' | 'alibaba' | 'temu' | '1688' | 'mixed';
-  /** Mode d'acheminement Alibaba si applicable : 'express_avion' ou 'fret_maritime'. */
-  alibabaTransitMode?: 'express_avion' | 'fret_maritime';
+  /** Mode d'acheminement Alibaba : 'express_avion' (8 500 F/kg) ou 'alibaba_express' (13 000 F/kg). */
+  alibabaTransitMode?: 'express_avion' | 'alibaba_express' | 'fret_maritime';
   /** Total estimé en devises d'origine (USD par ex). */
   currencyAmount?: number | null;
   /** Taux de conversion USD appliqué. */

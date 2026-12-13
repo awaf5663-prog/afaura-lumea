@@ -1,12 +1,22 @@
-import { ArrowLeft, Check, Clock, Heart, Loader2, Palette, Ruler, ShieldCheck, Truck } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  Check,
+  Clock,
+  Heart,
+  Loader2,
+  Minus,
+  Palette,
+  Plus,
+  Ruler,
+  ShoppingBag,
+} from 'lucide-react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { WhatsAppLink } from '@/src/components/whatsapp/WhatsAppLink';
 import { Gallery } from '@/src/components/product/Gallery';
 import { ProductCard } from '@/src/components/product/ProductCard';
 import { VariantPicker } from '@/src/components/product/VariantPicker';
 import { GrilleColoris, type Coloris } from '@/src/components/product/GrilleColoris';
 import { WholesalePricingCard } from '@/src/components/product/WholesalePricingCard';
-import { Badge } from '@/src/components/ui/Badge';
 import { Button } from '@/src/components/ui/Button';
 import { EmptyState } from '@/src/components/ui/EmptyState';
 import { Input, Label } from '@/src/components/ui/Field';
@@ -31,6 +41,40 @@ import { findPhotoGroup, photoOfOption, photoOptionsOf } from '@/src/lib/variant
 import { buildProductMessage } from '@/src/lib/whatsapp';
 import { db } from '@/src/services';
 
+function InfoRowAccordion({
+  title,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="border-b border-[#E8DCE0]">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left text-[13.5px] font-medium text-[#2D0D18] transition-colors hover:text-[#7E1E3C]"
+      >
+        <span>{title}</span>
+        {open ? (
+          <Minus className="size-4 shrink-0 text-[#581127]" />
+        ) : (
+          <Plus className="size-4 shrink-0 text-[#8A6470]" />
+        )}
+      </button>
+      {open && (
+        <div className="pb-4 text-[13px] leading-relaxed text-[#541225]/85">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ProductPage({ slug }: { slug: string }) {
   const { products, loading } = useProducts();
   const { add } = useCart();
@@ -41,21 +85,10 @@ export function ProductPage({ slug }: { slug: string }) {
   const product = products.find((p) => p.slug === slug || p.id === slug);
   const favori = product ? estFavori(product.id) : false;
 
-  /*
-   * ─────────────────────────────────────────────────────────────
-   *  LA GRANDE PHOTO ARRIVE ICI, ET NULLE PART AILLEURS
-   * ─────────────────────────────────────────────────────────────
-   *  La boutique ne télécharge que les aperçus : c'est ce qui lui permet
-   *  d'afficher sa grille tout de suite. La fiche, elle, est le seul
-   *  endroit où l'on regarde vraiment un tissu — elle demande donc les
-   *  vraies photos à l'ouverture.
-   *
-   *  L'aperçu reste affiché pendant ce temps : jamais de case vide, et la
-   *  photo se précise en place quelques instants plus tard.
-   */
   const [grandesPhotos, setGrandesPhotos] = useState<string[] | null>(null);
   const idProduit = product?.id;
   const manqueLesPhotos = Boolean(product && product.images.length === 0 && product.thumbnails?.length);
+
   useEffect(() => {
     if (!idProduit || !manqueLesPhotos) return;
     let vivant = true;
@@ -65,7 +98,7 @@ export function ProductPage({ slug }: { slug: string }) {
         if (vivant && photos.length > 0) setGrandesPhotos(photos);
       })
       .catch(() => {
-        // Tant pis : l'aperçu reste à l'écran, ce qui vaut mieux qu'une erreur.
+        // Fallback thumbnail remains displayed
       });
     return () => {
       vivant = false;
@@ -73,7 +106,6 @@ export function ProductPage({ slug }: { slug: string }) {
     };
   }, [idProduit, manqueLesPhotos]);
 
-  /** Ce que la galerie montre : les vraies photos dès qu'elles sont là. */
   const photos =
     grandesPhotos ?? (product ? (product.images.length ? product.images : product.thumbnails ?? []) : []);
 
@@ -86,75 +118,30 @@ export function ProductPage({ slug }: { slug: string }) {
   const [colorError, setColorError] = useState(false);
 
   const colorChart = findColorChart(product?.colorChartId);
-
-  /**
-   * LES TEINTES SONT DANS LA GALERIE, TOUTES, DÈS L'OUVERTURE.
-   *
-   * La galerie n'est pas seulement la vitrine de la fiche : c'est le voile
-   * lui-même, teinte après teinte. On peut la faire défiler comme un
-   * catalogue, ou appuyer sur une pastille pour aller droit à sa couleur —
-   * les deux sens fonctionnent, et le nuancier suit le défilement.
-   *
-   * Seules les teintes dont la photo est arrivée prennent une place ; les
-   * autres se choisissent sans rien changer à la galerie.
-   */
   const teintesEnPhoto = colorChart?.swatches.filter((t) => t.photo) ?? [];
-
   const photoGroup = product ? findPhotoGroup(product) : undefined;
-  /** Modèle montré par la photo n° index. */
   const optionAtPhoto = (index: number) =>
     photoGroup ? photoOptionsOf(photoGroup)[index] : undefined;
-  /** Première photo qui montre ce modèle. */
   const photoAtOption = (option: string) => (photoGroup ? photoOfOption(photoGroup, option) : -1);
 
-  /** Les photos de la fiche, puis le voile dans chacune de ses teintes. */
   const photosGalerie = [...photos, ...teintesEnPhoto.map((t) => t.photo as string)];
-  /*
-   * Le libellé de chaque vue. Sur une fiche à modèles, c'est le nom du modèle ;
-   * ailleurs il n'y en a pas, et la chaîne vide laisse la galerie dire
-   * « Photo 2 sur 70 » comme avant. Les teintes, elles, s'annoncent toujours
-   * par leur numéro : c'est ce que la cliente commandera.
-   */
   const legendes = photoGroup ? photoOptionsOf(photoGroup) : photos.map(() => '');
   const labelsGalerie = teintesEnPhoto.length
     ? [...legendes, ...teintesEnPhoto.map((t) => `Teinte n° ${t.code}`)]
     : photoGroup && photoOptionsOf(photoGroup);
 
-  /** Rang de la vue qui montre cette teinte, −1 si sa photo n'est pas arrivée. */
   const vueDeLaTeinte = (code: string) => {
     const rang = teintesEnPhoto.findIndex((t) => t.code === code);
     return rang < 0 ? -1 : photos.length + rang;
   };
-  /** Teinte montrée par la vue n° index, si c'en est une. */
   const teinteDeLaVue = (index: number) => teintesEnPhoto[index - photos.length]?.code;
 
-  /*
-   * Appuyer sur une pastille amène la galerie jusqu'à cette teinte.
-   *
-   * `photos.length` fait partie des dépendances : les grandes photos arrivent
-   * après coup, et le rang d'une teinte se décale d'autant.
-   */
   useEffect(() => {
     if (!colorCode) return;
     const rang = vueDeLaTeinte(colorCode);
     if (rang >= 0) setPhotoIndex(rang);
   }, [colorCode, photos.length, teintesEnPhoto.length]);
 
-  /*
-   * ─────────────────────────────────────────────────────────────
-   *  LA PLANCHE DES COLORIS
-   * ─────────────────────────────────────────────────────────────
-   *  Le groupe aligné sur les photos — « Modèle », « Couleur », selon
-   *  ce que la boutique a écrit — s'affiche en vignettes nommées plutôt
-   *  qu'en pastilles de texte : « BORDEAUX » dans une pastille ne dit
-   *  pas si le bordeaux tire sur le prune ou sur le rouge, la photo le
-   *  dit. Les autres groupes gardent leurs pastilles : une taille n'a
-   *  rien à montrer.
-   *
-   *  DEUX PHOTOS AU MOINS, SINON RIEN. Une planche d'une seule vignette
-   *  n'apprend rien et prend la place de ce qui compte. Dans ce cas on
-   *  retombe sur les pastilles, exactement comme avant.
-   */
   const coloris: Coloris[] = (() => {
     if (!photoGroup) return [];
     return photoGroup.options
@@ -172,7 +159,6 @@ export function ProductPage({ slug }: { slug: string }) {
 
   const enPlanche = coloris.length >= 2;
 
-  /** « Modèle » → « Modèles disponibles », « Couleur » → « Coloris disponibles ». */
   const titrePlanche = (() => {
     const nom = photoGroup?.name ?? '';
     if (/couleur|coloris|teinte|nuance/i.test(nom)) return 'Coloris disponibles';
@@ -187,7 +173,6 @@ export function ProductPage({ slug }: { slug: string }) {
   const isSoldOutOption = (group: { soldOutOptions?: string[] }, option: string) =>
     (group.soldOutOptions ?? []).includes(option);
 
-  // Première option encore disponible, présélectionnée à l'ouverture.
   useEffect(() => {
     if (!photoGroup) return;
     const first = photoGroup.options.find((option) => !isSoldOutOption(photoGroup, option));
@@ -198,14 +183,12 @@ export function ProductPage({ slug }: { slug: string }) {
     );
   }, [product?.id]);
 
-  /** Faire défiler la galerie choisit le modèle — ou la teinte — correspondant. */
   const handlePhotoIndex = (index: number) => {
     setPhotoIndex(index);
     const option = optionAtPhoto(index);
     if (photoGroup && option) {
       setOptions((current) => ({ ...current, [photoGroup.name]: option }));
     }
-    // Arriver sur le voile en n° 32, c'est avoir choisi le n° 32.
     const teinte = teinteDeLaVue(index);
     if (teinte && teinte !== colorCode) {
       setColorCode(teinte);
@@ -213,17 +196,14 @@ export function ProductPage({ slug }: { slug: string }) {
     }
   };
 
-  /** Choisir un modèle amène sa photo. */
   const handleOptions = (next: Record<string, string>) => {
     setOptions(next);
     if (photoGroup) {
       const index = photoAtOption(next[photoGroup.name]);
-      // Une photo déjà en train de montrer ce modèle : on ne bouge pas.
       if (index >= 0 && optionAtPhoto(photoIndex) !== next[photoGroup.name]) setPhotoIndex(index);
     }
   };
 
-  /** Toutes les options d'un groupe vendues : l'article entier est épuisé. */
   const everyOptionSoldOut = Boolean(
     product?.variants.some(
       (group) =>
@@ -266,18 +246,14 @@ export function ProductPage({ slug }: { slug: string }) {
     [products, product],
   );
 
-  // Avis recueillis auprès des clientes sur cette pièce précise.
   const avis = usePublishedReviews(product?.id);
-
-  // Une ligne dont la valeur n'est pas encore mesurée n'a rien à faire sur la
-  // fiche : elle se lirait comme une mesure manquante plutôt qu'à venir.
   const mesures = (product?.measurements ?? []).filter(
     (m) => m.label.trim() && m.value.trim(),
   );
 
   if (loading) {
     return (
-      <div className="container-page grid place-items-center py-32 text-stone">
+      <div className="container-page grid place-items-center py-32 text-[#8A6470]">
         <Loader2 className="size-6 animate-spin" />
       </div>
     );
@@ -295,15 +271,10 @@ export function ProductPage({ slug }: { slug: string }) {
     );
   }
 
-  /*
-   * Le prix suit l'option choisie : un lot de 12 ne coûte pas le prix d'un
-   * lot de 4. Tant qu'aucune option tarifée n'est choisie, on affiche le
-   * prix de base. Le montant qui engage reste celui que la base recalcule.
-   */
   const prixAffiche = prixUnitaire(product, options);
-
   const productUrl = `${SITE_URL}/produit/${product.slug}`;
   const productMessage = buildProductMessage(product.name, formatFcfa(prixAffiche), productUrl);
+  const categoryName = CATEGORIES.find((c) => c.id === product.category)?.name ?? 'Boutique';
 
   const handleAdd = () => {
     if (missingOption) {
@@ -325,36 +296,55 @@ export function ProductPage({ slug }: { slug: string }) {
     window.setTimeout(() => setAdded(false), 1800);
   };
 
-
-
   return (
-    <div className="container-page pt-6">
-      <Link to="/boutique" className="inline-flex items-center gap-2 text-[13px] text-stone">
-        <ArrowLeft className="size-4" /> Boutique
-      </Link>
+    <div className="container-page pt-5 pb-10 sm:pt-7">
+      {/* Fil d'Ariane minimaliste */}
+      <div className="flex items-center justify-between gap-4">
+        <Link
+          to="/boutique"
+          className="inline-flex items-center gap-2 text-[13px] font-medium text-[#541225] transition-colors hover:text-[#7E1E3C]"
+        >
+          <ArrowLeft className="size-4" />
+          <span>Boutique</span>
+          <span aria-hidden="true" className="text-[#8A6470]">·</span>
+          <span className="text-[#8A6470]">{categoryName}</span>
+        </Link>
 
-      <div className="mt-4 grid gap-8 lg:grid-cols-2 lg:gap-14">
-        <Gallery
-          images={photosGalerie}
-          alt={product.name}
-          labels={labelsGalerie || undefined}
-          activeIndex={photoIndex}
-          onIndexChange={handlePhotoIndex}
-          cadrage={cadragePhoto(product)}
+        <ShareButton
+          url={productUrl}
+          title={`${product.name} — ${BRAND.name}`}
+          text={`${product.name} à ${formatFcfa(product.price)} chez ${BRAND.name}`}
+          label="Partager"
         />
+      </div>
 
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            {product.isNew && <Badge tone="new">Nouveau</Badge>}
-            {product.isPopular && <Badge tone="popular">Populaire</Badge>}
-            <Badge tone="neutral">
-              {CATEGORIES.find((c) => c.id === product.category)?.name ?? 'Boutique'}
-            </Badge>
-          </div>
+      {/* Module principal deux colonnes sur tablette (md) et ordinateur (lg) */}
+      <div className="mt-5 grid gap-8 md:grid-cols-2 md:items-start md:gap-8 lg:gap-14">
+        {/* Colonne gauche : Galerie + bande de vignettes */}
+        <div className="md:sticky md:top-20">
+          <Gallery
+            images={photosGalerie}
+            alt={product.name}
+            labels={labelsGalerie || undefined}
+            activeIndex={photoIndex}
+            onIndexChange={handlePhotoIndex}
+            cadrage={cadragePhoto(product)}
+          />
+        </div>
 
-          <div className="mt-3 flex items-start justify-between gap-4">
-            <h1 className="text-[32px] sm:text-[40px]">{product.name}</h1>
-            {/* Mettre de côté sans engager : la liste vit dans ce navigateur. */}
+        {/* Colonne droite : Panneau d'achat éditorial */}
+        <div className="min-w-0">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-[#8A6470]">
+                {categoryName}
+                {product.isNew ? ' · Nouveau' : product.isPopular ? ' · Populaire' : ''}
+              </p>
+              <h1 className="mt-1.5 text-balance font-serif text-[26px] font-medium leading-tight text-[#2D0D18] sm:text-[34px]">
+                {product.name}
+              </h1>
+            </div>
+
             <button
               type="button"
               aria-pressed={favori}
@@ -365,55 +355,42 @@ export function ProductPage({ slug }: { slug: string }) {
                 const ajoute = basculerFavori(product.id);
                 notify(ajoute ? `${product.name} mis de côté` : `${product.name} retiré des favoris`);
               }}
-              className="press mt-1 grid size-11 shrink-0 place-items-center rounded-full border border-line bg-white text-ink"
+              className={cn(
+                'press mt-1 grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border transition-colors',
+                favori
+                  ? 'border-[#581127] bg-[#581127] text-white'
+                  : 'border-[#E8DCE0] bg-white text-[#541225] hover:border-[#7E1E3C]/50',
+              )}
             >
-              <Heart className={cn('size-5', favori && 'fill-brand text-brand')} strokeWidth={1.7} />
+              <Heart className={cn('size-4', favori && 'fill-white text-white')} strokeWidth={1.8} />
             </button>
           </div>
 
-          <Price
-            amount={prixAffiche}
-            compareAt={product.compareAtPrice}
-            className="mt-3 text-[22px]"
-          />
+          <div className="mt-3 flex flex-wrap items-baseline gap-3">
+            <Price
+              amount={prixAffiche}
+              compareAt={product.compareAtPrice}
+              className="text-[20px] font-semibold tabular-nums text-[#581127] sm:text-[22px]"
+            />
+            <span className="text-[12.5px] text-[#8A6470]">
+              {soldOut ? (
+                <span className="font-medium text-[#8a2f2f]">Momentanément indisponible</span>
+              ) : product.readyToShip ? (
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#2D5A37]">
+                  <Check className="size-3.5" /> En stock à Saint-Louis
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5">
+                  <Clock className="size-3.5" aria-hidden />
+                  Sur commande
+                  {product.stock !== null ? ` · ${product.stock} disponible(s)` : ''}
+                </span>
+              )}
+            </span>
+          </div>
 
-          {/*
-            La plupart des pièces sont commandées pour la cliente : annoncer
-            « Disponible » laisserait croire à un retrait le jour même, et la
-            déception se paierait à la livraison. Les articles gardés sur place
-            (Product.readyToShip) sont la seule exception, et ils le disent.
-          */}
-          {/* `flex` et non `inline-flex` : le prix juste au-dessus est un
-              élément en ligne, et les deux se retrouvaient collés bout à bout
-              sur la même ligne — « 4 500 FCFASur commande ». */}
-          <p className="mt-2 flex w-fit items-center gap-2 text-[13.5px]">
-            {soldOut ? (
-              <span className="text-[#8a2f2f]">Momentanément indisponible</span>
-            ) : (
-              <>
-                {product.readyToShip ? (
-                  <>
-                    <span aria-hidden className="size-2 rounded-full bg-[#3f6b41]" />
-                    <span className="text-graphite">
-                      Disponible tout de suite — remis à Saint-Louis, sans attendre un groupage
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Clock className="size-3.5 text-stone" aria-hidden />
-                    <span className="text-graphite">
-                      Sur commande
-                      {product.stock !== null ? ` — ${product.stock} pièce(s) réservée(s)` : ''}
-                    </span>
-                  </>
-                )}
-              </>
-            )}
-          </p>
-
-          <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-graphite">{product.description}</p>
-
-          <div className="mt-7 space-y-6">
+          {/* Variantes / Coloris */}
+          <div className="mt-6 space-y-5">
             {enPlanche && photoGroup && (
               <GrilleColoris
                 titre={titrePlanche}
@@ -424,7 +401,12 @@ export function ProductPage({ slug }: { slug: string }) {
             )}
 
             {groupesEnPastilles.length > 0 && (
-              <VariantPicker groups={groupesEnPastilles} value={options} onChange={handleOptions} />
+              <VariantPicker
+                groups={groupesEnPastilles}
+                value={options}
+                onChange={handleOptions}
+                layout="grid"
+              />
             )}
 
             {colorChart && (
@@ -442,16 +424,15 @@ export function ProductPage({ slug }: { slug: string }) {
             )}
 
             {product.otherColorsAvailable && (
-              <div className="rounded-[--radius-md] border border-line bg-blush/40 p-4">
-                <p className="flex gap-2 text-[13.5px] leading-relaxed text-graphite">
-                  <Palette className="mt-0.5 size-4 shrink-0 text-mauve" strokeWidth={1.6} />
+              <div className="rounded-2xl border border-[#E8DCE0] bg-white p-4">
+                <p className="flex gap-2 text-[13px] leading-relaxed text-[#541225]">
+                  <Palette className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" strokeWidth={1.6} />
                   <span>
-                    <span className="font-medium">D'autres coloris existent</span>
-                    {product.variants.length > 0 ? ' en dehors des photos ci-dessus.' : '.'} Dites-nous
-                    lequel vous cherchez : nous confirmons la disponibilité avant l'envoi.
+                    <strong className="font-semibold">D'autres coloris existent</strong>
+                    {product.variants.length > 0 ? ' hors photos.' : '.'} Précisez celui que vous souhaitez :
                   </span>
                 </p>
-                <div className="mt-3 max-w-xs">
+                <div className="mt-2.5 max-w-xs">
                   <Label htmlFor="couleur" hint="(facultatif)">
                     Coloris souhaité
                   </Label>
@@ -459,14 +440,59 @@ export function ProductPage({ slug }: { slug: string }) {
                     id="couleur"
                     value={colorWish}
                     onChange={(e) => setColorWish(e.target.value)}
-                    placeholder="Ex : noir, beige, bordeaux…"
+                    placeholder="Ex : noir, taupe, bordeaux…"
                   />
                 </div>
               </div>
             )}
 
-            <div>
-              <p className="mb-2 text-[13px] font-medium text-graphite">Quantité</p>
+            {/* Ligne Quantité + Ajouter au panier côte à côte + Commander maintenant dessous (style NÛMA) */}
+            <div className="hidden space-y-2.5 pt-1 md:block">
+              <div className="flex items-center gap-3">
+                <QuantityStepper
+                  value={quantity}
+                  onChange={setQuantity}
+                  max={product.stock ?? 99}
+                  label={product.name}
+                />
+                <button
+                  type="button"
+                  onClick={handleAdd}
+                  disabled={soldOut}
+                  className={cn(
+                    'press flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#581127] px-6 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#7E1E3C] disabled:cursor-not-allowed disabled:opacity-50',
+                  )}
+                >
+                  {added ? (
+                    <>
+                      <Check className="size-4" />
+                      <span>Ajouté au panier</span>
+                    </>
+                  ) : soldOut ? (
+                    <span>Indisponible</span>
+                  ) : (
+                    <>
+                      <ShoppingBag className="size-4" />
+                      <span className="tabular-nums">
+                        Ajouter au panier · {formatFcfa(prixAffiche * quantity)}
+                      </span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <WhatsAppLink
+                message={productMessage}
+                variant="plain"
+                className="press flex h-11 w-full items-center justify-center rounded-full border border-[#581127] bg-white px-6 text-[13.5px] font-semibold text-[#581127] no-underline transition-colors hover:bg-[#FCE8EE]/70"
+              >
+                Commander maintenant sur WhatsApp
+              </WhatsAppLink>
+            </div>
+
+            {/* Sur téléphone : sélecteur de quantité visible, CTA fixe en bas */}
+            <div className="flex items-center justify-between md:hidden">
+              <span className="text-[13px] font-medium text-[#541225]">Quantité</span>
               <QuantityStepper
                 value={quantity}
                 onChange={setQuantity}
@@ -475,91 +501,68 @@ export function ProductPage({ slug }: { slug: string }) {
               />
             </div>
 
-            {/* Tarif grossiste et revendeurs (lots de 10 et douzaines) */}
             <WholesalePricingCard product={product} selectedOptions={options} />
           </div>
 
-          <div className="mt-8 hidden gap-3 lg:flex">
-            <Button size="lg" onClick={handleAdd} disabled={soldOut} className="flex-1">
-              {added ? (
-                <>
-                  <Check className="size-4" /> Ajouté
-                </>
-              ) : (
-                <>Ajouter au panier · {formatFcfa(prixAffiche * quantity)}</>
-              )}
-            </Button>
-            <WhatsAppLink
-              message={productMessage}
-              variant="plain"
-              className="press inline-flex h-14 items-center justify-center rounded-full border border-ink/25 px-7 text-[15px] font-medium no-underline hover:border-ink"
-            >
-              Commander via WhatsApp
-            </WhatsAppLink>
+          {/* Description éditoriale claire */}
+          <p className="mt-6 text-[14.5px] leading-relaxed text-[#541225]/90">
+            {product.description}
+          </p>
+
+          {/* Accordéons minimalistes avec filets horizontaux */}
+          <div className="mt-6 border-t border-[#E8DCE0]">
+            <InfoRowAccordion title="Livraison">
+              {product.readyToShip
+                ? 'Article en stock à Saint-Louis : remise rapide sur Saint-Louis ou expédition vers Dakar, Thiès, Louga et régions.'
+                : 'Pièce commandée pour vous sur groupage AFAURA. Livraison à Saint-Louis, Dakar, Thiès, Louga et toutes régions du Sénégal.'}
+            </InfoRowAccordion>
+
+            <InfoRowAccordion title="Confirmation & échanges">
+              Le délai exact, la disponibilité des teintes et le montant total vous sont confirmés sur
+              WhatsApp avant tout règlement.
+            </InfoRowAccordion>
+
+            <InfoRowAccordion title="Besoin d'aide ?">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>Une question sur le tissu ou la teinte ?</span>
+                <WhatsAppLink message={productMessage} variant="plain" className="font-semibold text-[#581127] underline underline-offset-2">
+                  Écrire sur WhatsApp
+                </WhatsAppLink>
+              </div>
+            </InfoRowAccordion>
           </div>
 
-          {/* Mesures réelles de la pièce. Rien ne s'affiche tant que la
-              boutique ne les a pas saisies : une cliente ne doit pas choisir
-              sa taille sur un chiffre approximatif. */}
+          {/* Mesures réelles si renseignées */}
           {mesures.length > 0 && (
-            <div className="mt-8 rounded-[--radius-md] border border-line bg-cream/40 p-5">
-              <h2 className="flex items-center gap-2 text-[16px]">
-                <Ruler className="size-4 text-mauve" strokeWidth={1.6} /> Mesures de la pièce
+            <div className="mt-6 rounded-2xl border border-[#E8DCE0] bg-white p-5">
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[#2D0D18]">
+                <Ruler className="size-4 text-[#7E1E3C]" strokeWidth={1.6} /> Mesures de la pièce
               </h2>
               <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
                 {mesures.map((m) => (
-                  <div key={m.label} className="flex justify-between gap-4 text-[13.5px]">
-                    <dt className="text-stone">{m.label}</dt>
-                    <dd className="font-medium">{m.value}</dd>
+                  <div key={m.label} className="flex justify-between gap-4 text-[13px]">
+                    <dt className="text-[#8A6470]">{m.label}</dt>
+                    <dd className="font-medium tabular-nums text-[#2D0D18]">{m.value}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-[12px] leading-relaxed text-stone">
-                Mesures du vêtement, pas du corps.{' '}
-                <Link to="/guide-des-tailles" className="underline underline-offset-2">
-                  Trouver ma taille
+              <p className="mt-3 text-[12px] text-[#8A6470]">
+                Mesures du vêtement à plat.{' '}
+                <Link to="/guide-des-tailles" className="text-[#581127] underline underline-offset-2">
+                  Guide des tailles
                 </Link>
               </p>
             </div>
           )}
-
-          <ul className="mt-8 space-y-2.5 border-t border-line pt-6 text-[13.5px] text-stone">
-            <li className="flex items-start gap-2.5">
-              <Clock className="mt-0.5 size-4 shrink-0" strokeWidth={1.6} />
-              {product.readyToShip
-                ? 'Article en boutique : il ne part pas avec un groupage, nous convenons de la remise sur WhatsApp.'
-                : "Pièce commandée pour vous : elle part avec le prochain groupage. Le délai vous est confirmé sur WhatsApp avant tout paiement."}
-            </li>
-            <li className="flex items-center gap-2.5">
-              <Truck className="size-4" strokeWidth={1.6} />
-              Livraison Saint-Louis, environs, Louga, Thiès et Dakar — ou retrait sur place.
-            </li>
-            <li className="flex items-center gap-2.5">
-              <ShieldCheck className="size-4" strokeWidth={1.6} />
-              Le montant total vous est confirmé avant tout paiement.
-            </li>
-          </ul>
-
-          {/*
-            Le partage d'une pièce précise. La boutique vend surtout en
-            message privé : pouvoir envoyer le lien d'un seul article, et
-            laisser les clientes le faire circuler, vaut mieux qu'un lien
-            vers la boutique entière.
-          */}
-          <ShareButton
-            className="mt-6"
-            url={productUrl}
-            title={`${product.name} — ${BRAND.name}`}
-            text={`${product.name} à ${formatFcfa(product.price)} chez ${BRAND.name}`}
-            label="Partager cette pièce"
-          />
         </div>
       </div>
 
       {avis.length > 0 && (
-        <section className="mt-20">
-          <h2 className="text-[26px]">Avis sur cette pièce</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="mt-16 border-t border-[#F4C7D3]/50 pt-10">
+          <h2 className="font-serif text-[24px] font-medium text-[#2D0D18] sm:text-[28px]">
+            Avis sur cette pièce
+          </h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {avis.map((review) => (
               <ReviewCard key={review.id} review={review} />
             ))}
@@ -568,9 +571,11 @@ export function ProductPage({ slug }: { slug: string }) {
       )}
 
       {related.length > 0 && (
-        <section className="mt-20">
-          <h2 className="text-[26px]">À voir aussi</h2>
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4 lg:gap-6">
+        <section className="mt-16 border-t border-[#F4C7D3]/50 pt-10">
+          <h2 className="font-serif text-[24px] font-medium text-[#2D0D18] sm:text-[28px]">
+            Complétez le look
+          </h2>
+          <div className="mt-5 grid grid-cols-2 gap-3.5 md:grid-cols-4 md:gap-5">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}
@@ -578,10 +583,15 @@ export function ProductPage({ slug }: { slug: string }) {
         </section>
       )}
 
-      {/* Barre d'action mobile : le panier reste le geste principal. */}
-      <div className="safe-bottom fixed inset-x-0 bottom-[62px] z-[60] border-t border-line bg-ivory/97 px-4 py-3 backdrop-blur-md lg:hidden">
-        <div className="flex items-center gap-3">
-          <Button full size="lg" onClick={handleAdd} disabled={soldOut}>
+      {/* Barre d'action mobile compacte */}
+      <div className="safe-bottom fixed inset-x-0 bottom-[62px] z-[60] border-t border-[#F4C7D3] bg-white/95 px-4 py-2.5 backdrop-blur-md md:hidden">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleAdd}
+            disabled={soldOut}
+            className="press flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#581127] px-5 text-[13.5px] font-semibold text-white disabled:opacity-50"
+          >
             {added ? (
               <>
                 <Check className="size-4" /> Ajouté au panier
@@ -589,19 +599,22 @@ export function ProductPage({ slug }: { slug: string }) {
             ) : soldOut ? (
               'Indisponible'
             ) : (
-              <>Ajouter · {formatFcfa(prixAffiche * quantity)}</>
+              <>
+                <ShoppingBag className="size-4" />
+                <span className="tabular-nums">Ajouter · {formatFcfa(prixAffiche * quantity)}</span>
+              </>
             )}
-          </Button>
+          </button>
+          <WhatsAppLink
+            message={productMessage}
+            variant="plain"
+            className="press flex h-11 shrink-0 items-center justify-center rounded-full border border-[#581127] px-4 text-[12.5px] font-semibold text-[#581127] no-underline"
+          >
+            WhatsApp
+          </WhatsAppLink>
         </div>
-        <WhatsAppLink
-          message={productMessage}
-          variant="plain"
-          className="mt-2 block text-center text-[12.5px] text-stone"
-        >
-          Une question ? Écrire sur WhatsApp
-        </WhatsAppLink>
       </div>
-      <div className="h-28 lg:hidden" aria-hidden />
+      <div className="h-20 md:hidden" aria-hidden />
     </div>
   );
 }

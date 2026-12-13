@@ -118,13 +118,13 @@ function Frame({
   children: React.ReactNode;
 }) {
   const tones = {
-    ok: 'bg-cream text-graphite',
-    error: 'bg-[#f6e9e9] text-[#6d2626]',
-    neutral: 'bg-cream text-stone',
+    ok: 'border border-[#F4C7D3] bg-[#FFF8FA] text-[#541225] shadow-2xs',
+    error: 'border border-[#e3b4bd] bg-[#FFF5F7] text-[#6d2626]',
+    neutral: 'border border-[#F4C7D3]/70 bg-white text-[#8a6470]',
   } as const;
   return (
     <div
-      className={`mt-5 flex items-start gap-2.5 rounded-[--radius-md] px-4 py-3 text-[12.5px] leading-relaxed ${tones[tone]}`}
+      className={`flex items-start gap-2.5 rounded-[18px] px-4 py-3 text-[12.5px] leading-relaxed ${tones[tone]}`}
     >
       {icon}
       <span className="min-w-0">{children}</span>

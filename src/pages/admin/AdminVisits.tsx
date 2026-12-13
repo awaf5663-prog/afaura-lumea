@@ -108,8 +108,9 @@ export function AdminVisits({ refreshToken = 0 }: { refreshToken?: number }) {
   return (
     <div className="space-y-6">
       <header>
-        <h2 className="text-[20px]">Visites du site</h2>
-        <p className="mt-1 text-[13px] text-stone">
+        <p className="eyebrow">Audience</p>
+        <h2 className="mt-0.5 font-serif text-[26px] font-bold text-[#3D1220]">Visites du site</h2>
+        <p className="mt-1 text-[13px] text-[#8a6470]">
           Comptées dans votre propre base, sans service extérieur.
         </p>
       </header>
@@ -131,16 +132,16 @@ export function AdminVisits({ refreshToken = 0 }: { refreshToken?: number }) {
             <Tuile label="12 derniers mois" periode={stats.annee} />
           </div>
 
-          <section className="rounded-[--radius-lg] border border-line bg-white p-5">
+          <section className="rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.12)]">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="eyebrow">Visiteurs par jour</p>
-                <p className="mt-1 text-[13px] text-stone">30 derniers jours</p>
+                <p className="mt-1 text-[13px] text-[#8a6470]">30 derniers jours</p>
               </div>
               <button
                 type="button"
                 onClick={() => setTableau((v) => !v)}
-                className="press rounded-full bg-cream px-3.5 py-2 text-[12.5px] text-graphite"
+                className="press cursor-pointer rounded-full border border-[#F4C7D3] bg-[#FFF8FA] px-3.5 py-2 text-[12.5px] font-medium text-[#581127] hover:bg-[#FCE8EE]"
               >
                 {tableau ? 'Voir le graphique' : 'Voir les chiffres'}
               </button>
@@ -248,9 +249,9 @@ export function AdminVisits({ refreshToken = 0 }: { refreshToken?: number }) {
           </section>
 
           {stats.pages.length > 0 && (
-            <section className="rounded-[--radius-lg] border border-line bg-white p-5">
+            <section className="rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.12)]">
               <p className="eyebrow">Pages les plus vues</p>
-              <p className="mt-1 text-[13px] text-stone">30 derniers jours</p>
+              <p className="mt-1 text-[13px] text-[#8a6470]">30 derniers jours</p>
               <ul className="mt-4 space-y-3">
                 {stats.pages.map((p) => (
                   <li key={p.path}>
@@ -308,10 +309,12 @@ export function AdminVisits({ refreshToken = 0 }: { refreshToken?: number }) {
 
 function Tuile({ label, periode }: { label: string; periode: VisitPeriod }) {
   return (
-    <div className="rounded-[--radius-lg] border border-line bg-white p-5">
+    <div className="rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.12)]">
       <p className="eyebrow">{label}</p>
-      <p className="mt-2 text-[28px] leading-none">{periode.visiteurs}</p>
-      <p className="mt-2 text-[12.5px] text-stone">
+      <p className="mt-2 font-serif text-[28px] font-bold leading-none tabular-nums text-[#3D1220]">
+        {periode.visiteurs}
+      </p>
+      <p className="mt-2 text-[12.5px] text-[#8a6470]">
         visiteur{periode.visiteurs > 1 ? 's' : ''} · {periode.visites} page
         {periode.visites > 1 ? 's' : ''} vue{periode.visites > 1 ? 's' : ''}
       </p>

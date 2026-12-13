@@ -42,14 +42,14 @@ export function FiltreListe<T extends string>({
         <span className="sr-only">{placeholder}</span>
         <Search
           aria-hidden
-          className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone"
+          className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#7E1E3C]/70"
         />
         <input
           type="search"
           value={recherche}
           onChange={(e) => onRecherche(e.target.value)}
           placeholder={placeholder}
-          className="h-11 w-full rounded-full border border-line bg-white pl-10 pr-4 text-[15px] outline-none focus:border-mauve"
+          className="h-11 w-full rounded-full border border-[#F4C7D3] bg-white pl-10 pr-4 text-[15px] text-[#3D1220] shadow-2xs outline-none transition-colors placeholder:text-[#8a6470] focus:border-[#7E1E3C] focus:ring-2 focus:ring-[#FCE8EE]"
         />
       </label>
 
@@ -61,19 +61,19 @@ export function FiltreListe<T extends string>({
             onClick={() => onFiltre(item.id)}
             aria-pressed={filtre === item.id}
             className={cn(
-              'press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] transition-colors',
+              'press inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition-all',
               filtre === item.id
-                ? 'bg-[#581127] text-white'
-                : 'bg-cream text-graphite hover:bg-line/60',
+                ? 'bg-[#7E1E3C] text-white shadow-[0_6px_14px_-4px_rgba(126,30,60,0.45)]'
+                : 'border border-[#F4C7D3]/80 bg-white text-[#541225] hover:bg-[#FCE8EE]',
             )}
           >
             {item.label}
-            <span className="text-[11px] tabular-nums opacity-70">{comptes[item.id] ?? 0}</span>
+            <span className="text-[11px] tabular-nums opacity-75">{comptes[item.id] ?? 0}</span>
           </button>
         ))}
       </div>
 
-      {resultat && <p className="mt-3 text-[12.5px] text-stone">{resultat}</p>}
+      {resultat && <p className="mt-3 text-[12.5px] font-medium text-[#7E1E3C]">{resultat}</p>}
     </div>
   );
 }

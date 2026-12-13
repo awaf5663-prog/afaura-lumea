@@ -363,8 +363,13 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[24px]">Produits ({products.length})</h2>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="eyebrow">Boutique · Articles &amp; Voiles</p>
+          <h2 className="mt-0.5 font-serif text-[26px] font-bold text-[#3D1220]">
+            Produits ({products.length})
+          </h2>
+        </div>
         <Button size="sm" icon={<Plus className="size-4" />} onClick={() => void openEditor(blank())}>
           Ajouter
         </Button>
@@ -398,13 +403,13 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
       <div className="mt-5">
         <label className="relative block">
           <span className="sr-only">Chercher une fiche</span>
-          <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-stone" />
+          <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#7E1E3C]/70" />
           <input
             type="search"
             value={recherche}
             onChange={(e) => setRecherche(e.target.value)}
             placeholder="Chercher un nom, un rayon…"
-            className="h-11 w-full rounded-full border border-line bg-white pl-10 pr-4 text-[15px] outline-none focus:border-mauve"
+            className="h-11 w-full rounded-full border border-[#F4C7D3] bg-white pl-10 pr-4 text-[15px] text-[#3D1220] shadow-2xs outline-none transition-colors placeholder:text-[#8a6470] focus:border-[#7E1E3C] focus:ring-2 focus:ring-[#FCE8EE]"
           />
         </label>
 
@@ -423,34 +428,34 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
               onClick={() => setFiltre(id)}
               aria-pressed={filtre === id}
               className={cn(
-                'press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] transition-colors',
+                'press inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-medium transition-all',
                 filtre === id
-                  ? 'bg-[#581127] text-white'
-                  : 'bg-cream text-graphite hover:bg-line/60',
+                  ? 'bg-[#7E1E3C] text-white shadow-[0_6px_14px_-4px_rgba(126,30,60,0.45)]'
+                  : 'border border-[#F4C7D3]/80 bg-white text-[#541225] hover:bg-[#FCE8EE]',
               )}
             >
               {intitule}
-              <span className="text-[11px] tabular-nums opacity-70">{comptes[id]}</span>
+              <span className="text-[11px] tabular-nums opacity-75">{comptes[id]}</span>
             </button>
           ))}
         </div>
 
         {(recherche.trim() || filtre !== 'tous') && (
-          <p className="mt-3 text-[12.5px] text-stone">
+          <p className="mt-3 text-[12.5px] font-medium text-[#7E1E3C]">
             {visibles.length} fiche{visibles.length > 1 ? 's' : ''} sur {products.length}
           </p>
         )}
       </div>
 
       {visibles.length === 0 ? (
-        <p className="mt-6 rounded-[--radius-lg] border border-line bg-white p-6 text-center text-[13.5px] text-stone">
+        <p className="mt-6 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-6 text-center text-[13.5px] text-[#8a6470] shadow-xs">
           Aucune fiche ne correspond. Effacez la recherche ou changez de filtre.
         </p>
       ) : (
-      <ul className="mt-4 divide-y divide-line rounded-[--radius-lg] border border-line bg-white">
+      <ul className="mt-4 divide-y divide-[#F4C7D3]/50 rounded-[22px] border border-[#F4C7D3]/85 bg-white shadow-[0_14px_34px_-18px_rgba(126,30,60,0.12)]">
         {visibles.map((product) => (
-          <li key={product.id} className="flex items-center gap-4 p-4">
-            <div className="size-14 shrink-0 overflow-hidden rounded-[--radius-xs] bg-cream">
+          <li key={product.id} className="flex items-center gap-4 p-4 transition-colors first:rounded-t-[22px] last:rounded-b-[22px] hover:bg-[#FFF9FA]">
+            <div className="size-14 shrink-0 overflow-hidden rounded-[12px] border border-[#F4C7D3]/60 bg-[#FCE8EE]">
               {(product.thumbnails?.[0] ?? product.images[0]) && (
                 <img
                   src={product.thumbnails?.[0] ?? product.images[0]}
@@ -461,8 +466,8 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[15px] font-medium">{product.name}</p>
-              <p className="mt-0.5 text-[12.5px] text-stone">
+              <p className="truncate text-[15px] font-semibold text-[#3D1220]">{product.name}</p>
+              <p className="mt-0.5 text-[12.5px] text-[#8a6470]">
                 {formatFcfa(product.price)} ·{' '}
                 {product.stock === null ? 'stock non suivi' : `${product.stock} en stock`}
               </p>
@@ -473,13 +478,13 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
                 {product.isPopular && <Badge tone="popular">Populaire</Badge>}
               </div>
             </div>
-            <div className="flex shrink-0 gap-1">
+            <div className="flex shrink-0 gap-1.5">
               <button
                 type="button"
                 onClick={() => void openEditor(product)}
                 disabled={ouverture !== null}
                 aria-label={`Modifier ${product.name}`}
-                className="press grid size-9 place-items-center rounded-full bg-cream disabled:opacity-50"
+                className="press grid size-9 cursor-pointer place-items-center rounded-full border border-[#F4C7D3]/80 bg-[#FFF8FA] text-[#581127] transition-colors hover:bg-[#FCE8EE] disabled:opacity-50"
               >
                 <Pencil className="size-4" />
               </button>
@@ -487,7 +492,7 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
                 type="button"
                 onClick={() => void remove(product)}
                 aria-label={`Supprimer ${product.name}`}
-                className="press grid size-9 place-items-center rounded-full bg-cream text-[#8a2f2f]"
+                className="press grid size-9 cursor-pointer place-items-center rounded-full border border-[#F4C7D3]/80 bg-[#FFF8FA] text-[#8a2f2f] transition-colors hover:bg-[#FCE8EE]"
               >
                 <Trash2 className="size-4" />
               </button>
@@ -883,7 +888,7 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
               <label className="inline-flex items-center gap-2 text-[14px]">
                 <input
                   type="checkbox"
-                  className="size-4 accent-[#8e2961]"
+                  className="size-4 accent-[#7E1E3C]"
                   checked={editing.isNew ?? false}
                   onChange={(e) => setEditing({ ...editing, isNew: e.target.checked })}
                 />
@@ -892,7 +897,7 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
               <label className="inline-flex items-center gap-2 text-[14px]">
                 <input
                   type="checkbox"
-                  className="size-4 accent-[#8e2961]"
+                  className="size-4 accent-[#7E1E3C]"
                   checked={editing.isPopular ?? false}
                   onChange={(e) => setEditing({ ...editing, isPopular: e.target.checked })}
                 />
@@ -901,7 +906,7 @@ export function AdminProducts({ products, reload }: { products: Product[]; reloa
               <label className="inline-flex items-start gap-2 text-[14px]">
                 <input
                   type="checkbox"
-                  className="mt-1 size-4 accent-[#8e2961]"
+                  className="mt-1 size-4 accent-[#7E1E3C]"
                   checked={editing.otherColorsAvailable ?? false}
                   onChange={(e) =>
                     setEditing({ ...editing, otherColorsAvailable: e.target.checked })

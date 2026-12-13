@@ -86,8 +86,9 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
   return (
     <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start">
       <div className="min-w-0">
-        <h2 className="text-[24px]">Tarification</h2>
-        <p className="mt-1.5 text-[13px] text-stone">
+        <p className="eyebrow">Grille &amp; frais</p>
+        <h2 className="mt-0.5 font-serif text-[26px] font-bold text-[#3D1220]">Tarification</h2>
+        <p className="mt-1.5 text-[13px] text-[#8a6470]">
           Ces montants sont des frais de service, distincts du prix des articles.
         </p>
 
@@ -100,7 +101,7 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
         />
 
         {/* ── Stratégie ─────────────────────────────────────── */}
-        <section className="mt-6 rounded-[--radius-lg] border border-line bg-white p-5">
+        <section className="mt-6 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.12)]">
           <h3 className="text-[18px]">Mode de calcul des frais de traitement</h3>
           <FormRow className="mt-4">
             <Label htmlFor="strategy">Stratégie active</Label>
@@ -133,7 +134,7 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
           donc affichée même quand SHEIN utilise un autre mode de calcul. Un
           montant facturé ne doit jamais se régler dans un écran caché.
         */}
-        <section className="mt-5 rounded-[--radius-lg] border border-line bg-white p-5">
+        <section className="mt-5 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.10)]">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-[18px]">Tranches par nombre d'articles</h3>
               <Button
@@ -237,7 +238,7 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
           </section>
 
           {/* ── Rayons sans frais ─────────────────────────────── */}
-          <section className="mt-5 rounded-[--radius-lg] border border-line bg-white p-5">
+          <section className="mt-5 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.10)]">
             <h3 className="text-[18px]">Rayons sans frais de traitement</h3>
             <p className="mt-1 text-[13px] leading-relaxed text-stone">
               Les frais paient une commande : trouver la pièce, la regrouper, la suivre
@@ -285,7 +286,7 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
           </section>
 
         {pricing.strategy === 'value_percent' && (
-          <section className="mt-5 rounded-[--radius-lg] border border-line bg-white p-5">
+          <section className="mt-5 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.10)]">
             <h3 className="text-[18px]">Pourcentage de la valeur</h3>
             <div className="mt-4 grid gap-x-4 sm:grid-cols-3">
               <FormRow>
@@ -343,7 +344,7 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
         )}
 
         {/* ── Livraison ─────────────────────────────────────── */}
-        <section className="mt-5 rounded-[--radius-lg] border border-line bg-white p-5">
+        <section className="mt-5 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.10)]">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-[18px]">Livraison</h3>
             <Button
@@ -424,7 +425,7 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
         </section>
 
         {/* ── Rubriques de service ──────────────────────────── */}
-        <section className="mt-5 rounded-[--radius-lg] border border-line bg-white p-5">
+        <section className="mt-5 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.10)]">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-[18px]">Rubriques de service</h3>
             <Button
@@ -574,7 +575,7 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
         </section>
 
         {/* ── Devises ───────────────────────────────────────── */}
-        <section className="mt-5 rounded-[--radius-lg] border border-line bg-white p-5">
+        <section className="mt-5 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.10)]">
           <h3 className="text-[18px]">Conversion vers le FCFA</h3>
           <p className="mt-1.5 text-[12px] leading-relaxed text-stone">
             L'euro a une parité fixe (1 € = 655,957 FCFA). Les autres devises flottent : tant que le
@@ -621,7 +622,7 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
         </section>
 
         {/* ── Seuils d'alerte ───────────────────────────────── */}
-        <section className="mt-5 rounded-[--radius-lg] border border-line bg-white p-5">
+        <section className="mt-5 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.10)]">
           <h3 className="text-[18px]">Seuils d'alerte des groupages</h3>
           <div className="mt-4 grid gap-x-4 sm:grid-cols-2">
             <FormRow>
@@ -660,7 +661,7 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
         </section>
 
         {/* ── Offres ────────────────────────────────────────── */}
-        <section className="mt-5 rounded-[--radius-lg] border border-line bg-white p-5">
+        <section className="mt-5 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.10)]">
           <h3 className="text-[18px]">Offres</h3>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-stone">
             Les conditions se cumulent : une offre s'applique quand toutes celles que vous
@@ -683,8 +684,9 @@ export function AdminPricing({ groupings = [] }: { groupings?: Grouping[] }) {
 
       {/* ── Aperçu du calcul ────────────────────────────────── */}
       <aside className="min-w-0 lg:sticky lg:top-6">
-        <div className="rounded-[--radius-lg] border border-line bg-cream/50 p-5">
-          <h3 className="text-[18px]">Aperçu du calcul</h3>
+        <div className="rounded-[22px] border border-[#F4C7D3] bg-[linear-gradient(145deg,#FFF9FA_0%,#FCE8EE_100%)] p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.16)]">
+          <p className="eyebrow">Simulateur en direct</p>
+          <h3 className="mt-1 font-serif text-[20px] font-bold text-[#3D1220]">Aperçu du calcul</h3>
           <p className="mt-1.5 text-[12px] leading-relaxed text-stone">
             Testez une commande avec les valeurs ci-contre <strong>avant</strong> de les enregistrer.
           </p>

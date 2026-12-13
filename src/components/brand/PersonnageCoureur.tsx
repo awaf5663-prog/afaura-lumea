@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import coureur3D from '@/src/assets/images/afaura_coureur_3d_1797194422839.jpg';
+import { Cutout3DImage } from '@/src/components/brand/Cutout3DImage';
 import { cn } from '@/src/lib/cn';
 
 function peutAnimer(): boolean {
@@ -109,12 +110,10 @@ export function PersonnageCoureur() {
             {enMouvement ? 'Coucou ! Vos colis ✨' : 'À bientôt !'}
           </div>
 
-          <div className="relative flex size-[76px] items-center justify-center rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.95)_62%,transparent_100%)] sm:size-[98px] md:size-[112px]">
-            <img
+          <div className="relative flex size-[78px] items-center justify-center sm:size-[102px] md:size-[116px]">
+            <Cutout3DImage
               src={coureur3D}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="size-[92%] object-contain mix-blend-multiply drop-shadow-[0_10px_14px_rgba(88,17,39,0.20)]"
+              className="size-full object-contain drop-shadow-[0_10px_14px_rgba(88,17,39,0.22)]"
             />
           </div>
         </div>

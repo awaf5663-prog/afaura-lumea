@@ -101,7 +101,10 @@ export function AdminSettings() {
 
   return (
     <form onSubmit={submit} className="max-w-2xl xl:max-w-none">
-      <h2 className="text-[24px]">Réglages</h2>
+      <div>
+        <p className="eyebrow">Boutique &amp; Visuels</p>
+        <h2 className="mt-0.5 font-serif text-[26px] font-bold text-[#3D1220]">Réglages</h2>
+      </div>
 
       <DraftStatus
         restored={restored}

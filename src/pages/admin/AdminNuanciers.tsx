@@ -259,8 +259,11 @@ export function AdminNuanciers({
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-[24px]">Nuanciers & disponibilités</h2>
-          <p className="mt-1.5 max-w-xl text-[13px] text-stone">
+          <p className="eyebrow">Coloris &amp; Stocks</p>
+          <h2 className="mt-0.5 font-serif text-[26px] font-bold text-[#3D1220]">
+            Nuanciers &amp; disponibilités
+          </h2>
+          <p className="mt-1.5 max-w-xl text-[13px] text-[#8a6470]">
             Écrivez les couleurs d'une pièce, renommez-les, retirez-en. Touchez une pastille pour
             la faire passer de « en stock » à « épuisée » : le site l'affiche barrée et la rend
             impossible à commander, sans rien supprimer. Une pièce peut très bien n'avoir aucune
@@ -316,8 +319,8 @@ export function AdminNuanciers({
               <li
                 key={produit.id}
                 className={cn(
-                  'rounded-[--radius-lg] border bg-white p-4 sm:p-5',
-                  modifiee ? 'border-mauve' : 'border-line',
+                  'rounded-[22px] border bg-white p-4 shadow-[0_12px_30px_-18px_rgba(126,30,60,0.12)] sm:p-5',
+                  modifiee ? 'border-[#7E1E3C]' : 'border-[#F4C7D3]/85',
                 )}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -500,11 +503,11 @@ export function AdminNuanciers({
 
 function Tuile({ label, valeur, ton }: { label: string; valeur: number; ton?: 'vert' | 'rouge' }) {
   return (
-    <div className="rounded-[--radius-lg] border border-line bg-white p-4">
+    <div className="rounded-[20px] border border-[#F4C7D3]/85 bg-white p-4 shadow-[0_12px_28px_-18px_rgba(126,30,60,0.12)]">
       <p className="eyebrow">{label}</p>
       <p
         className={cn(
-          'mt-2 font-display text-[26px] leading-none',
+          'mt-2 font-serif text-[26px] font-bold leading-none tabular-nums text-[#3D1220]',
           ton === 'vert' && 'text-[#1e6b43]',
           ton === 'rouge' && 'text-[#8a2f2f]',
         )}

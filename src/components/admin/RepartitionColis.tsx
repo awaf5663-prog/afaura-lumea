@@ -117,7 +117,7 @@ export function RepartitionColis({
   const tauxManquant = taux <= 0;
 
   return (
-    <section className="rounded-[--radius-lg] border border-line bg-white p-5">
+    <section className="rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.12)]">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="flex items-center gap-2 text-[18px]">

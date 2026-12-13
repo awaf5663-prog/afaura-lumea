@@ -1,6 +1,7 @@
 import equipeBureau3D from '@/src/assets/images/afaura_equipe_bureau_1797194423794.jpg';
 import chargeuseColis3D from '@/src/assets/images/afaura_colis_3d_1797194424172.jpg';
 import voitureColis3D from '@/src/assets/images/afaura_voiture_3d_1797194423490.jpg';
+import { Cutout3DImage } from '@/src/components/brand/Cutout3DImage';
 
 /**
  * Scène réaliste 3D pour le Suivi de colis (adaptable téléphone, tablette et ordinateur) :
@@ -58,11 +59,10 @@ export function SceneLivraison3D() {
 
           {/* Conseillère 3D réaliste portant 4 grandes boîtes AFAURA */}
           <div className="suivi-chargeuse-aller pointer-events-none absolute bottom-1.5 left-[2%] z-10 h-[138px] w-[108px] overflow-hidden sm:left-[4%] sm:h-[182px] sm:w-[142px] md:h-[208px] md:w-[162px]">
-            <img
+            <Cutout3DImage
               src={chargeuseColis3D}
               alt="Conseillère AFAURA portant plusieurs colis"
-              referrerPolicy="no-referrer"
-              className="h-full w-[136%] max-w-none object-contain object-left mix-blend-multiply"
+              className="h-full w-[136%] max-w-none object-contain object-left"
             />
           </div>
 
@@ -93,11 +93,10 @@ export function SceneLivraison3D() {
 
           {/* Voiture de livraison 3D chargée de colis AFAURA qui décolle et disparaît hors du site */}
           <div className="suivi-voiture-depart pointer-events-none absolute bottom-1 left-[34%] z-30 h-[138px] w-[195px] sm:left-[38%] sm:h-[182px] sm:w-[258px] md:h-[208px] md:w-[295px]">
-            <img
+            <Cutout3DImage
               src={voitureColis3D}
               alt="Voiture de livraison AFAURA remplie de colis"
-              referrerPolicy="no-referrer"
-              className="size-full object-contain mix-blend-multiply"
+              className="size-full object-contain"
             />
           </div>
         </div>

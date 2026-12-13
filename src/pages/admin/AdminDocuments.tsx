@@ -91,21 +91,26 @@ export function AdminDocuments({ sheinRequests = [] }: { sheinRequests?: SheinRe
     <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr] lg:items-start">
       {/* ── La saisie ── */}
       <div className="min-w-0 sans-impression">
-        <h2 className="text-[24px]">Devis & factures</h2>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-stone">
+        <p className="eyebrow">Édition commerciale</p>
+        <h2 className="mt-0.5 font-serif text-[26px] font-bold text-[#3D1220]">
+          Devis &amp; factures
+        </h2>
+        <p className="mt-1.5 text-[13px] leading-relaxed text-[#8a6470]">
           Collez les liens, relevez les prix, imprimez. Les frais de traitement, la livraison et la
           conversion viennent de votre Tarification — jamais d'un calcul à part.
         </p>
 
-        <section className="mt-5 rounded-[--radius-lg] border border-line bg-white p-5">
+        <section className="mt-5 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.12)]">
           <div className="flex flex-wrap gap-2">
             {(['devis', 'facture'] as const).map((t) => (
               <button
                 key={t}
                 type="button"
                 onClick={() => changerType(t)}
-                className={`press rounded-full px-4 py-2 text-[12.5px] font-medium capitalize ${
-                  doc.type === t ? 'bg-ink text-ivory' : 'border border-line bg-white text-graphite'
+                className={`press cursor-pointer rounded-full px-4 py-2 text-[12.5px] font-semibold capitalize transition-colors ${
+                  doc.type === t
+                    ? 'bg-[#7E1E3C] text-white shadow-xs'
+                    : 'border border-[#F4C7D3] bg-[#FFF8FA] text-[#541225] hover:bg-[#FCE8EE]'
                 }`}
               >
                 {t}
@@ -171,7 +176,7 @@ export function AdminDocuments({ sheinRequests = [] }: { sheinRequests?: SheinRe
         </section>
 
         {/* ── Les articles ── */}
-        <section className="mt-5 rounded-[--radius-lg] border border-line bg-white p-5">
+        <section className="mt-5 rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.12)]">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-[18px]">Articles</h3>
             <Button

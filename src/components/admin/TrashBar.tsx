@@ -47,8 +47,10 @@ export function TrashBar({
           type="button"
           onClick={() => onChangerVue(false)}
           className={cn(
-            'press rounded-full px-4 py-2 text-[13px]',
-            vueCorbeille ? 'bg-cream text-graphite' : 'bg-ink text-ivory',
+            'press cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors',
+            vueCorbeille
+              ? 'border border-[#F4C7D3] bg-white text-[#541225] hover:bg-[#FCE8EE]'
+              : 'bg-[#581127] text-white shadow-xs',
           )}
         >
           En cours
@@ -57,8 +59,10 @@ export function TrashBar({
           type="button"
           onClick={() => onChangerVue(true)}
           className={cn(
-            'press inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px]',
-            vueCorbeille ? 'bg-ink text-ivory' : 'bg-cream text-graphite',
+            'press inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium transition-colors',
+            vueCorbeille
+              ? 'bg-[#581127] text-white shadow-xs'
+              : 'border border-[#F4C7D3] bg-white text-[#541225] hover:bg-[#FCE8EE]',
           )}
         >
           <Trash2 className="size-3.5" />
@@ -68,16 +72,16 @@ export function TrashBar({
       </div>
 
       {n > 0 && (
-        <div className="animate-fade mt-3 rounded-[--radius-md] border border-line bg-white p-3.5">
+        <div className="animate-fade mt-3 rounded-[18px] border border-[#E296A9] bg-[#FFF8FA] p-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[13.5px]">
-              <strong className="font-medium">{n}</strong> {nom}
+            <p className="text-[13.5px] text-[#3D1220]">
+              <strong className="font-semibold">{n}</strong> {nom}
               {n > 1 ? 's' : ''} sélectionnée{n > 1 ? 's' : ''}
             </p>
             <button
               type="button"
               onClick={onEffacerSelection}
-              className="press inline-flex items-center gap-1.5 text-[12.5px] text-stone"
+              className="press inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-[#7E1E3C]"
             >
               <X className="size-3.5" /> Annuler
             </button>
@@ -125,7 +129,7 @@ export function TrashBar({
         <button
           type="button"
           onClick={onToutSelectionner}
-          className="press mt-3 text-[12.5px] text-stone underline underline-offset-2"
+          className="press mt-3 cursor-pointer text-[12.5px] font-medium text-[#7E1E3C] underline underline-offset-2"
         >
           Tout sélectionner ({total})
         </button>

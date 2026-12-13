@@ -41,11 +41,11 @@ export function Hero() {
               src={fond}
               alt=""
               aria-hidden
-              className="animate-fade absolute inset-0 -z-10 size-full object-cover object-center brightness-[0.88] contrast-[1.02]"
+              className="animate-fade absolute inset-0 -z-10 size-full object-cover object-center brightness-[0.58] contrast-[1.04]"
             />
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(61,18,32,0.34)_0%,rgba(61,18,32,0.22)_100%)]"
+              className="absolute inset-0 -z-10 bg-[linear-gradient(105deg,rgba(24,5,12,0.72)_0%,rgba(24,5,12,0.48)_55%,rgba(24,5,12,0.26)_100%)]"
             />
           </>
         ) : (
@@ -66,19 +66,13 @@ export function Hero() {
           <p
             className={
               fond
-                ? 'rounded-full border border-[#F4C7D3]/80 bg-[#FFF8FA]/90 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#581127] backdrop-blur-xs'
+                ? 'text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#FCE8EE] drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]'
                 : 'text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#7E1E3C]'
             }
           >
             Saint-Louis · Dakar · Thiès · Louga
           </p>
-          <div
-            className={
-              fond
-                ? 'flex items-center gap-2 rounded-full border border-[#F4C7D3]/80 bg-[#FFF8FA]/90 px-2.5 py-1 backdrop-blur-xs'
-                : 'flex items-center gap-2'
-            }
-          >
+          <div className="flex items-center gap-2">
             <img
               src={logo}
               alt=""
@@ -87,7 +81,7 @@ export function Hero() {
             <span
               className={
                 fond
-                  ? 'font-serif text-[11px] font-semibold uppercase tracking-[0.22em] text-[#581127]'
+                  ? 'font-serif text-[11px] font-semibold uppercase tracking-[0.22em] text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]'
                   : 'font-serif text-[11px] font-semibold uppercase tracking-[0.22em] text-white sm:text-[#FCE8EE]'
               }
             >
@@ -98,25 +92,39 @@ export function Hero() {
 
         {/* Disposition horizontale compacte */}
         <div className="relative z-10 mt-4 grid grid-cols-1 items-center gap-5 lg:mt-5 lg:grid-cols-12 lg:gap-7">
-          <div
-            className={
-              fond
-                ? 'rounded-[22px] border border-[#F4C7D3]/85 bg-[#FFF8FA]/92 p-4 shadow-[0_18px_40px_-14px_rgba(45,13,24,0.34)] backdrop-blur-md sm:p-6 lg:col-span-7'
-                : 'lg:col-span-7'
-            }
-          >
-            <h1 className="max-w-2xl text-balance font-serif text-[27px] font-medium leading-[1.1] tracking-tight text-[#3D1220] sm:text-[38px] lg:text-[42px]">
+          <div className="lg:col-span-7">
+            <h1
+              className={
+                fond
+                  ? 'max-w-2xl text-balance font-serif text-[27px] font-bold leading-[1.1] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] sm:text-[38px] lg:text-[42px]'
+                  : 'max-w-2xl text-balance font-serif text-[27px] font-bold leading-[1.1] tracking-tight text-[#3D1220] sm:text-[38px] lg:text-[42px]'
+              }
+            >
               Commandez sans frontières.{' '}
-              <span className="text-[#7E1E3C]">Nous gérons tout jusqu’à chez vous.</span>
+              <span className={fond ? 'text-[#FCE8EE]' : 'text-[#7E1E3C]'}>
+                Nous gérons tout jusqu’à chez vous.
+              </span>
             </h1>
 
-            <p className="mt-3 max-w-xl text-[15px] font-normal leading-relaxed text-[#2D0D18] sm:text-[16.5px]">
+            <p
+              className={
+                fond
+                  ? 'mt-3 max-w-xl text-[15px] font-normal leading-relaxed text-[#FFF8FA] drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)] sm:text-[16.5px]'
+                  : 'mt-3 max-w-xl text-[15px] font-normal leading-relaxed text-[#2D0D18] sm:text-[16.5px]'
+              }
+            >
               Choisissez vos coups de cœur sur {SERVICES_OU} et transmettez-nous votre panier en deux
               minutes : zéro carte internationale, zéro transitaire, tarifs transparents en FCFA et
               suivi garanti.
             </p>
 
-            <p className="mt-2 max-w-xl text-[13.5px] font-medium text-[#581127] sm:text-[14px]">
+            <p
+              className={
+                fond
+                  ? 'mt-2 max-w-xl text-[13.5px] font-medium text-[#FCE8EE]/95 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] sm:text-[14px]'
+                  : 'mt-2 max-w-xl text-[13.5px] font-medium text-[#581127] sm:text-[14px]'
+              }
+            >
               Retrouvez également en toute discrétion notre sélection de voiles choisis au catalogue.
             </p>
 
@@ -144,7 +152,11 @@ export function Hero() {
                   href={contactHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1.5 text-[12px] font-semibold text-[#581127] underline underline-offset-4 transition-colors hover:bg-white"
+                  className={
+                    fond
+                      ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[12px] font-semibold text-[#FCE8EE] underline underline-offset-4 drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)] transition-colors hover:text-white'
+                      : 'inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1.5 text-[12px] font-semibold text-[#581127] underline underline-offset-4 transition-colors hover:bg-white'
+                  }
                 >
                   <MessageCircle className="size-3.5" />
                   <span>

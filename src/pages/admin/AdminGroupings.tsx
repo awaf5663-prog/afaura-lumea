@@ -176,8 +176,13 @@ export function AdminGroupings({
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[24px]">Groupages ({groupings.length})</h2>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="eyebrow">Logistique · Départs groupés</p>
+          <h2 className="mt-0.5 font-serif text-[26px] font-bold text-[#3D1220]">
+            Groupages ({groupings.length})
+          </h2>
+        </div>
         <Button size="sm" onClick={() => setEditing(blank(groupings))}>
           <Plus className="size-4" /> Nouveau
         </Button>
@@ -291,11 +296,11 @@ function GroupingCard({
   const needsDecision = closingPassed && underMinimum && grouping.status === 'open';
 
   return (
-    <li className="rounded-[--radius-lg] border border-line bg-white p-5">
+    <li className="rounded-[22px] border border-[#F4C7D3]/85 bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.12)]">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="font-display text-[20px]">{grouping.reference}</p>
-          <p className="mt-0.5 text-[12.5px] text-stone">
+          <p className="font-serif text-[20px] font-bold text-[#3D1220]">{grouping.reference}</p>
+          <p className="mt-0.5 text-[12.5px] text-[#8a6470]">
             {grouping.destination || 'Destination non précisée'}
             {' · '}
             {grouping.openingDate && grouping.closingDate
@@ -315,7 +320,7 @@ function GroupingCard({
             type="button"
             onClick={onEdit}
             aria-label={`Modifier ${grouping.reference}`}
-            className="press grid size-9 place-items-center rounded-full bg-cream"
+            className="press grid size-9 cursor-pointer place-items-center rounded-full border border-[#F4C7D3]/80 bg-[#FFF8FA] text-[#581127] hover:bg-[#FCE8EE]"
           >
             <Pencil className="size-4" />
           </button>
@@ -323,7 +328,7 @@ function GroupingCard({
             type="button"
             onClick={onDelete}
             aria-label={`Supprimer ${grouping.reference}`}
-            className="press grid size-9 place-items-center rounded-full bg-cream text-[#8a2f2f]"
+            className="press grid size-9 cursor-pointer place-items-center rounded-full border border-[#F4C7D3]/80 bg-[#FFF8FA] text-[#8a2f2f] hover:bg-[#FCE8EE]"
           >
             <Trash2 className="size-4" />
           </button>
@@ -332,26 +337,31 @@ function GroupingCard({
 
       <div className="mt-4">
         <div className="flex items-baseline justify-between text-[13px]">
-          <span className="font-medium">
+          <span className="font-semibold text-[#3D1220]">
             {stats.count} / {grouping.maxOrders} commandes
           </span>
-          <span className="text-stone">
+          <span className="text-[#8a6470] tabular-nums">
             minimum {grouping.minOrders} · {rate} %
           </span>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-sand">
+        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-[#FCE8EE]">
           <div
-            className={cn('h-full rounded-full transition-all duration-500', rate >= 100 ? 'bg-rosedark' : 'bg-mauve')}
+            className={cn(
+              'h-full rounded-full transition-all duration-500',
+              rate >= 100
+                ? 'bg-[#581127]'
+                : 'bg-[linear-gradient(90deg,#7E1E3C,#E296A9)]',
+            )}
             style={{ width: `${rate}%` }}
           />
         </div>
-        <p className="mt-1.5 text-[11.5px] text-stone">
+        <p className="mt-1.5 text-[11.5px] text-[#8a6470]">
           {stats.siteOrders} via le site · {grouping.manualOrderCount} hors site
         </p>
       </div>
 
       {/* Pilotage — jamais affiché aux clientes. */}
-      <div className="mt-5 rounded-[--radius-md] bg-cream/60 p-4">
+      <div className="mt-5 rounded-[18px] border border-[#F4C7D3]/60 bg-[#FFF8FA] p-4">
         <p className="eyebrow">Rentabilité — usage interne</p>
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px] sm:grid-cols-3">
           <Stat label="Frais encaissés" value={formatFcfa(stats.serviceRevenue)} />

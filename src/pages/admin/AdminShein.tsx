@@ -124,9 +124,12 @@ export function AdminShein({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[24px]">
-          {trash.vueCorbeille ? 'Corbeille' : 'Demandes de groupage'} ({visibles.length})
-        </h2>
+        <div>
+          <p className="eyebrow">Services · Groupages</p>
+          <h2 className="mt-0.5 font-serif text-[26px] font-bold text-[#3D1220]">
+            {trash.vueCorbeille ? 'Corbeille' : 'Demandes de groupage'} ({visibles.length})
+          </h2>
+        </div>
         <ExportButton label="Exporter pour Excel" build={() => sheinCsv(affichees)} />
       </div>
 
@@ -179,8 +182,8 @@ export function AdminShein({
           <li
             key={request.id}
             className={cn(
-              'rounded-[--radius-lg] border bg-white p-5',
-              newSince && request.createdAt > newSince ? 'border-mauve' : 'border-line',
+              'rounded-[22px] border bg-white p-5 shadow-[0_14px_34px_-18px_rgba(126,30,60,0.12)] transition-colors',
+              newSince && request.createdAt > newSince ? 'border-[#7E1E3C]' : 'border-[#F4C7D3]/85',
             )}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -188,20 +191,20 @@ export function AdminShein({
                 <input
                   type="checkbox"
                   aria-label={`Sélectionner ${request.requestNumber}`}
-                  className="mt-1.5 size-4 shrink-0 accent-[#8e2961]"
+                  className="mt-1.5 size-4 shrink-0 accent-[#7E1E3C]"
                   checked={trash.selection.includes(request.id)}
                   onChange={() => trash.basculer(request.id)}
                 />
                 <div>
-                <p className="font-display text-[20px]">
+                <p className="font-serif text-[20px] font-bold text-[#3D1220]">
                   {request.requestNumber}
                   {newSince && request.createdAt > newSince && (
-                    <span className="ml-2 align-middle rounded-full bg-mauve px-2 py-0.5 text-[11px] font-medium tracking-wide text-ivory">
+                    <span className="ml-2 align-middle rounded-full bg-[#7E1E3C] px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wide text-white">
                       NOUVEAU
                     </span>
                   )}
                 </p>
-                <p className="mt-0.5 text-[12.5px] text-stone">{formatDateTime(request.createdAt)}</p>
+                <p className="mt-0.5 text-[12.5px] text-[#8a6470]">{formatDateTime(request.createdAt)}</p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -409,7 +412,7 @@ function Workflow({
             type="button"
             disabled={busy || blockedByAmount}
             onClick={() => void patch(request, { status: next })}
-            className="press inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-[12.5px] font-medium text-ivory disabled:cursor-not-allowed disabled:bg-stone"
+            className="button-3d-rose-fonce press inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2.5 text-[12.5px] font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             Passer à « {nextStep?.label} »
             <ArrowRight className="size-3.5" />
@@ -421,9 +424,9 @@ function Workflow({
             href={whatsappLink(request.phone, message)}
             target="_blank"
             rel="noopener noreferrer"
-            className="press inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2.5 text-[12.5px] font-medium text-graphite"
+            className="press inline-flex items-center gap-1.5 rounded-full border border-[#F4C7D3] bg-[#FFF8FA] px-4 py-2.5 text-[12.5px] font-semibold text-[#581127] transition-colors hover:bg-[#FCE8EE]"
           >
-            <MessageCircle className="size-3.5" />
+            <MessageCircle className="size-3.5 text-[#7E1E3C]" />
             Prévenir la cliente
           </a>
         )}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import catalogue3D from '@/src/assets/images/afaura_catalogue_3d_1797194785515.jpg';
+import { Cutout3DImage } from '@/src/components/brand/Cutout3DImage';
 import { cn } from '@/src/lib/cn';
 
 const MESSAGES_CATALOGUE = [
@@ -103,13 +104,11 @@ export function PersonnageCatalogue() {
             {MESSAGES_CATALOGUE[msgIdx]}
           </div>
 
-          {/* Silhouette 3D détourée sans cadre photo rectangulaire */}
-          <div className="relative flex size-[82px] items-center justify-center rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.95)_62%,transparent_100%)] sm:size-[106px] md:size-[122px]">
-            <img
+          {/* Silhouette 3D détourée en transparence réelle, sans fond blanc */}
+          <div className="relative flex size-[84px] items-center justify-center sm:size-[108px] md:size-[124px]">
+            <Cutout3DImage
               src={catalogue3D}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="size-[92%] object-contain mix-blend-multiply drop-shadow-[0_10px_14px_rgba(88,17,39,0.20)]"
+              className="size-full object-contain drop-shadow-[0_10px_14px_rgba(88,17,39,0.22)]"
             />
           </div>
         </div>

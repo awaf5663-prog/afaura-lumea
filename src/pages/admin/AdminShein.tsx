@@ -211,12 +211,14 @@ export function AdminShein({
                 {request.platform && (
                   <Badge tone="accent">{PLATFORM_LABEL[request.platform]}</Badge>
                 )}
-                {(request.platform === 'alibaba' || request.platform === 'mixed') &&
+                {(request.platform === 'alibaba' || request.platform === '1688' || request.platform === 'mixed') &&
                   request.alibabaTransitMode && (
                     <Badge tone="neutral">
                       {request.alibabaTransitMode === 'express_avion'
-                        ? 'Fret Avion'
-                        : 'Fret Maritime'}
+                        ? 'Fret Aérien'
+                        : request.alibabaTransitMode === 'alibaba_express'
+                          ? 'Alibaba Express'
+                          : 'Fret Maritime'}
                     </Badge>
                   )}
                 <Badge tone="neutral">{SHEIN_STATUS_LABEL[request.status]}</Badge>

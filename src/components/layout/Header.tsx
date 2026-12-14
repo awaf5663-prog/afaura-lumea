@@ -32,7 +32,7 @@ function NavLink({ to, label, exact }: { to: string; label: string; exact?: bool
     <Link
       to={to}
       className={cn(
-        'link-underline whitespace-nowrap py-1 text-[13.5px] transition-colors',
+        'link-underline whitespace-nowrap py-1 text-[12px] 2xl:text-[13.5px] transition-colors',
         active ? 'text-ink' : 'text-stone hover:text-ink',
       )}
     >
@@ -91,8 +91,8 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
           C'est donc la marque qui cède, et son sous-titre qui se coupe —
           le mot « AFAURA » reste entier.
         */}
-        <div className="container-page flex h-16 sm:h-20 items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="container-page flex h-16 sm:h-20 items-center justify-between gap-2 2xl:gap-4">
+          <div className="flex min-w-0 xl:shrink-0 items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               className="press -ml-2 grid size-10 place-items-center rounded-full text-[#3D1220] xl:hidden hover:bg-[#FCE8EE]/50"
@@ -103,17 +103,17 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
               <Menu className="size-5" />
             </button>
 
-            <Link to="/" className="relative flex min-w-0 items-center gap-2.5 group select-none" aria-label={`${BRAND.name} — accueil`}>
+            <Link to="/" className="relative flex min-w-0 shrink-0 items-center gap-2 sm:gap-2.5 group select-none" aria-label={`${BRAND.name} — accueil`}>
               <img
                 src={logo}
                 alt=""
                 className="size-8 sm:size-9 shrink-0 object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
               />
               <span className="flex min-w-0 flex-col items-start text-left">
-                <span className="text-xl sm:text-2xl font-serif tracking-[0.16em] text-[#581127] font-bold leading-none">
+                <span className="text-xl sm:text-2xl font-serif tracking-[0.14em] 2xl:tracking-[0.16em] text-[#581127] font-bold leading-none">
                   AFAURA
                 </span>
-                <span className="mt-0.5 max-w-full truncate text-[9px] font-sans font-medium uppercase tracking-[0.25em] text-[#8A6470]">
+                <span className="mt-0.5 max-w-full whitespace-nowrap text-[8.5px] sm:text-[9px] font-sans font-medium uppercase tracking-[0.18em] 2xl:tracking-[0.25em] text-[#8A6470]">
                   Espace Catalogue
                 </span>
               </span>
@@ -146,17 +146,17 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden min-w-0 xl:flex items-center gap-5" aria-label="Navigation principale">
+          <nav className="hidden min-w-0 xl:flex items-center gap-2.5 2xl:gap-4" aria-label="Navigation principale">
             {NAV.map((item) => (
               <NavLink key={item.to} {...item} />
             ))}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 2xl:gap-2">
             {/* Quick Tracking Button */}
             <Link
               to="/suivi"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#FAF3F4] via-[#FFF8F9] to-[#FCE8EE] shadow-xs border border-[#E296A9] hover:border-[#7E1E3C] text-[#581127] text-xs font-bold transition-all"
+              className="hidden sm:flex items-center gap-1.5 whitespace-nowrap px-2.5 2xl:px-3 py-1.5 rounded-full bg-gradient-to-r from-[#FAF3F4] via-[#FFF8F9] to-[#FCE8EE] shadow-xs border border-[#E296A9] hover:border-[#7E1E3C] text-[#581127] text-[11px] 2xl:text-xs font-bold transition-all"
               title="Suivre et consulter mes commandes"
             >
               <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />

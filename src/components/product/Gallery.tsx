@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/src/lib/cn';
 
 /**
@@ -24,14 +24,20 @@ export function Gallery({
   onIndexChange: (index: number) => void;
 }) {
   const list = images.length > 0 ? images : [''];
+  const safeIndex = Math.min(Math.max(0, activeIndex), list.length - 1);
+  const [failed, setFailed] = useState<Record<number, boolean>>({});
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const pending = useRef<number | null>(null);
   const pointerStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
+    setFailed({});
+  }, [images]);
+
+  useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
-    const target = activeIndex * scroller.clientWidth;
+    const target = safeIndex * scroller.clientWidth;
     const distance = Math.abs(scroller.scrollLeft - target);
     if (distance < 8) {
       pending.current = null;
@@ -44,7 +50,7 @@ export function Gallery({
       pending.current = null;
     }, 900);
     return () => window.clearTimeout(timer);
-  }, [activeIndex]);
+  }, [safeIndex]);
 
   const handleScroll = () => {
     const scroller = scrollerRef.current;
@@ -54,7 +60,7 @@ export function Gallery({
       return;
     }
     const index = Math.round(scroller.scrollLeft / scroller.clientWidth);
-    if (index !== activeIndex && index >= 0 && index < list.length) onIndexChange(index);
+    if (index !== safeIndex && index >= 0 && index < list.length) onIndexChange(index);
   };
 
   const single = list.length <= 1;
@@ -77,10 +83,10 @@ export function Gallery({
       const dy = Math.abs(e.clientY - pointerStart.current.y);
       if (dx > 12 || dy > 12) return;
     }
-    goTo(activeIndex + 1);
+    goTo(safeIndex + 1);
   };
 
-  const currentLabel = labels?.[activeIndex];
+  const currentLabel = labels?.[safeIndex];
 
   return (
     <div className="w-full min-w-0">
@@ -110,10 +116,11 @@ export function Gallery({
                   : 'aspect-[4/5] max-h-[66vh] bg-[#FAF3F4] sm:max-h-[min(70vh,580px)]',
               )}
             >
-              {image ? (
+              {image && !failed[index] ? (
                 <img
                   src={image}
                   alt={labels?.[index] ? `${alt} — ${labels[index]}` : alt}
+                  onError={() => setFailed((prev) => ({ ...prev, [index]: true }))}
                   className={cn(
                     'size-full',
                     cadrage === 'carre' ? 'object-contain p-4 mix-blend-multiply' : 'object-cover',
@@ -139,7 +146,7 @@ export function Gallery({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                goTo(activeIndex - 1);
+                goTo(safeIndex - 1);
               }}
               aria-label="Photo précédente"
               className="press absolute left-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-white/60 bg-white/85 text-[#581127] shadow-md backdrop-blur-xs transition-transform hover:scale-105"
@@ -150,7 +157,7 @@ export function Gallery({
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
-                goTo(activeIndex + 1);
+                goTo(safeIndex + 1);
               }}
               aria-label="Photo suivante"
               className="press absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full border border-white/60 bg-white/85 text-[#581127] shadow-md backdrop-blur-xs transition-transform hover:scale-105"
@@ -162,7 +169,7 @@ export function Gallery({
             <div className="pointer-events-none absolute inset-x-3 bottom-3 flex flex-col items-center gap-2">
               {currentLabel && (
                 <div className="max-w-full truncate rounded-full bg-[#3D1220]/80 px-3.5 py-1 text-[12px] font-medium text-white shadow-sm backdrop-blur-xs">
-                  {currentLabel} · {activeIndex + 1} / {list.length}
+                  {currentLabel} · {safeIndex + 1} / {list.length}
                 </div>
               )}
               <div className="flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full bg-[#2D0D18]/50 px-3 py-1.5 backdrop-blur-xs">
@@ -171,7 +178,7 @@ export function Gallery({
                     key={index}
                     className={cn(
                       'block h-1.5 rounded-full transition-all duration-300',
-                      index === activeIndex ? 'w-4 bg-white' : 'w-1.5 bg-white/55',
+                      index === safeIndex ? 'w-4 bg-white' : 'w-1.5 bg-white/55',
                     )}
                   />
                 ))}
@@ -183,7 +190,7 @@ export function Gallery({
 
       {!single && (
         <p className="mt-2 text-center text-[12px] text-[#8A6470]" aria-live="polite">
-          Appuyez sur la photo pour voir la suivante · {activeIndex + 1} / {list.length}
+          Appuyez sur la photo pour voir la suivante · {safeIndex + 1} / {list.length}
         </p>
       )}
     </div>

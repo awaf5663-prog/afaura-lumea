@@ -38,7 +38,7 @@ import { Link, useRouter } from '@/src/lib/router';
 import { useSeo } from '@/src/lib/seo';
 import { findPhotoGroup, photoOfOption, photoOptionsOf } from '@/src/lib/variants';
 import { buildProductMessage } from '@/src/lib/whatsapp';
-import { db } from '@/src/services';
+import { db, isServeurConfigure } from '@/src/services';
 
 function InfoRowAccordion({
   title,
@@ -89,7 +89,9 @@ export function ProductPage({ slug }: { slug: string }) {
   const manqueLesPhotos = Boolean(
     product &&
       product.images.length === 0 &&
-      ((product.thumbnails?.length ?? 0) > 0 || (product.imagesCount ?? 0) > 0),
+      (isServeurConfigure() ||
+        (product.thumbnails?.length ?? 0) > 0 ||
+        (product.imagesCount ?? 0) > 0),
   );
 
   useEffect(() => {
@@ -109,8 +111,18 @@ export function ProductPage({ slug }: { slug: string }) {
     };
   }, [idProduit, manqueLesPhotos]);
 
-  const photos =
-    grandesPhotos ?? (product ? (product.images.length ? product.images : product.thumbnails ?? []) : []);
+  const photos = useMemo(
+    () =>
+      (grandesPhotos ??
+        (product ? (product.images.length ? product.images : product.thumbnails ?? []) : [])
+      ).filter((s) => Boolean(s?.trim())),
+    [grandesPhotos, product],
+  );
+
+  const loadedProduct = useMemo(
+    () => (product ? { ...product, images: photos } : undefined),
+    [product, photos],
+  );
 
   const [options, setOptions] = useState<Record<string, string>>({});
   const [colorWish, setColorWish] = useState('');
@@ -122,7 +134,7 @@ export function ProductPage({ slug }: { slug: string }) {
 
   const colorChart = findColorChart(product?.colorChartId);
   const teintesEnPhoto = colorChart?.swatches.filter((t) => t.photo) ?? [];
-  const photoGroup = product ? findPhotoGroup(product) : undefined;
+  const photoGroup = loadedProduct ? findPhotoGroup(loadedProduct) : undefined;
   const optionAtPhoto = (index: number) =>
     photoGroup ? photoOptionsOf(photoGroup)[index] : undefined;
   const photoAtOption = (option: string) => (photoGroup ? photoOfOption(photoGroup, option) : -1);
@@ -154,11 +166,12 @@ export function ProductPage({ slug }: { slug: string }) {
     if (!photoGroup) return;
     const first = photoGroup.options.find((option) => !isSoldOutOption(photoGroup, option));
     if (first === undefined) return;
-    setPhotoIndex(Math.max(0, photoAtOption(first)));
-    setOptions((current) =>
-      current[photoGroup.name] ? current : { ...current, [photoGroup.name]: first },
-    );
-  }, [product?.id]);
+    setOptions((current) => {
+      if (current[photoGroup.name]) return current;
+      setPhotoIndex(Math.max(0, photoAtOption(first)));
+      return { ...current, [photoGroup.name]: first };
+    });
+  }, [product?.id, photoGroup?.name]);
 
   const handlePhotoIndex = (index: number) => {
     setPhotoIndex(index);
@@ -194,14 +207,16 @@ export function ProductPage({ slug }: { slug: string }) {
   useSeo({
     title: product ? `${product.name} — ${formatFcfa(product.price)}` : 'Article',
     description: product?.description ?? 'Article de la boutique.',
-    image: product?.images[0],
+    image: photos[0] ?? product?.thumbnails?.[0],
     jsonLd: product
       ? {
           '@context': 'https://schema.org',
           '@type': 'Product',
           name: product.name,
           description: product.description,
-          image: product.images.map((i) => (i.startsWith('http') ? i : `${SITE_URL}${i}`)),
+          image: photos.map((i) =>
+            i.startsWith('http') || i.startsWith('data:') ? i : `${SITE_URL}${i}`,
+          ),
           brand: { '@type': 'Brand', name: BRAND.name },
           offers: {
             '@type': 'Offer',
@@ -267,7 +282,7 @@ export function ProductPage({ slug }: { slug: string }) {
     const finalOptions = { ...options };
     if (colorChart && colorCode) finalOptions['Couleur'] = `n° ${colorCode}`;
     if (colorWish.trim()) finalOptions['Coloris souhaité'] = colorWish.trim();
-    add(product, finalOptions, quantity);
+    add(loadedProduct ?? product, finalOptions, quantity);
     notify(`${product.name} ajouté au panier`);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1800);

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { apercusDePhotos } from '@/src/lib/image';
 import { STORAGE_KEYS, readJson, removeKey } from '@/src/lib/storage';
 import { db, modeDonnees, onDataChanged } from '@/src/services';
 import { SEED_PRODUCTS } from '@/src/data/seed';
@@ -23,28 +24,52 @@ import type { Product } from '@/src/types';
  *  la base, jamais de ce que le navigateur affiche.
  */
 
-/**
- * Le cache ne sert qu'au catalogue public : l'administration lit toujours la base.
- *
- * Il porte l'heure de sa dernière lecture, pour savoir s'il est encore frais
- * (voir FRAICHEUR). L'ancien format, un simple tableau, reste accepté : une
- * cliente qui revient avec l'ancien cache ne doit pas retrouver une grille vide.
- */
 interface Cache {
   produits: Product[];
   lu: number;
 }
 
+const SIGNAL_KEY = 'lumea.changed.at';
+
 function lireCache(): Cache | null {
   removeKey('lumea.catalogue.cache.v3');
+  removeKey('lumea.catalogue.cache.v4');
   if (modeDonnees() === 'local') {
     removeKey(STORAGE_KEYS.catalogueEnCache);
     return null;
   }
   const garde = readJson<Cache | Product[] | null>(STORAGE_KEYS.catalogueEnCache, null);
-  if (Array.isArray(garde)) return garde.length > 0 ? { produits: garde, lu: 0 } : null;
-  if (garde && Array.isArray(garde.produits) && garde.produits.length > 0) return garde;
-  return null;
+  const cache = Array.isArray(garde)
+    ? garde.length > 0
+      ? { produits: garde, lu: 0 }
+      : null
+    : garde && Array.isArray(garde.produits) && garde.produits.length > 0
+      ? garde
+      : null;
+  if (!cache) return null;
+
+  try {
+    const changedAt = Number(localStorage.getItem(SIGNAL_KEY) ?? '0');
+    if (changedAt > cache.lu) {
+      removeKey(STORAGE_KEYS.catalogueEnCache);
+      return null;
+    }
+  } catch {
+    /* ignore */
+  }
+
+  const corrompu = cache.produits.some(
+    (p) =>
+      (p.imagesCount ?? 0) > 0 &&
+      (p.images?.length ?? 0) === 0 &&
+      (p.thumbnails?.length ?? 0) === 0,
+  );
+  if (corrompu) {
+    removeKey(STORAGE_KEYS.catalogueEnCache);
+    return null;
+  }
+
+  return cache;
 }
 
 const FRAICHEUR = 5 * 60 * 1000;
@@ -54,20 +79,33 @@ const FRAICHEUR = 5 * 60 * 1000;
  * En mode local, les fiches vivent déjà dans localStorage : dupliquer les photos
  * épuiserait le quota du navigateur et ferait perdre les images.
  */
-function garderEnCache(produits: Product[]): void {
+async function garderEnCache(produits: Product[]): Promise<void> {
   if (modeDonnees() === 'local') {
     removeKey(STORAGE_KEYS.catalogueEnCache);
     return;
   }
-  const alleges = produits.map((p) => {
-    const thumb = (p.thumbnails ?? []).find((s) => Boolean(s?.trim()));
-    const img = (p.images ?? []).find((s) => Boolean(s?.trim()));
-    return {
-      ...p,
-      thumbnails: thumb ? [thumb] : [],
-      images: !thumb && img && !img.startsWith('data:') ? [img] : [],
-    };
-  });
+  const alleges = await Promise.all(
+    produits.map(async (p) => {
+      const thumb = (p.thumbnails ?? []).find((s) => Boolean(s?.trim()));
+      const imgs = (p.images ?? []).filter((s) => Boolean(s?.trim()));
+      let cover = thumb;
+      if (!cover && imgs[0]) {
+        if (imgs[0].startsWith('data:')) {
+          const [compact] = await apercusDePhotos([imgs[0]], 320, 0.55);
+          cover = compact;
+        } else {
+          cover = imgs[0];
+        }
+      }
+      const urlsDistante = imgs.filter((s) => !s.startsWith('data:'));
+      return {
+        ...p,
+        thumbnails: cover ? [cover] : [],
+        images: urlsDistante,
+        imagesCount: p.imagesCount ?? imgs.length,
+      };
+    }),
+  );
   try {
     localStorage.setItem(
       STORAGE_KEYS.catalogueEnCache,
@@ -96,55 +134,20 @@ export function useProducts(includeDrafts = false) {
   const [error, setError] = useState<string | null>(null);
   /** Le catalogue affiché vient du site lui-même, la base n'ayant pas répondu. */
   const [deSecours, setDeSecours] = useState(false);
-  /*
-   * Y a-t-il déjà quelque chose à l'écran ? `products` lu dans le `catch`
-   * serait celui de la fermeture, figé au premier rendu — une référence,
-   * elle, dit la vérité au moment où la lecture échoue.
-   */
   const aDesProduits = useRef(cache !== null);
 
-  /**
-   * `silent` : relecture déclenchée par un changement enregistré ailleurs, ou
-   * vérification d'un catalogue déjà affiché depuis le cache. On ne repasse
-   * pas en « chargement », sinon le catalogue clignoterait en squelettes.
-   */
   const load = useCallback(
     async (silent = false) => {
       if (!silent) setLoading(true);
       setError(null);
       try {
-        /*
-         * Jamais les grandes photos dans une liste — ni pour la boutique,
-         * ni pour l'administration. Elles ne sont demandées que pour la
-         * fiche qu'on ouvre (voir getProductImages).
-         */
         const all = await db.listProducts();
         const visibles = all.filter((p) => p.status !== 'draft');
         setProducts(includeDrafts ? all : visibles);
         aDesProduits.current = (includeDrafts ? all : visibles).length > 0;
         setDeSecours(false);
-        // Seul le catalogue public est gardé : les brouillons n'ont rien à
-        // faire dans le navigateur d'une cliente.
-        if (!includeDrafts) garderEnCache(visibles);
+        if (!includeDrafts) void garderEnCache(visibles);
       } catch (e) {
-        /*
-         * ─────────────────────────────────────────────────────────────
-         *  LA BOUTIQUE NE RESTE JAMAIS VIDE
-         * ─────────────────────────────────────────────────────────────
-         *  Base injoignable et rien en cache : la cliente tombait sur une
-         *  page vide. Une boutique vide, c'est une boutique fermée — et le
-         *  jour où la base ne répond pas est justement celui où il faut
-         *  pouvoir montrer ce qu'on vend.
-         *
-         *  Le site embarque son propre catalogue : ce sont les fiches et les
-         *  photos livrées avec lui, celles-là mêmes qui ont servi à remplir
-         *  la base. On les affiche, en le disant, et la commande passe par
-         *  WhatsApp — où le prix et la disponibilité sont de toute façon
-         *  confirmés avant tout paiement.
-         *
-         *  Jamais dans l'administration : elle doit voir la panne, pas un
-         *  catalogue de secours qu'elle ne pourrait pas modifier.
-         */
         const message = e instanceof Error ? e.message : 'Chargement impossible.';
         if (!includeDrafts && !aDesProduits.current) {
           const secours = SEED_PRODUCTS.filter((p) => p.status !== 'draft');
@@ -156,13 +159,6 @@ export function useProducts(includeDrafts = false) {
             return;
           }
         }
-        /*
-         * Un message d'erreur ne remplace JAMAIS un catalogue déjà à
-         * l'écran — qu'il vienne du cache ou du site lui-même. Sans cette
-         * condition, une seconde tentative (le bouton « Réessayer », ou
-         * simplement le double montage de React) effaçait la boutique de
-         * secours qu'on venait d'afficher.
-         */
         if (!silent && !aDesProduits.current) setError(message);
       } finally {
         setLoading(false);
@@ -172,13 +168,10 @@ export function useProducts(includeDrafts = false) {
   );
 
   useEffect(() => {
-    // Un catalogue lu il y a moins de cinq minutes est déjà à l'écran et n'a
-    // pas à être redemandé : c'est autant de trafic que la base n'aura pas à
-    // servir. Au-delà, il se vérifie en silence, sans écran d'attente.
-    if (frais) return;
+    // Sur Cloudflare, on revalide en silence même si un cache existe afin que
+    // tout ajout ou modification dans l'admin apparaisse immédiatement.
+    if (frais && modeDonnees() !== 'cloudflare') return;
     void load(cache !== null);
-    // `cache` et `frais` sont lus une seule fois, au montage : les relire ici
-    // relancerait la vérification à chaque rendu.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 

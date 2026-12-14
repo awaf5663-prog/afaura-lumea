@@ -26,7 +26,7 @@ import { apercusDePhotos, compressImage, rognerCapture } from '@/src/lib/image';
 import { uid } from '@/src/lib/orderNumber';
 import { findPhotoGroup, photoOptionsOf } from '@/src/lib/variants';
 import { ecrireVariantes, lireVariantes } from '@/src/lib/variantText';
-import { db } from '@/src/services';
+import { db, modeDonnees } from '@/src/services';
 import type { Product, ProductStatus } from '@/src/types';
 
 const MESURES_ABAYA = ['Épaules', 'Poitrine', 'Longueur', 'Longueur de manche'];
@@ -108,7 +108,10 @@ export function AdminProducts({
     setPhotoUrlInput('');
     setNewColorName('');
     setShowAdvanced(false);
-    const neuf = product.images.length === 0 && (product.thumbnails ?? []).length === 0;
+    const neuf =
+      product.images.length === 0 &&
+      (product.thumbnails ?? []).length === 0 &&
+      (product.imagesCount ?? 0) === 0;
     if (neuf) {
       setEditing({ ...product });
       setVariantText(ecrireVariantes(product.variants, product.optionPrices));
@@ -378,9 +381,12 @@ export function AdminProducts({
     });
   }, [products, recherche, categoryFilter, filtre]);
 
-  const sansApercu = products.filter(
-    (p) => (p.imagesCount ?? p.images.length) > 0 && (p.thumbnails ?? []).length === 0,
-  );
+  const sansApercu =
+    modeDonnees() === 'cloudflare'
+      ? []
+      : products.filter(
+          (p) => (p.imagesCount ?? p.images.length) > 0 && (p.thumbnails ?? []).length === 0,
+        );
   const [rattrapage, setRattrapage] = useState<{ fait: number; total: number } | null>(null);
   const genererLesApercus = async () => {
     if (sansApercu.length === 0) return;
@@ -534,7 +540,9 @@ export function AdminProducts({
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {visibles.map((product) => {
-            const thumb = product.thumbnails?.[0] ?? product.images[0];
+            const thumb =
+              product.thumbnails?.find((s) => Boolean(s?.trim())) ??
+              product.images.find((s) => Boolean(s?.trim()));
             const photoCount = product.imagesCount ?? product.images.length;
             const hasWholesale = Boolean(product.priceDizaine || product.wholesaleLot?.price);
             const topBadge = product.isNew
@@ -700,7 +708,10 @@ export function AdminProducts({
                       accept="image/*"
                       multiple
                       className="sr-only"
-                      onChange={(e) => void addImages(e.target.files)}
+                      onChange={(e) => {
+                        void addImages(e.target.files);
+                        e.target.value = '';
+                      }}
                     />
                   </label>
                 </div>
@@ -756,7 +767,10 @@ export function AdminProducts({
                       accept="image/*"
                       multiple
                       className="sr-only"
-                      onChange={(e) => void addImages(e.target.files)}
+                      onChange={(e) => {
+                        void addImages(e.target.files);
+                        e.target.value = '';
+                      }}
                     />
                   </label>
                 </div>

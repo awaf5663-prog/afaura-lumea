@@ -14,7 +14,9 @@ export function HomePage() {
   useSeo({
     title: `${BRAND.name} — Commandes groupées ${SERVICES_ET} & voiles choisis`,
     description: `Commandez sur ${SERVICES_ET} sans carte ni transitaire avec Espace AFAURA au Sénégal, et découvrez notre sélection discrète de voiles.`,
-    image: products[0]?.images[0],
+    image:
+      products[0]?.images.find((s) => Boolean(s?.trim())) ??
+      products[0]?.thumbnails?.find((s) => Boolean(s?.trim())),
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'Store',

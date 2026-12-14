@@ -1,4 +1,5 @@
 import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { QuantityStepper } from '@/src/components/ui/QuantityStepper';
 import { VariantPicker } from '@/src/components/product/VariantPicker';
 import { formatFcfa } from '@/src/lib/format';
@@ -19,6 +20,12 @@ export function CartLine({ item, product, onQuantity, onRemove, onOptions, compa
   const cond = item.options['Conditionnement'] ?? '';
   const lotMatch = /^Lot de (\d+) pièces/.exec(cond);
   const minQty = lotMatch ? Math.max(1, Number(lotMatch[1])) : 1;
+  const cover =
+    item.image?.trim() ||
+    product?.thumbnails?.find((s) => Boolean(s?.trim())) ||
+    product?.images?.find((s) => Boolean(s?.trim())) ||
+    '';
+  const [failed, setFailed] = useState(false);
 
   return (
     <div className="flex gap-3.5 py-4 sm:py-5">
@@ -26,9 +33,20 @@ export function CartLine({ item, product, onQuantity, onRemove, onOptions, compa
         to={`/produit/${item.slug}`}
         className="size-[84px] sm:size-[92px] shrink-0 overflow-hidden rounded-2xl border border-[#F4C7D3]/50 bg-[#FAF3F4]"
       >
-        {item.image ? (
-          <img src={item.image} alt={item.name} className="size-full object-cover" loading="lazy" />
-        ) : null}
+        {cover && !failed ? (
+          <img
+            src={cover}
+            alt={item.name}
+            referrerPolicy="no-referrer"
+            onError={() => setFailed(true)}
+            className="size-full object-cover"
+            loading="lazy"
+          />
+        ) : (
+          <div className="grid size-full place-items-center px-2 text-center text-[10px] font-medium text-[#581127]">
+            {item.name}
+          </div>
+        )}
       </Link>
 
       <div className="min-w-0 flex-1">

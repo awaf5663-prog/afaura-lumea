@@ -1,4 +1,5 @@
 import { ArrowRight, MessageCircle, Package } from 'lucide-react';
+import { useState } from 'react';
 import symbole from '@/src/assets/brand/logo-afaura.webp';
 import heroImage from '@/src/assets/products/dentelle-noir-blanc.webp';
 import secondHeroImage from '@/src/assets/products/abaya-leopard-fauve.webp';
@@ -172,13 +173,25 @@ export function Hero() {
           {/* Vitrine photo au format rectangle horizontal réduit */}
           <div className="grid grid-cols-2 gap-3 lg:col-span-5">
             <VitrineCarteHorizontale
-              image={apercuDe(productA?.thumbnails?.[0] ?? productA?.images[0]) || heroImage}
+              image={
+                apercuDe(
+                  productA?.thumbnails?.find((s) => Boolean(s?.trim())) ??
+                    productA?.images.find((s) => Boolean(s?.trim())),
+                ) || heroImage
+              }
+              fallback={heroImage}
               nom={productA?.name || 'Voiles d’Exception'}
               prix={productA ? formatFcfa(productA.price) : 'Catalogue'}
               onClick={() => (productA ? navigate(`/produit/${productA.slug}`) : navigate('/boutique'))}
             />
             <VitrineCarteHorizontale
-              image={apercuDe(productB?.thumbnails?.[0] ?? productB?.images[0]) || secondHeroImage}
+              image={
+                apercuDe(
+                  productB?.thumbnails?.find((s) => Boolean(s?.trim())) ??
+                    productB?.images.find((s) => Boolean(s?.trim())),
+                ) || secondHeroImage
+              }
+              fallback={secondHeroImage}
               nom={productB?.name || 'Collection Soie'}
               prix={productB ? formatFcfa(productB.price) : 'Catalogue'}
               onClick={() => (productB ? navigate(`/produit/${productB.slug}`) : navigate('/boutique'))}
@@ -192,15 +205,20 @@ export function Hero() {
 
 function VitrineCarteHorizontale({
   image,
+  fallback,
   nom,
   prix,
   onClick,
 }: {
   image: string;
+  fallback: string;
   nom: string;
   prix: string;
   onClick: () => void;
 }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const src = failedSrc === image ? fallback : image;
+
   return (
     <button
       type="button"
@@ -209,8 +227,12 @@ function VitrineCarteHorizontale({
       className="group relative aspect-[16/10] w-full cursor-pointer select-none overflow-hidden rounded-[16px] border border-white/40 bg-white text-left shadow-[0_14px_28px_-12px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:-translate-y-0.5 sm:rounded-[20px] motion-reduce:transform-none"
     >
       <img
-        src={image}
+        src={src}
         alt={nom}
+        referrerPolicy="no-referrer"
+        onError={() => {
+          if (src !== fallback) setFailedSrc(image);
+        }}
         className="size-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
       />
       <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/20 to-transparent p-2.5 sm:p-3">

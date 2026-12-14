@@ -177,9 +177,14 @@ export async function createSheinRequest(
   const numero = await prochainNumero(env.DB, 'shein', 'SHEIN');
   const quand = maintenant();
   const plateformeRaw = texte(corps.platform, 20);
-  const plateforme = ['shein', 'alibaba', 'temu', 'mixed'].includes(plateformeRaw) ? plateformeRaw : 'shein';
+  const plateforme = ['shein', 'alibaba', 'temu', '1688', 'mixed'].includes(plateformeRaw) ? plateformeRaw : 'shein';
   const transitRaw = texte(corps.alibaba_transit_mode, 30);
-  const transit = transitRaw === 'express_avion' || transitRaw === 'fret_maritime' ? transitRaw : null;
+  const transit =
+    transitRaw === 'express_avion' ||
+    transitRaw === 'alibaba_express' ||
+    transitRaw === 'fret_maritime'
+      ? transitRaw
+      : null;
   const montantDevise =
     typeof corps.currency_amount === 'number' && Number.isFinite(corps.currency_amount)
       ? corps.currency_amount

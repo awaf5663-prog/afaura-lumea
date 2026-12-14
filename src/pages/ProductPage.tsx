@@ -86,7 +86,11 @@ export function ProductPage({ slug }: { slug: string }) {
 
   const [grandesPhotos, setGrandesPhotos] = useState<string[] | null>(null);
   const idProduit = product?.id;
-  const manqueLesPhotos = Boolean(product && product.images.length === 0 && product.thumbnails?.length);
+  const manqueLesPhotos = Boolean(
+    product &&
+      product.images.length === 0 &&
+      ((product.thumbnails?.length ?? 0) > 0 || (product.imagesCount ?? 0) > 0),
+  );
 
   useEffect(() => {
     if (!idProduit || !manqueLesPhotos) return;

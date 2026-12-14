@@ -809,8 +809,12 @@ export const supabaseAdapter: DataSource = {
     // Une ligne porte soit `thumbnail` (le premier aperçu, mise à jour 30),
     // soit `thumbnails` (la liste complète, mise à jour 29).
     const apercus = (r: Row): string[] => {
-      if (typeof r.thumbnail === 'string') return [r.thumbnail];
-      return Array.isArray(r.thumbnails) ? (r.thumbnails as string[]) : [];
+      if (typeof r.thumbnail === 'string' && r.thumbnail.trim()) return [r.thumbnail];
+      return Array.isArray(r.thumbnails)
+        ? (r.thumbnails as unknown[]).filter(
+            (s): s is string => typeof s === 'string' && Boolean(s.trim()),
+          )
+        : [];
     };
     for (const r of rows) r.thumbnails = apercus(r);
 

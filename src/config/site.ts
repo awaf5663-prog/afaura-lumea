@@ -163,6 +163,14 @@ export const BRAND = {
   currency: "FCFA",
 } as const;
 
+export const CREATOR = {
+  name: "Missy Shine",
+  instagramHandle: "mrs.shiinee_",
+  instagramUrl:
+    "https://www.instagram.com/mrs.shiinee_?cnvx=MWI5bnAyM3NrMzBjOQ%3D%3D&utm_source=qr",
+  phone: "221765614578",
+} as const;
+
 /** Frais de service SHEIN. `null` = calculé au cas par cas et confirmé avant paiement. */
 export const SHEIN_SERVICE_FEE: number | null = null;
 

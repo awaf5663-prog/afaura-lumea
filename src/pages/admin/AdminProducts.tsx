@@ -275,11 +275,13 @@ export function AdminProducts({
 
     setSaving(true);
     try {
-      const thumbnails = await apercusDePhotos(editing.images);
+      const cleanImages = editing.images.filter((s) => Boolean(s?.trim()));
+      const thumbnails = (await apercusDePhotos(cleanImages)).filter((s) => Boolean(s?.trim()));
       await db.saveProduct({
         ...editing,
         name: editing.name.trim(),
         slug: editing.slug.trim() || slugify(editing.name),
+        images: cleanImages,
         variants,
         optionPrices,
         thumbnails,
@@ -309,7 +311,7 @@ export function AdminProducts({
     if (!files || !files.length || !editing) return;
     try {
       const compressed = await Promise.all(
-        Array.from(files).map((file) => compressImage(file, 1200, 0.78)),
+        Array.from(files).map((file) => compressImage(file, 900, 0.72)),
       );
       setEditing({ ...editing, images: [...editing.images, ...compressed] });
     } catch {
@@ -556,6 +558,7 @@ export function AdminProducts({
                         src={thumb}
                         alt={product.name}
                         loading="lazy"
+                        referrerPolicy="no-referrer"
                         className="size-full object-cover"
                       />
                     ) : (

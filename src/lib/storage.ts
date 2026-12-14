@@ -63,5 +63,5 @@ export const STORAGE_KEYS = {
    * repartir TOUS les navigateurs sur une lecture propre, dès la page
    * suivante, sans que personne ait à vider quoi que ce soit.
    */
-  catalogueEnCache: 'lumea.catalogue.cache.v3',
+  catalogueEnCache: 'lumea.catalogue.cache.v4',
 } as const;

@@ -20,7 +20,7 @@ import symbole from '@/src/assets/brand/logo-afaura.webp';
 import { HowItWorks } from '@/src/components/home/HowItWorks';
 import { MoyenPaiementIcone } from '@/src/components/order/MoyenPaiementIcone';
 import { FAQ_PAR_DEFAUT } from '@/src/config/faq';
-import { BRAND, INSTAGRAM_HANDLE, SERVICES_ET } from '@/src/config/site';
+import { BRAND, CREATOR, INSTAGRAM_HANDLE, SERVICES_ET } from '@/src/config/site';
 import { useSettings, useWhatsapp } from '@/src/hooks/useSettings';
 import { IMAGE_HISTOIRE, IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import { useToast } from '@/src/hooks/useToast';
@@ -295,34 +295,33 @@ export function FaqPage() {
             {/* Signature création du site (Missy Shine) */}
             <div className="mt-5 rounded-2xl border border-[#F4C7D3]/80 bg-[linear-gradient(135deg,#FFF8FA_0%,#FCE8EE_100%)] px-4 py-3.5">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7E1E3C]">
-                Création du site · Missy Shine
+                Création du site · {CREATOR.name}
               </p>
               <p className="mt-1 text-[12.5px] leading-relaxed text-[#541225]">
-                Ce site a été conçu sur mesure par <strong className="font-semibold text-[#3D1220]">Missy Shine</strong>.
+                Ce site a été conçu sur mesure par <strong className="font-semibold text-[#3D1220]">{CREATOR.name}</strong>.
                 Vous souhaitez un site web sur mesure pour votre boutique ou votre projet&nbsp;? Contactez-moi :
               </p>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                {numeroAffiche && (
-                  <a
-                    href={whatsapp.url(
-                      'Bonjour Missy Shine, j’ai vu votre site Afaura Luméa et j’aimerais créer un site similaire.',
-                    ) || `tel:+${whatsapp.number}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="press inline-flex items-center gap-1.5 rounded-full border border-[#F4C7D3] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#3D1220] transition-colors hover:border-[#7E1E3C]"
-                  >
-                    <Phone className="size-3.5 text-[#7E1E3C]" />
-                    <span>{numeroAffiche}</span>
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => copier('Missy Shine', 'Compte Instagram « Missy Shine »')}
-                  className="press inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#F4C7D3] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#581127] transition-colors hover:border-[#7E1E3C]"
+                <a
+                  href={`https://wa.me/${CREATOR.phone}?text=${encodeURIComponent(
+                    'Bonjour Missy Shine, j’ai vu votre site Afaura Luméa et j’aimerais créer un site similaire.',
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="press inline-flex items-center gap-1.5 rounded-full border border-[#F4C7D3] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#3D1220] transition-colors hover:border-[#7E1E3C]"
+                >
+                  <Phone className="size-3.5 text-[#7E1E3C]" />
+                  <span>{prettyPhone(CREATOR.phone)}</span>
+                </a>
+                <a
+                  href={CREATOR.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="press inline-flex items-center gap-1.5 rounded-full border border-[#F4C7D3] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#581127] transition-colors hover:border-[#7E1E3C]"
                 >
                   <Instagram className="size-3.5 text-[#7E1E3C]" />
-                  <span>Instagram : Missy Shine</span>
-                </button>
+                  <span>@{CREATOR.instagramHandle}</span>
+                </a>
               </div>
             </div>
           </div>

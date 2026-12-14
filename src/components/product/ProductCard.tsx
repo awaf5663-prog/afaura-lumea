@@ -1,4 +1,5 @@
 import { Heart, Plus, SlidersHorizontal } from 'lucide-react';
+import { useState } from 'react';
 import { NoeudFleur } from '@/src/components/brand/NoeudFleur';
 import { apercuDe } from '@/src/lib/apercu';
 import { cn } from '@/src/lib/cn';
@@ -25,7 +26,13 @@ export function ProductCard({ product, priority }: { product: Product; priority?
   const needsChoice = product.variants.length > 0;
   const choiceCount = product.variants[0]?.options.length ?? 0;
   const carre = cadragePhoto(product) === 'carre';
-  const vignette = apercuDe(product.thumbnails?.[0] ?? product.images[0]);
+  const firstThumb = apercuDe(product.thumbnails?.find((src) => Boolean(src?.trim())));
+  const firstImage = apercuDe(product.images?.find((src) => Boolean(src?.trim())));
+  const [failedThumb, setFailedThumb] = useState<string | null>(null);
+  const [failedMain, setFailedMain] = useState<string | null>(null);
+  const thumbOk = firstThumb && failedThumb !== firstThumb ? firstThumb : undefined;
+  const mainOk = firstImage && failedMain !== firstImage ? firstImage : undefined;
+  const vignette = thumbOk ?? mainOk;
   const aPlusieursPrix = plusieursPrix(product);
   const resume = resumeVignette(product);
   const remise = pourcentageRemise(product);
@@ -66,6 +73,14 @@ export function ProductCard({ product, priority }: { product: Product; priority?
                 alt={product.name}
                 loading={priority ? 'eager' : 'lazy'}
                 decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => {
+                  if (vignette === firstThumb && firstThumb) {
+                    setFailedThumb(firstThumb);
+                  } else if (firstImage) {
+                    setFailedMain(firstImage);
+                  }
+                }}
                 className={cn(
                   'size-full transition-transform duration-500 ease-out group-hover:scale-[1.03]',
                   carre ? 'object-contain p-3 mix-blend-multiply' : 'object-cover',

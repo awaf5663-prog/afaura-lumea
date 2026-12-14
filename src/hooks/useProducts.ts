@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { STORAGE_KEYS, readJson, writeJson } from '@/src/lib/storage';
-import { db, onDataChanged } from '@/src/services';
+import { STORAGE_KEYS, readJson, removeKey } from '@/src/lib/storage';
+import { db, modeDonnees, onDataChanged } from '@/src/services';
 import { SEED_PRODUCTS } from '@/src/data/seed';
 import type { Product } from '@/src/types';
 
@@ -36,83 +36,57 @@ interface Cache {
 }
 
 function lireCache(): Cache | null {
+  removeKey('lumea.catalogue.cache.v3');
+  if (modeDonnees() === 'local') {
+    removeKey(STORAGE_KEYS.catalogueEnCache);
+    return null;
+  }
   const garde = readJson<Cache | Product[] | null>(STORAGE_KEYS.catalogueEnCache, null);
   if (Array.isArray(garde)) return garde.length > 0 ? { produits: garde, lu: 0 } : null;
   if (garde && Array.isArray(garde.produits) && garde.produits.length > 0) return garde;
   return null;
 }
 
-/**
- * ─────────────────────────────────────────────────────────────
- *  À QUELLE FRÉQUENCE RELIRE LE CATALOGUE
- * ─────────────────────────────────────────────────────────────
- *  Le catalogue était relu à CHAQUE ouverture de page. Une cliente qui
- *  regarde six articles le téléchargeait six fois — et les photos voyagent
- *  dedans. C'est ce trafic qui a fini par épuiser le quota mensuel de la
- *  base, et avec lui la boutique entière.
- *
- *  Un catalogue lu il y a moins de cinq minutes est donc réutilisé tel
- *  quel. Passé ce délai, il est revérifié en silence, derrière la grille
- *  déjà affichée.
- *
- *  Ce n'est pas un pari sur les prix : aucun montant affiché ne devient un
- *  montant encaissé. Les totaux d'une commande sont recalculés par la base
- *  à l'enregistrement, à partir des prix qu'elle détient à cet instant.
- *  Et l'administration, elle, ne passe jamais par ce cache.
- */
 const FRAICHEUR = 5 * 60 * 1000;
 
 /**
- * Range le catalogue pour la visite suivante, sans jamais faire échouer la
- * page qui vient de s'afficher.
- *
- * Le navigateur alloue quelques mégaoctets par site, et les photos téléversées
- * depuis l'administration sont enregistrées en clair dans la fiche : un
- * catalogue bien fourni peut dépasser cette réserve. Refusé en bloc, le cache
- * ne servirait alors plus jamais à rien, et personne ne le saurait.
- *
- * On réessaie donc sans ces photos-là. La cliente revoit sa boutique
- * immédiatement, avec le cadre crème à la place de quelques photos, le temps
- * que la base réponde — ce qui vaut mieux qu'une grille vide.
+ * Range un aperçu léger du catalogue pour la visite suivante (mode serveur uniquement).
+ * En mode local, les fiches vivent déjà dans localStorage : dupliquer les photos
+ * épuiserait le quota du navigateur et ferait perdre les images.
  */
 function garderEnCache(produits: Product[]): void {
-  const ecrire = (liste: Product[]) =>
+  if (modeDonnees() === 'local') {
+    removeKey(STORAGE_KEYS.catalogueEnCache);
+    return;
+  }
+  const alleges = produits.map((p) => {
+    const thumb = (p.thumbnails ?? []).find((s) => Boolean(s?.trim()));
+    const img = (p.images ?? []).find((s) => Boolean(s?.trim()));
+    return {
+      ...p,
+      thumbnails: thumb ? [thumb] : [],
+      images: !thumb && img && !img.startsWith('data:') ? [img] : [],
+    };
+  });
+  try {
     localStorage.setItem(
       STORAGE_KEYS.catalogueEnCache,
-      JSON.stringify({ produits: liste, lu: Date.now() } satisfies Cache),
+      JSON.stringify({ produits: alleges, lu: Date.now() } satisfies Cache),
     );
-  try {
-    ecrire(produits);
   } catch {
-    try {
-      ecrire(
-        produits.map((p) => ({
-          ...p,
-          images: p.images.filter((src) => !src.startsWith('data:')),
-        })),
-      );
-    } catch {
-      // Toujours trop gros : tant pis, la visite suivante repassera par la base.
-    }
+    // Stockage plein : mieux vaut ne rien mettre en cache que d'enregistrer des fiches sans photo.
+    removeKey(STORAGE_KEYS.catalogueEnCache);
   }
 }
 
 /*
- * Un enregistrement périme le catalogue gardé, tout de suite.
- *
- * Sans cela, la boutique modifiée depuis l'administration continuerait
- * d'afficher l'ancienne version jusqu'à cinq minutes — y compris à la
- * personne qui vient de la modifier, qui croirait son changement perdu.
- *
- * L'abonnement est pris au chargement du module, donc dans l'onglet de
- * l'administration comme dans celui de la boutique.
+ * Un enregistrement périme immédiatement le cache, sans réécrire un gros JSON.
  */
 onDataChanged(() => {
-  const cache = lireCache();
-  if (cache) writeJson(STORAGE_KEYS.catalogueEnCache, { produits: cache.produits, lu: 0 });
+  removeKey(STORAGE_KEYS.catalogueEnCache);
 });
 
-/** Charge le catalogue depuis la source de données active (local ou Supabase). */
+/** Charge le catalogue depuis la source de données active (local, Supabase ou Cloudflare). */
 export function useProducts(includeDrafts = false) {
   const cache = includeDrafts ? null : lireCache();
   const frais = cache !== null && Date.now() - cache.lu < FRAICHEUR;

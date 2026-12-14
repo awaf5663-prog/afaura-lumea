@@ -120,6 +120,7 @@ export function Gallery({
                   )}
                   loading={index === 0 ? 'eager' : 'lazy'}
                   decoding="async"
+                  referrerPolicy="no-referrer"
                   draggable={false}
                 />
               ) : (

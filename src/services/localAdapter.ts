@@ -18,7 +18,7 @@ import { SEED_IMAGES, SEED_PRODUCTS } from '@/src/data/seed';
 import { computeQuote } from '@/src/lib/pricing';
 import { findPromotion } from '@/src/lib/pricing/promotions';
 import { nextNumber, uid } from '@/src/lib/orderNumber';
-import { STORAGE_KEYS, readJson, writeJson } from '@/src/lib/storage';
+import { STORAGE_KEYS, readJson, removeKey, writeJson } from '@/src/lib/storage';
 import { aggregateVisits, type VisitEntry } from './visitStats';
 import { normalizePhone } from '@/src/lib/format';
 import { remiseDuPack } from '@/src/lib/pricing/packVoiles';
@@ -131,7 +131,16 @@ export const localAdapter: DataSource = {
     const index = products.findIndex((p) => p.id === product.id);
     if (index >= 0) products[index] = aEnregistrer;
     else products.unshift(aEnregistrer);
-    writeJson(STORAGE_KEYS.products, products);
+    // Libérer les éventuels caches redondants avant d'écrire la vraie base locale.
+    removeKey('lumea.catalogue.cache.v3');
+    removeKey(STORAGE_KEYS.catalogueEnCache);
+    try {
+      localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
+    } catch {
+      throw new Error(
+        "Mémoire du navigateur pleine : retirez quelques photos ou réduisez le nombre de photos sur vos fiches avant d'enregistrer.",
+      );
+    }
     return delay(product);
   },
 

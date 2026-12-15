@@ -53,7 +53,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
       : null;
 
   return (
-    <article className="group relative flex flex-col select-none rounded-[22px] bg-gradient-to-b from-[#FFFFFF] via-[#FFF9FA] to-[#FFF2F5] p-2.5 pt-3.5 sm:p-3 sm:pt-4 border border-[#F4C7D3]/75 shadow-[0_10px_24px_-12px_rgba(126,30,60,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E296A9] hover:shadow-[0_16px_32px_-12px_rgba(126,30,60,0.18)]">
+    <article className="group relative flex flex-col select-none rounded-[22px] bg-gradient-to-b from-[#FFFFFF] via-[#FFF9FA] to-[#FFF2F5] p-1 pt-2 sm:p-1.5 sm:pt-2.5 border border-[#F4C7D3]/75 shadow-[0_10px_24px_-12px_rgba(126,30,60,0.12)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#E296A9] hover:shadow-[0_16px_32px_-12px_rgba(126,30,60,0.18)]">
       {/* Nœud & petite fleur rose crème en tête du cadre, comme pincé sur l'arrière-plan */}
       <NoeudFleur className="pointer-events-none absolute -top-3.5 left-1/2 z-10 h-7 w-16 -translate-x-1/2 drop-shadow-[0_3px_5px_rgba(126,30,60,0.16)] transition-transform duration-300 group-hover:scale-105" />
 
@@ -61,10 +61,10 @@ export function ProductCard({ product, priority }: { product: Product; priority?
         <Link to={`/produit/${product.slug}`} className="block">
           <div
             className={cn(
-              'relative overflow-hidden rounded-[16px] border border-[#F4C7D3]/50',
+              'relative overflow-hidden rounded-[18px] border border-[#F4C7D3]/50',
               carre
-                ? 'isolate aspect-square bg-white'
-                : 'aspect-[4/5] bg-[#FFFDFE]',
+                ? 'isolate aspect-[10/11] bg-white'
+                : 'aspect-[3/4] bg-[#FFFDFE]',
             )}
           >
             {vignette ? (
@@ -83,7 +83,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
                 }}
                 className={cn(
                   'size-full transition-transform duration-500 ease-out group-hover:scale-[1.03]',
-                  carre ? 'object-contain p-3 mix-blend-multiply' : 'object-cover',
+                  carre ? 'object-contain p-0.5 mix-blend-multiply' : 'object-cover',
                 )}
               />
             ) : (
@@ -138,7 +138,7 @@ export function ProductCard({ product, priority }: { product: Product; priority?
       </div>
 
       {/* Contenu éditorial épuré */}
-      <div className="mt-3 flex flex-1 flex-col min-w-0 px-0.5 pb-0.5">
+      <div className="mt-2.5 flex flex-1 flex-col min-w-0 px-1.5 pb-1.5 sm:px-2 sm:pb-2">
         <Link to={`/produit/${product.slug}`} className="block">
           <h3 className="line-clamp-2 font-display text-[14.5px] sm:text-[15.5px] font-medium leading-snug text-[#2D0D18] transition-colors group-hover:text-[#7E1E3C]">
             {product.name}

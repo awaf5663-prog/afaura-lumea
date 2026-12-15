@@ -8,6 +8,8 @@ import {
   Package,
   Plane,
   Plus,
+  Ship,
+  ShoppingBag,
   Sparkles,
   Trash2,
   Truck,
@@ -26,7 +28,7 @@ import { ErrorText, FormRow, Input, Label, Select, Textarea } from '@/src/compon
 import { QuantityStepper } from '@/src/components/ui/QuantityStepper';
 import { PLATEFORMES, type TransitOptionId } from '@/src/config/plateformes';
 import { DEFAULT_PRICING } from '@/src/config/pricing';
-import { SERVICES_ET } from '@/src/config/site';
+import { AMAZON_EUR_RATE, SERVICES_ET } from '@/src/config/site';
 import { useGroupings } from '@/src/hooks/useGroupings';
 import { useSettings, useWhatsapp } from '@/src/hooks/useSettings';
 import { IMAGE_SERVICES, useSiteImage } from '@/src/hooks/useSiteImage';
@@ -80,16 +82,36 @@ export function SheinRequestPage() {
   const defaultCurrency = rawPricing.defaultCurrency ?? 'EUR';
 
   const paramPlateforme = search.get('plateforme');
+  const paramMode = search.get('mode');
+  const paramMontant = search.get('montant');
+  const paramDevise = search.get('devise');
+  const paramLivraison = search.get('livraison');
+
   const [platform, setPlatform] = useState<RequestPlatform>(() =>
     paramPlateforme === 'alibaba' ||
     paramPlateforme === 'temu' ||
     paramPlateforme === '1688' ||
+    paramPlateforme === 'amazon' ||
     paramPlateforme === 'mixed'
       ? paramPlateforme
       : 'shein',
   );
-  const [alibabaTransitMode, setAlibabaTransitMode] = useState<TransitOptionId>('express_avion');
-  const [usdAmount, setUsdAmount] = useState('');
+  const [alibabaTransitMode, setAlibabaTransitMode] = useState<TransitOptionId>(() =>
+    paramMode === 'alibaba_express' ||
+    paramMode === 'fret_maritime' ||
+    paramMode === 'temu_express' ||
+    paramMode === 'express_avion'
+      ? paramMode
+      : 'express_avion',
+  );
+  const [usdAmount, setUsdAmount] = useState(() => (paramMontant && Number(paramMontant) > 0 ? paramMontant : ''));
+  const [basketCurrency, setBasketCurrency] = useState<'USD' | 'EUR' | 'XOF'>(() =>
+    paramDevise === 'EUR' || paramDevise === 'XOF' || paramDevise === 'USD'
+      ? paramDevise
+      : paramPlateforme === 'amazon'
+        ? 'EUR'
+        : 'USD',
+  );
   const [city, setCity] = useState('Saint-Louis');
 
   useEffect(() => {
@@ -98,19 +120,46 @@ export function SheinRequestPage() {
       paramPlateforme === 'alibaba' ||
       paramPlateforme === 'temu' ||
       paramPlateforme === '1688' ||
+      paramPlateforme === 'amazon' ||
       paramPlateforme === 'mixed'
     ) {
       setPlatform(paramPlateforme);
     }
-  }, [paramPlateforme]);
+    if (
+      paramMode === 'alibaba_express' ||
+      paramMode === 'fret_maritime' ||
+      paramMode === 'temu_express' ||
+      paramMode === 'express_avion'
+    ) {
+      setAlibabaTransitMode(paramMode);
+    }
+    if (paramMontant && Number(paramMontant) > 0) {
+      setUsdAmount(paramMontant);
+    }
+    if (paramDevise === 'EUR' || paramDevise === 'XOF' || paramDevise === 'USD') {
+      setBasketCurrency(paramDevise);
+    } else if (paramPlateforme === 'amazon') {
+      setBasketCurrency('EUR');
+    }
+  }, [paramPlateforme, paramMode, paramMontant, paramDevise]);
 
   const usdRate =
     rawPricing.conversionRates?.USD || DEFAULT_PRICING.conversionRates.USD || 575;
+  const generalEurRate =
+    rawPricing.conversionRates?.EUR || DEFAULT_PRICING.conversionRates.EUR || 655.957;
+  const appliedBasketRate =
+    basketCurrency === 'XOF'
+      ? 1
+      : basketCurrency === 'EUR'
+        ? platform === 'amazon'
+          ? AMAZON_EUR_RATE
+          : generalEurRate
+        : usdRate;
 
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [note, setNote] = useState('');
-  const [deliveryOptionId, setDeliveryOptionId] = useState('pickup');
+  const [deliveryOptionId, setDeliveryOptionId] = useState(() => paramLivraison || 'pickup');
   const [isStudent, setIsStudent] = useState(false);
   const [promoCode, setPromoCode] = useState('');
   const [items, setItems] = useState<SheinItem[]>([emptyItem(defaultCurrency)]);
@@ -198,17 +247,30 @@ export function SheinRequestPage() {
 
   /* Tarification effective selon la plateforme :
      - SHEIN / Multi : grille par nombre d'articles (1 000 F / 2 000 F / 3 000 F)
-     - Alibaba / 1688 / TEMU : frais de service fixes de 1 000 FCFA (indépendants du poids ou du nombre d'articles) */
+     - Alibaba / 1688 : frais de service fixes de 1 000 FCFA
+     - TEMU / Amazon : frais de validation fixes de 1 500 FCFA (et 1 € = 700 F sur Amazon) */
   const effectivePricing = useMemo<PricingConfig>(() => {
-    const isFixedFeePlatform =
-      platform === 'alibaba' || platform === '1688' || platform === 'temu';
+    const fixedFee =
+      platform === 'temu' || platform === 'amazon'
+        ? 1500
+        : platform === 'alibaba' || platform === '1688'
+          ? 1000
+          : null;
     return {
       ...rawPricing,
+      ...(platform === 'amazon'
+        ? {
+            conversionRates: {
+              ...rawPricing.conversionRates,
+              EUR: AMAZON_EUR_RATE,
+            },
+          }
+        : {}),
       deliveryOptions: effectiveDeliveryOptions,
-      ...(isFixedFeePlatform
+      ...(fixedFee !== null
         ? {
             strategy: 'item_tiers',
-            tiers: [{ id: 'fixed-service', minItems: 1, maxItems: null, fee: 1000 }],
+            tiers: [{ id: 'fixed-service', minItems: 1, maxItems: null, fee: fixedFee }],
           }
         : {}),
     };
@@ -300,28 +362,47 @@ export function SheinRequestPage() {
     try {
       const resolvedTransitMode: TransitOptionId | undefined =
         platform === 'alibaba'
-          ? alibabaTransitMode
-          : platform === '1688'
-            ? 'express_avion'
-            : undefined;
+          ? alibabaTransitMode === 'alibaba_express'
+            ? 'alibaba_express'
+            : 'express_avion'
+          : platform === 'temu'
+            ? alibabaTransitMode === 'fret_maritime' || alibabaTransitMode === 'temu_express'
+              ? alibabaTransitMode
+              : 'express_avion'
+            : platform === '1688'
+              ? 'express_avion'
+              : undefined;
+
+      const parsedGlobalAmount = parseFloat(usdAmount);
+      const hasGlobalAmount = Number.isFinite(parsedGlobalAmount) && parsedGlobalAmount > 0;
+      const globalCurLabel =
+        basketCurrency === 'EUR' ? '€ EUR' : basketCurrency === 'XOF' ? 'FCFA' : '$ USD';
 
       const noteParts = [
         note.trim(),
         platform === 'alibaba'
           ? `Acheminement Alibaba : ${
-              alibabaTransitMode === 'alibaba_express'
+              resolvedTransitMode === 'alibaba_express'
                 ? 'Alibaba Express (13 000 FCFA/kg + 1 000 FCFA frais)'
                 : 'Fret Aérien (8 500 FCFA/kg + 1 000 FCFA frais)'
             }`
           : platform === '1688'
             ? 'Acheminement 1688 : Fret Aérien (8 500 FCFA/kg + 1 000 FCFA frais)'
             : platform === 'temu'
-              ? 'Tarif TEMU : 9 000 FCFA/kg + 1 000 FCFA frais'
-              : '',
-        usdAmount
-          ? `Panier déclaré : ${usdAmount} $ USD (~${Math.round(
-              parseFloat(usdAmount) * usdRate,
-            ).toLocaleString('fr-FR')} FCFA à 1$ = ${usdRate} F)`
+              ? `Acheminement TEMU : ${
+                  resolvedTransitMode === 'temu_express'
+                    ? 'Express (12 500 FCFA/kg + 1 500 FCFA validation)'
+                    : resolvedTransitMode === 'fret_maritime'
+                      ? 'Voie maritime (10 500 FCFA/kg + 1 500 FCFA validation)'
+                      : 'Voie aérienne (10 000 FCFA/kg + 1 500 FCFA validation)'
+                } · Date d’arrivée communiquée après validation`
+              : platform === 'amazon'
+                ? `Amazon : Frais de validation 1 500 FCFA (1 € = ${AMAZON_EUR_RATE} FCFA) · Délai communiqué après validation`
+                : '',
+        hasGlobalAmount
+          ? `Panier déclaré : ${parsedGlobalAmount} ${globalCurLabel} (~${Math.round(
+              parsedGlobalAmount * appliedBasketRate,
+            ).toLocaleString('fr-FR')} FCFA)`
           : '',
       ].filter(Boolean);
 
@@ -335,7 +416,7 @@ export function SheinRequestPage() {
         promoCode,
         platform,
         alibabaTransitMode: resolvedTransitMode,
-        currencyAmount: usdAmount ? parseFloat(usdAmount) : null,
+        currencyAmount: hasGlobalAmount && basketCurrency === 'USD' ? parsedGlobalAmount : null,
         usdRateApplied: usdRate,
         items: items.filter((item) => item.productUrl.trim() || item.reference.trim()),
       });
@@ -447,14 +528,20 @@ export function SheinRequestPage() {
               </Link>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-6">
               {PLATEFORMES.map((p) => {
                 const selected = platform === p.id;
                 return (
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() => setPlatform(p.id)}
+                    onClick={() => {
+                      setPlatform(p.id);
+                      if (p.id === 'amazon') setBasketCurrency('EUR');
+                      if (p.modes && p.modes.length > 0 && !p.modes.some((m) => m.id === alibabaTransitMode)) {
+                        setAlibabaTransitMode(p.modes[0].id);
+                      }
+                    }}
                     aria-pressed={selected}
                     className={cn(
                       'press flex cursor-pointer items-center gap-2.5 rounded-2xl border p-3 text-left transition-all',
@@ -489,7 +576,7 @@ export function SheinRequestPage() {
                 onClick={() => setPlatform('mixed')}
                 aria-pressed={platform === 'mixed'}
                 className={cn(
-                  'press col-span-2 flex cursor-pointer items-center gap-2.5 rounded-2xl border p-3 text-left transition-all sm:col-span-1',
+                  'press flex cursor-pointer items-center gap-2.5 rounded-2xl border p-3 text-left transition-all',
                   platform === 'mixed'
                     ? 'border-[#7E1E3C] bg-[#FAF3F4] shadow-xs ring-2 ring-[#7E1E3C]/20'
                     : 'border-[#F4C7D3]/75 bg-white hover:border-[#E296A9]',
@@ -573,14 +660,83 @@ export function SheinRequestPage() {
             )}
 
             {platform === 'temu' && (
+              <div className="mt-4 rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-4">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#7E1E3C]">
+                  Mode d’acheminement TEMU · Frais de validation : 1 500 FCFA
+                </p>
+                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+                  <button
+                    type="button"
+                    onClick={() => setAlibabaTransitMode('express_avion')}
+                    className={cn(
+                      'press flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition-all',
+                      alibabaTransitMode === 'express_avion'
+                        ? 'border-[#7E1E3C] bg-white shadow-xs ring-2 ring-[#7E1E3C]/15'
+                        : 'border-[#F4C7D3]/70 bg-white/75 hover:bg-white',
+                    )}
+                  >
+                    <Plane className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" />
+                    <div>
+                      <p className="text-[13px] font-bold text-[#2D0D18]">Standard · Voie aérienne</p>
+                      <p className="mt-0.5 text-[12px] font-semibold tabular-nums text-[#581127]">
+                        10 000 F / kg · + 1 500 F
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setAlibabaTransitMode('fret_maritime')}
+                    className={cn(
+                      'press flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition-all',
+                      alibabaTransitMode === 'fret_maritime'
+                        ? 'border-[#7E1E3C] bg-white shadow-xs ring-2 ring-[#7E1E3C]/15'
+                        : 'border-[#F4C7D3]/70 bg-white/75 hover:bg-white',
+                    )}
+                  >
+                    <Ship className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" />
+                    <div>
+                      <p className="text-[13px] font-bold text-[#2D0D18]">Standard · Voie maritime</p>
+                      <p className="mt-0.5 text-[12px] font-semibold tabular-nums text-[#581127]">
+                        10 500 F / kg · + 1 500 F
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setAlibabaTransitMode('temu_express')}
+                    className={cn(
+                      'press flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition-all',
+                      alibabaTransitMode === 'temu_express'
+                        ? 'border-[#7E1E3C] bg-white shadow-xs ring-2 ring-[#7E1E3C]/15'
+                        : 'border-[#F4C7D3]/70 bg-white/75 hover:bg-white',
+                    )}
+                  >
+                    <Zap className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" />
+                    <div>
+                      <p className="text-[13px] font-bold text-[#2D0D18]">TEMU Express</p>
+                      <p className="mt-0.5 text-[12px] font-semibold tabular-nums text-[#581127]">
+                        12 500 F / kg · + 1 500 F
+                      </p>
+                    </div>
+                  </button>
+                </div>
+                <p className="mt-2.5 text-[12px] text-[#6E4956]">
+                  La date d’arrivée de votre colis sera communiquée après validation de votre commande.
+                </p>
+              </div>
+            )}
+
+            {platform === 'amazon' && (
               <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-4 text-[12.5px] text-[#4A2030]">
-                <Package className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" />
+                <ShoppingBag className="mt-0.5 size-4 shrink-0 text-[#7E1E3C]" />
                 <div>
                   <p className="font-bold text-[#2D0D18]">
-                    TEMU — 9 000 FCFA / kg + 1 000 FCFA de frais fixes
+                    Amazon — Frais de validation : 1 500 FCFA · Taux Euro : 1 € = {AMAZON_EUR_RATE} FCFA
                   </p>
                   <p className="mt-0.5 text-[#6E4956]">
-                    Frais de service fixes quel que soit le poids du colis.
+                    Le délai sera communiqué après validation de votre commande. Les frais d’importation et de livraison évoluent selon le montant total du panier et vous sont confirmés sur votre devis avant paiement.
                   </p>
                 </div>
               </div>
@@ -597,7 +753,7 @@ export function SheinRequestPage() {
               </div>
             )}
 
-            {/* Convertisseur rapide USD -> FCFA */}
+            {/* Convertisseur rapide panier -> FCFA */}
             <div className="mt-4 border-t border-[#F4C7D3]/60 pt-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <label
@@ -605,33 +761,51 @@ export function SheinRequestPage() {
                   className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#2D0D18]"
                 >
                   <Calculator className="size-4 text-[#7E1E3C]" />
-                  <span>Montant total du panier affiché en $ USD (facultatif) :</span>
+                  <span>Montant total du panier affiché (facultatif) :</span>
                 </label>
                 <span className="text-[12px] font-semibold tabular-nums text-[#7E1E3C]">
-                  1 $ USD = {usdRate} FCFA
+                  {basketCurrency === 'EUR'
+                    ? `1 € = ${platform === 'amazon' ? AMAZON_EUR_RATE : Math.round(generalEurRate)} FCFA`
+                    : basketCurrency === 'USD'
+                      ? `1 $ USD = ${usdRate} FCFA`
+                      : 'Montant direct en FCFA'}
                 </span>
               </div>
               <div className="mt-2.5 flex flex-wrap items-center gap-3">
-                <div className="relative w-40">
+                <div className="flex items-center gap-2">
                   <input
                     id="usd-total"
                     type="number"
                     min="0"
                     step="any"
-                    placeholder="Ex: 50"
+                    placeholder={basketCurrency === 'XOF' ? 'Ex: 25000' : 'Ex: 50'}
                     value={usdAmount}
                     onChange={(e) => setUsdAmount(e.target.value)}
-                    className="w-full rounded-xl border border-[#F4C7D3] bg-white px-3.5 py-2 pr-14 text-[14px] font-semibold tabular-nums text-[#2D0D18] focus:border-[#7E1E3C] focus:outline-none focus:ring-2 focus:ring-[#7E1E3C]/15"
+                    className="w-36 rounded-xl border border-[#F4C7D3] bg-white px-3.5 py-2 text-[14px] font-semibold tabular-nums text-[#2D0D18] focus:border-[#7E1E3C] focus:outline-none focus:ring-2 focus:ring-[#7E1E3C]/15"
                   />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-medium text-[#8A6470]">
-                    $ USD
-                  </span>
+                  <div className="inline-flex overflow-hidden rounded-xl border border-[#F4C7D3] bg-[#FAF3F4]">
+                    {(['USD', 'EUR', 'XOF'] as const).map((cur) => (
+                      <button
+                        key={cur}
+                        type="button"
+                        onClick={() => setBasketCurrency(cur)}
+                        className={cn(
+                          'cursor-pointer px-2.5 py-2 text-[11.5px] font-bold transition-colors',
+                          basketCurrency === cur
+                            ? 'bg-[#581127] text-white'
+                            : 'text-[#581127] hover:bg-[#FCE8EE]',
+                        )}
+                      >
+                        {cur === 'XOF' ? 'FCFA' : cur === 'EUR' ? '€' : '$'}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 {parseFloat(usdAmount) > 0 && (
                   <p className="text-[13.5px] font-medium text-[#4A2030]">
                     Soit environ{' '}
                     <strong className="font-bold tabular-nums text-[#581127]">
-                      {formatFcfa(Math.round(parseFloat(usdAmount) * usdRate))}
+                      {formatFcfa(Math.round(parseFloat(usdAmount) * appliedBasketRate))}
                     </strong>
                   </p>
                 )}
@@ -1002,6 +1176,7 @@ export function SheinRequestPage() {
             items={items}
             usdAmount={usdAmount}
             usdRate={usdRate}
+            basketCurrency={basketCurrency}
             pricing={effectivePricing}
           />
 

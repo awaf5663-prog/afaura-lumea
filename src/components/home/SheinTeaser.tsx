@@ -82,8 +82,8 @@ export function SheinTeaser() {
           </div>
         )}
 
-        {/* 4 cartes épurées : logo officiel + accès appli ou tarifs */}
-        <div className="mt-6 grid grid-cols-2 gap-3.5 lg:grid-cols-4 lg:gap-5">
+        {/* 5 cartes épurées : logo officiel + accès appli ou tarifs */}
+        <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
           {PLATEFORMES.map((p) => (
             <div
               key={p.id}

@@ -31,6 +31,33 @@ function filled<T>(value: unknown, fallback: T): T {
   return value as T;
 }
 
+function migrateServiceRubrics(
+  raw: PricingConfig['serviceRubrics'] | undefined,
+): NonNullable<PricingConfig['serviceRubrics']> {
+  if (!Array.isArray(raw)) return DEFAULT_PRICING.serviceRubrics ?? [];
+  if (raw.length === 0) return [];
+
+  const hasNewTemu = raw.some((r) => r.id === 'temu-avion' || r.id === 'temu-maritime');
+  let next = [...raw];
+
+  if (!hasNewTemu) {
+    const legacyTemu = raw.find((r) => r.id === 'temu-standard' && r.perKilo === 9000 && r.flatFee === 1000);
+    const legacyEmptyExpress = raw.find((r) => r.id === 'temu-express' && !r.active && r.perKilo === null);
+    if (legacyTemu || legacyEmptyExpress) {
+      next = next.filter((r) => r.id !== 'temu-standard' && r.id !== 'temu-express');
+      const temuDefaults = (DEFAULT_PRICING.serviceRubrics ?? []).filter((r) => r.service === 'TEMU');
+      next.push(...temuDefaults);
+    }
+  }
+
+  if (!next.some((r) => r.service === 'AMAZON')) {
+    const amazonDefaults = (DEFAULT_PRICING.serviceRubrics ?? []).filter((r) => r.service === 'AMAZON');
+    next.push(...amazonDefaults);
+  }
+
+  return next;
+}
+
 export function normalizePricing(raw: unknown): PricingConfig {
   const p = isObject(raw) ? raw : {};
   return {
@@ -50,7 +77,7 @@ export function normalizePricing(raw: unknown): PricingConfig {
      * l'arrivée de ce champ » : on reprend la liste de départ.
      */
     serviceRubrics: Array.isArray(p.serviceRubrics)
-      ? (p.serviceRubrics as PricingConfig['serviceRubrics'])
+      ? migrateServiceRubrics(p.serviceRubrics as PricingConfig['serviceRubrics'])
       : (DEFAULT_PRICING.serviceRubrics ?? []),
     conversionRates: filled(p.conversionRates, DEFAULT_PRICING.conversionRates),
     defaultCurrency: filled(p.defaultCurrency, DEFAULT_PRICING.defaultCurrency),

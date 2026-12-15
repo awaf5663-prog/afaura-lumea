@@ -2,14 +2,14 @@ import { jsPDF } from 'jspdf';
 import { Download, FileText, Info } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { PLATEFORMES, type TransitOptionId } from '@/src/config/plateformes';
-import { BRAND } from '@/src/config/site';
+import { AMAZON_EUR_RATE, BRAND } from '@/src/config/site';
 import { useWhatsapp } from '@/src/hooks/useSettings';
 import { numeroDocument } from '@/src/lib/documents';
 import { formatFcfa, prettyPhone } from '@/src/lib/format';
 import { convertToFcfa } from '@/src/lib/pricing/quote';
 import type { PricingConfig, Quote, SheinItem } from '@/src/types';
 
-export type RequestPlatform = 'shein' | 'alibaba' | 'temu' | '1688' | 'mixed';
+export type RequestPlatform = 'shein' | 'alibaba' | 'temu' | '1688' | 'amazon' | 'mixed';
 
 interface DevisDemandeProps {
   quote: Quote | null;
@@ -21,6 +21,7 @@ interface DevisDemandeProps {
   items: SheinItem[];
   usdAmount: string;
   usdRate: number;
+  basketCurrency?: 'USD' | 'EUR' | 'XOF';
   pricing: PricingConfig;
 }
 
@@ -50,6 +51,7 @@ export function DevisDemande({
   items,
   usdAmount,
   usdRate,
+  basketCurrency = 'USD',
   pricing,
 }: DevisDemandeProps) {
   const whatsapp = useWhatsapp();
@@ -73,27 +75,38 @@ export function DevisDemande({
   const displayItems = filledItems.length > 0 ? filledItems : items;
   const itemCount = displayItems.reduce((sum, i) => sum + Math.max(1, i.quantity), 0);
 
-  const parsedUsd = parseFloat(usdAmount);
+  const parsedBasket = parseFloat(usdAmount);
+  const appliedGlobalRate =
+    basketCurrency === 'XOF'
+      ? 1
+      : basketCurrency === 'EUR'
+        ? platform === 'amazon'
+          ? AMAZON_EUR_RATE
+          : pricing.conversionRates?.EUR || 655.957
+        : usdRate;
   const usdConvertedFcfa =
-    Number.isFinite(parsedUsd) && parsedUsd > 0 ? Math.round(parsedUsd * usdRate) : null;
+    Number.isFinite(parsedBasket) && parsedBasket > 0
+      ? Math.round(parsedBasket * appliedGlobalRate)
+      : null;
 
-  /* Si les prix par article ne sont pas remplis mais que le total USD est saisi, on l'utilise dans le devis. */
+  /* Si les prix par article ne sont pas remplis mais que le total panier est saisi, on l'utilise dans le devis. */
   const effectiveSubtotal =
     quote?.itemsSubtotal !== null && quote?.itemsSubtotal !== undefined
       ? quote.itemsSubtotal
       : usdConvertedFcfa;
 
   const isWeightBased = platform === 'alibaba' || platform === 'temu' || platform === '1688';
+  const isAmazon = platform === 'amazon';
 
   const platformSummary = useMemo(() => {
     if (platform === 'mixed') return 'Multi-boutiques';
     const info = PLATEFORMES.find((p) => p.id === platform);
-    if (platform === 'alibaba') {
+    if (platform === 'alibaba' || platform === 'temu') {
       const mode = info?.modes?.find((m) => m.id === transitMode) ?? info?.modes?.[0];
-      return `Alibaba — ${mode?.label ?? 'Fret Aérien'}`;
+      return `${info?.nom ?? platform.toUpperCase()} — ${mode?.label ?? 'Fret Aérien'}`;
     }
     if (platform === '1688') return '1688.com — Fret Aérien';
-    if (platform === 'temu') return 'TEMU — Groupage Standard';
+    if (platform === 'amazon') return 'Amazon — Validation panier';
     return 'SHEIN — Groupage Express';
   }, [platform, transitMode]);
 
@@ -102,18 +115,30 @@ export function DevisDemande({
       return transitMode === 'alibaba_express' ? 13000 : 8500;
     }
     if (platform === '1688') return 8500;
-    if (platform === 'temu') return 9000;
+    if (platform === 'temu') {
+      return transitMode === 'temu_express' ? 12500 : transitMode === 'fret_maritime' ? 10500 : 10000;
+    }
     return null;
   }, [platform, transitMode]);
 
-  const serviceFeeValue = quote?.serviceFee ?? (isWeightBased ? 1000 : null);
+  const fallbackFixedFee =
+    platform === 'temu' || platform === 'amazon'
+      ? 1500
+      : isWeightBased
+        ? 1000
+        : null;
+  const serviceFeeValue = quote?.serviceFee ?? fallbackFixedFee;
   const deliveryFeeValue = quote?.deliveryFee ?? null;
   const discountValue = quote?.discount ?? 0;
 
   const computedTotal =
     (effectiveSubtotal ?? 0) + (serviceFeeValue ?? 0) + (deliveryFeeValue ?? 0) - discountValue;
   const hasMissingAmount =
-    effectiveSubtotal === null || serviceFeeValue === null || deliveryFeeValue === null || isWeightBased;
+    effectiveSubtotal === null ||
+    serviceFeeValue === null ||
+    deliveryFeeValue === null ||
+    isWeightBased ||
+    isAmazon;
 
   const downloadPdf = () => {
     setDownloading(true);
@@ -181,11 +206,13 @@ export function DevisDemande({
       );
       doc.text(
         pdfSafe(
-          platform === 'shein'
-            ? `Taux USD applique : 1 $ = ${usdRate} FCFA`
-            : transportKiloRate
-              ? `Transport au kilo : ${formatPdfFcfa(transportKiloRate)} / kg`
-              : 'Tarif confirme avant paiement',
+          platform === 'amazon'
+            ? `1 EUR = ${AMAZON_EUR_RATE} FCFA | Frais validation 1 500 F`
+            : platform === 'shein'
+              ? `Taux USD applique : 1 $ = ${usdRate} FCFA`
+              : transportKiloRate
+                ? `Transport au kilo : ${formatPdfFcfa(transportKiloRate)} / kg`
+                : 'Tarif confirme avant paiement',
         ),
         margin + contentWidth / 2 + 2,
         y + 19.5,
@@ -264,8 +291,11 @@ export function DevisDemande({
       if (usdConvertedFcfa !== null && quote?.itemsSubtotal === null) {
         doc.setFontSize(9);
         doc.setTextColor(84, 18, 37);
+        const curSym = basketCurrency === 'EUR' ? 'EUR' : basketCurrency === 'XOF' ? 'FCFA' : '$ USD';
         doc.text(
-          pdfSafe(`Panier global declare : ${parsedUsd} $ USD (~ ${formatPdfFcfa(usdConvertedFcfa)} a ${usdRate} F/$)`),
+          pdfSafe(
+            `Panier global declare : ${parsedBasket} ${curSym} (~ ${formatPdfFcfa(usdConvertedFcfa)})`,
+          ),
           margin + 3,
           y + 3,
         );
@@ -296,7 +326,11 @@ export function DevisDemande({
         effectiveSubtotal === null ? 'A confirmer' : formatPdfFcfa(effectiveSubtotal),
       );
       drawRow(
-        platform === 'shein' ? 'Frais de traitement SHEIN' : 'Frais de service fixes',
+        platform === 'shein'
+          ? 'Frais de traitement SHEIN'
+          : platform === 'temu' || platform === 'amazon'
+            ? 'Frais de validation fixes'
+            : 'Frais de service fixes',
         quote?.promotionLabel && serviceFeeValue === 0
           ? 'Offerts'
           : formatPdfFcfa(serviceFeeValue),
@@ -306,6 +340,9 @@ export function DevisDemande({
           'Transport au poids',
           `${formatPdfFcfa(transportKiloRate)}/kg (a la pesee)`,
         );
+      }
+      if (isAmazon) {
+        drawRow('Import & livraison Amazon', 'Selon valeur du panier');
       }
       drawRow(
         quote?.deliveryLabel || 'Livraison',
@@ -413,7 +450,8 @@ export function DevisDemande({
               <span className="block font-medium text-[#2D0D18]">Articles ({platformSummary})</span>
               {usdConvertedFcfa !== null && quote?.itemsSubtotal === null && (
                 <span className="block text-[11.5px] text-[#6E4956]">
-                  D’après panier déclaré : {parsedUsd} $ × {usdRate} F
+                  D’après panier déclaré : {parsedBasket}{' '}
+                  {basketCurrency === 'EUR' ? `€ × ${appliedGlobalRate} F` : basketCurrency === 'XOF' ? 'FCFA' : `$ × ${usdRate} F`}
                 </span>
               )}
             </dt>
@@ -429,7 +467,11 @@ export function DevisDemande({
           <div className="flex items-baseline justify-between gap-4">
             <dt className="min-w-0 text-[#4A2030]">
               <span className="block font-medium text-[#2D0D18]">
-                {platform === 'shein' ? 'Frais de traitement' : 'Frais de service fixes'}
+                {platform === 'shein'
+                  ? 'Frais de traitement'
+                  : platform === 'temu' || platform === 'amazon'
+                    ? 'Frais de validation'
+                    : 'Frais de service fixes'}
               </span>
               {quote?.serviceFeeReason && (
                 <span className="block text-[11.5px] text-[#6E4956]">{quote.serviceFeeReason}</span>
@@ -456,6 +498,20 @@ export function DevisDemande({
               </dt>
               <dd className="shrink-0 font-semibold tabular-nums text-[#581127]">
                 {formatFcfa(transportKiloRate)} / kg
+              </dd>
+            </div>
+          )}
+
+          {isAmazon && (
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="min-w-0 text-[#4A2030]">
+                <span className="block font-medium text-[#2D0D18]">Import &amp; livraison Amazon</span>
+                <span className="block text-[11.5px] text-[#6E4956]">
+                  Évolue selon le total du panier
+                </span>
+              </dt>
+              <dd className="shrink-0 text-[12px] font-semibold text-[#7E1E3C]">
+                Sur devis après validation
               </dd>
             </div>
           )}
@@ -500,7 +556,11 @@ export function DevisDemande({
               {formatFcfa(computedTotal)}
               {hasMissingAmount && (
                 <span className="block text-[11px] font-medium text-[#6E4956]">
-                  {isWeightBased ? '+ transport au kg' : '+ à confirmer'}
+                  {isAmazon
+                    ? '+ import & livraison Amazon'
+                    : isWeightBased
+                      ? '+ transport au kg'
+                      : '+ à confirmer'}
                 </span>
               )}
             </dd>

@@ -94,6 +94,8 @@ export function buildOrderMessage(order: Order): string {
 
 export function buildSheinMessage(request: SheinRequest): string {
   const isAlibaba = request.platform === 'alibaba' || request.platform === '1688';
+  const isTemu = request.platform === 'temu';
+  const isAmazon = request.platform === 'amazon';
   const isMixed = request.platform === 'mixed';
   const platformLabel = isMixed
     ? 'Plusieurs boutiques'
@@ -120,8 +122,24 @@ export function buildSheinMessage(request: SheinRequest): string {
     lines.push(`Transit : Prise en charge intégrale par AFAURA (sans transitaire externe)`);
   }
 
+  if (isTemu) {
+    const modeTemu =
+      request.alibabaTransitMode === 'temu_express'
+        ? 'Express (12 500 FCFA/kg + 1 500 FCFA de frais de validation)'
+        : request.alibabaTransitMode === 'fret_maritime'
+          ? 'Voie maritime (10 500 FCFA/kg + 1 500 FCFA de frais de validation)'
+          : 'Standard — Voie aérienne (10 000 FCFA/kg + 1 500 FCFA de frais de validation)';
+    lines.push(`Acheminement TEMU : ${modeTemu}`);
+    lines.push(`Date d’arrivée : communiquée après validation de la commande`);
+  }
+
+  if (isAmazon) {
+    lines.push(`Frais de validation Amazon : 1 500 FCFA (taux appliqué : 1 € = 700 FCFA)`);
+    lines.push(`Délai : communiqué après validation de la commande`);
+  }
+
   if (request.currencyAmount && request.currencyAmount > 0) {
-    const rate = request.usdRateApplied || DEFAULT_PRICING.conversionRates.USD || 550;
+    const rate = request.usdRateApplied || DEFAULT_PRICING.conversionRates.USD || 575;
     lines.push(
       `Montant panier estimé : ${request.currencyAmount} $ USD (taux indicatif 1$ = ${rate} FCFA)`,
     );
@@ -150,6 +168,58 @@ export function buildSheinMessage(request: SheinRequest): string {
   }
   lines.push('');
   lines.push('Merci de me confirmer le montant exact en FCFA.');
+  return lines.join('\n');
+}
+
+export function buildSimulatorMessage(options: {
+  platformLabel: string;
+  modeLabel?: string;
+  basketDisplay: string;
+  basketFcfa: number | null;
+  serviceFee: number;
+  weightKg?: number | null;
+  shippingFee?: number | null;
+  perKilo?: number | null;
+  deliveryLabel: string;
+  deliveryFee: number | null;
+  total: number | null;
+  isAmazon?: boolean;
+}): string {
+  const lines: string[] = [];
+  lines.push(`Bonjour Espace AFAURA, je viens de simuler un devis ${options.platformLabel} sur votre site.`);
+  lines.push('');
+  lines.push(`Service : ${options.platformLabel}`);
+  if (options.modeLabel) lines.push(`Mode choisi : ${options.modeLabel}`);
+  if (options.basketDisplay) {
+    lines.push(
+      `Panier saisi : ${options.basketDisplay}${
+        options.basketFcfa !== null ? ` (≈ ${formatFcfa(options.basketFcfa)})` : ''
+      }`,
+    );
+  }
+  lines.push(`Frais AFAURA inclus : ${formatFcfa(options.serviceFee)}`);
+  if (options.isAmazon) {
+    lines.push(`Tarif Euro Amazon : 1 € = 700 FCFA`);
+    lines.push(`Note : Frais d’importation et de livraison à calculer selon la valeur du panier.`);
+  } else {
+    if (options.perKilo) {
+      if (options.weightKg && options.weightKg > 0 && options.shippingFee !== null && options.shippingFee !== undefined) {
+        lines.push(`Transport (${options.weightKg} kg × ${formatFcfa(options.perKilo)}) : ${formatFcfa(options.shippingFee)}`);
+      } else {
+        lines.push(`Transport au poids : ${formatFcfa(options.perKilo)} / kg (à la pesée)`);
+      }
+    }
+    lines.push(
+      `Livraison : ${options.deliveryLabel}${
+        options.deliveryFee !== null ? ` (${formatFcfa(options.deliveryFee)})` : ' (à confirmer)'
+      }`,
+    );
+    if (options.total !== null) {
+      lines.push(`Total estimé : ${formatFcfa(options.total)}`);
+    }
+  }
+  lines.push('');
+  lines.push('Je souhaite valider ma commande et envoyer mes articles.');
   return lines.join('\n');
 }
 

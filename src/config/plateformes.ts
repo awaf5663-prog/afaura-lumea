@@ -1,13 +1,13 @@
-export type PlateformeId = 'shein' | 'alibaba' | 'temu' | '1688';
+export type PlateformeId = 'shein' | 'alibaba' | 'temu' | '1688' | 'amazon';
 
-export type TransitOptionId = 'express_avion' | 'alibaba_express';
+export type TransitOptionId = 'express_avion' | 'alibaba_express' | 'fret_maritime' | 'temu_express';
 
 export interface PlateformeMode {
   id: TransitOptionId;
   rubricId: string;
   label: string;
   badge: string;
-  icon: 'plane' | 'zap';
+  icon: 'plane' | 'zap' | 'ship';
   delaiDefaut: string;
   perKiloDefaut: number;
   flatFeeDefaut: number;
@@ -17,7 +17,7 @@ export interface PlateformeMode {
 
 export interface PlateformeInfo {
   id: PlateformeId;
-  serviceKey: 'SHEIN' | 'ALIBABA' | 'TEMU' | '1688';
+  serviceKey: 'SHEIN' | 'ALIBABA' | 'TEMU' | '1688' | 'AMAZON';
   nom: string;
   sousTitre: string;
   couleursTexte: string;
@@ -29,7 +29,11 @@ export interface PlateformeInfo {
   delaiDefaut: string;
   perKiloDefaut?: number;
   flatFeeDefaut?: number;
-  /** Modes d'acheminement sélectionnables (Fret Aérien vs Alibaba Express sur Alibaba). */
+  /** Taux EUR -> FCFA spécifique si différent du taux général (ex. Amazon = 700 F). */
+  eurRate?: number;
+  /** Indique que les frais d'import/livraison varient avec le montant (pas de simulation fixe). */
+  dynamicFeesNotice?: string;
+  /** Modes d'acheminement sélectionnables (Fret Aérien / Maritime / Express). */
   modes?: PlateformeMode[];
   etapes: Array<{ titre: string; texte: string }>;
   infosRequises: string[];
@@ -150,39 +154,88 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
     id: 'temu',
     serviceKey: 'TEMU',
     nom: 'TEMU',
-    sousTitre: 'Tendances & maison',
+    sousTitre: 'Aérien · Maritime · Express',
     couleursTexte: 'text-[#FB7701]',
     appUrl: 'https://www.temu.com',
     appButtonLabel: 'Ouvrir l’application TEMU',
     logo: `${BASE}assets/aistudio/9781324182824597_baaf7370.jpg`,
     recadre: 'scale-[1.06]',
     resume:
-      'Accessoires tendance, rangements, gadgets du quotidien et déco TEMU regroupés et expédiés au Sénégal à 9 000 FCFA / kg + 1 000 FCFA de frais.',
-    delaiDefaut: 'Confirmé sur WhatsApp',
-    perKiloDefaut: 9000,
-    flatFeeDefaut: 1000,
+      'Accessoires tendance, rangements, gadgets du quotidien et déco TEMU acheminés selon votre choix : Standard Voie aérienne (10 000 F/kg), Voie maritime (10 500 F/kg) ou Express (12 500 F/kg), + 1 500 FCFA de frais de validation.',
+    delaiDefaut: 'La date d’arrivée de votre colis sera communiquée après validation de votre commande.',
+    flatFeeDefaut: 1500,
+    modes: [
+      {
+        id: 'express_avion',
+        rubricId: 'temu-avion',
+        label: 'Standard — Voie aérienne',
+        badge: '10 000 FCFA / kg · + 1 500 F validation',
+        icon: 'plane',
+        delaiDefaut: 'Date communiquée après validation',
+        perKiloDefaut: 10000,
+        flatFeeDefaut: 1500,
+        idealPour: 'Commandes classiques par avion au tarif standard.',
+        details: [
+          'Voie aérienne facturée à 10 000 FCFA par kilogramme.',
+          'Frais de validation : 1 500 FCFA fixes par commande.',
+          'La date d’arrivée de votre colis vous est communiquée après validation de votre commande.',
+        ],
+      },
+      {
+        id: 'fret_maritime',
+        rubricId: 'temu-maritime',
+        label: 'Standard — Voie maritime',
+        badge: '10 500 FCFA / kg · + 1 500 F validation',
+        icon: 'ship',
+        delaiDefaut: 'Date communiquée après validation',
+        perKiloDefaut: 10500,
+        flatFeeDefaut: 1500,
+        idealPour: 'Articles volumineux ou commandes regroupées par bateau.',
+        details: [
+          'Voie maritime facturée à 10 500 FCFA par kilogramme.',
+          'Frais de validation : 1 500 FCFA fixes par commande.',
+          'La date d’arrivée de votre colis vous est communiquée après validation de votre commande.',
+        ],
+      },
+      {
+        id: 'temu_express',
+        rubricId: 'temu-express',
+        label: 'TEMU Express',
+        badge: '12 500 FCFA / kg · + 1 500 F validation',
+        icon: 'zap',
+        delaiDefaut: 'Date communiquée après validation',
+        perKiloDefaut: 12500,
+        flatFeeDefaut: 1500,
+        idealPour: 'Traitement prioritaire et expédition Express.',
+        details: [
+          'Option Express facturée à 12 500 FCFA par kilogramme.',
+          'Frais de validation : 1 500 FCFA fixes par commande.',
+          'La date d’arrivée de votre colis vous est communiquée après validation de votre commande.',
+        ],
+      },
+    ],
     etapes: [
       {
         titre: 'Choisissez vos articles sur TEMU',
         texte: 'Ouvrez TEMU directement depuis le bouton ci-dessus et remplissez votre repérage.',
       },
       {
-        titre: 'Copiez vos liens ou captures',
-        texte: 'Partagez chaque lien produit ou prenez une capture claire de vos articles choisis.',
+        titre: 'Sélectionnez le mode d’acheminement',
+        texte: 'Choisissez Voie aérienne (10 000 F/kg), Voie maritime (10 500 F/kg) ou Express (12 500 F/kg).',
       },
       {
         titre: 'Envoyez votre sélection à AFAURA',
-        texte: 'Précisez les couleurs, tailles et quantités dans notre formulaire dédié.',
+        texte: 'Partagez les liens, couleurs, tailles et quantités dans notre formulaire dédié.',
       },
       {
-        titre: 'Chiffrage transparent en FCFA',
-        texte: 'Tarif à 9 000 F/kg + 1 000 F de frais confirmé sur WhatsApp avant tout paiement.',
+        titre: 'Validation & date d’arrivée',
+        texte: 'Frais de validation à 1 500 F confirmés en FCFA ; la date d’arrivée vous est communiquée juste après validation.',
       },
     ],
     infosRequises: [
       'Le lien partagé depuis TEMU (ou capture d’écran claire de l’article)',
-      'La couleur, la taille ou le modèle exact',
-      'La quantité et le prix affiché sur l’application',
+      'Le mode souhaité : Voie aérienne (10 000 F/kg), Voie maritime (10 500 F/kg) ou Express (12 500 F/kg)',
+      'La couleur, la taille, la quantité et le prix affiché (+ 1 500 F de frais de validation)',
     ],
   },
   {
@@ -222,6 +275,47 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
       'Le lien 1688.com ou une capture d’écran du produit (photo + prix en ¥/RMB)',
       'Les quantités, coloris et tailles souhaités pour le lot',
       'Fret Aérien standard à 8 500 FCFA / kg + 1 000 FCFA de frais de service',
+    ],
+  },
+  {
+    id: 'amazon',
+    serviceKey: 'AMAZON',
+    nom: 'Amazon',
+    sousTitre: 'Validation panier · 1 € = 700 F',
+    couleursTexte: 'text-[#131921]',
+    appUrl: 'https://www.amazon.fr',
+    appButtonLabel: 'Ouvrir Amazon',
+    logo: `${BASE}assets/logo-amazon.svg`,
+    recadre: 'scale-[1.02]',
+    resume:
+      'Service officiel de validation pour vos paniers Amazon (électronique, soins, maison, livres, cadeaux) : taux simplifié 1 € = 700 FCFA et frais de validation fixes de 1 500 FCFA.',
+    delaiDefaut: 'Le délai sera communiqué après validation de votre commande.',
+    flatFeeDefaut: 1500,
+    eurRate: 700,
+    dynamicFeesNotice:
+      'Les frais d’importation et de livraison Amazon évoluent en fonction du total de votre panier : une simulation automatique fixe n’est pas disponible pour Amazon. Envoyez-nous votre panier pour recevoir le montant exact.',
+    etapes: [
+      {
+        titre: 'Préparez votre panier sur Amazon',
+        texte: 'Ouvrez Amazon via le bouton ci-dessus et repérez vos articles (1 € = 700 FCFA pour votre estimation de base).',
+      },
+      {
+        titre: 'Transmettez les liens ou captures',
+        texte: 'Envoyez chaque article via notre formulaire avec la quantité et le prix affiché en euros.',
+      },
+      {
+        titre: 'Calcul complet avec frais d’import & livraison',
+        texte: 'Parce que les frais d’importation et de livraison augmentent selon la valeur du panier, notre équipe vous établit le devis exact.',
+      },
+      {
+        titre: 'Validation & délai communiqué',
+        texte: 'Frais de validation : 1 500 FCFA. Le délai précis vous est communiqué dès la validation de votre commande.',
+      },
+    ],
+    infosRequises: [
+      'Le lien Amazon de chaque article (ou une capture d’écran claire du panier)',
+      'La quantité, le modèle exact et le prix affiché en € (taux appliqué : 1 € = 700 FCFA)',
+      'Frais de validation AFAURA : 1 500 FCFA (délai communiqué après validation de votre commande)',
     ],
   },
 ] as const;

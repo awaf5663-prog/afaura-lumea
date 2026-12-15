@@ -35,10 +35,10 @@ export interface SheinDraft {
   isStudent: boolean;
   /** Code promo saisi par la cliente. Vide = aucun. */
   promoCode: string;
-  /** Plateforme visée : 'shein', 'alibaba' ou mixte 'mixed'. */
-  platform?: 'shein' | 'alibaba' | 'temu' | '1688' | 'mixed';
-  /** Mode d'acheminement Alibaba : 'express_avion' ou 'alibaba_express'. */
-  alibabaTransitMode?: 'express_avion' | 'alibaba_express' | 'fret_maritime';
+  /** Plateforme visée : 'shein', 'alibaba', 'temu', '1688', 'amazon' ou mixte 'mixed'. */
+  platform?: 'shein' | 'alibaba' | 'temu' | '1688' | 'amazon' | 'mixed';
+  /** Mode d'acheminement Alibaba / TEMU. */
+  alibabaTransitMode?: 'express_avion' | 'alibaba_express' | 'fret_maritime' | 'temu_express';
   /** Total estimé en devises d'origine (USD par ex). */
   currencyAmount?: number | null;
   /** Taux de conversion USD appliqué. */

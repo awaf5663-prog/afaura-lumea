@@ -33,6 +33,7 @@ const PLATFORM_LABEL: Record<NonNullable<SheinRequest['platform']>, string> = {
   alibaba: 'ALIBABA',
   temu: 'TEMU',
   '1688': '1688',
+  amazon: 'AMAZON',
   mixed: 'Multi-boutiques',
 };
 
@@ -211,14 +212,23 @@ export function AdminShein({
                 {request.platform && (
                   <Badge tone="accent">{PLATFORM_LABEL[request.platform]}</Badge>
                 )}
-                {(request.platform === 'alibaba' || request.platform === '1688' || request.platform === 'mixed') &&
+                {(request.platform === 'alibaba' ||
+                  request.platform === 'temu' ||
+                  request.platform === '1688' ||
+                  request.platform === 'mixed') &&
                   request.alibabaTransitMode && (
                     <Badge tone="neutral">
-                      {request.alibabaTransitMode === 'express_avion'
-                        ? 'Fret Aérien'
-                        : request.alibabaTransitMode === 'alibaba_express'
-                          ? 'Alibaba Express'
-                          : 'Fret Maritime'}
+                      {request.platform === 'temu'
+                        ? request.alibabaTransitMode === 'temu_express'
+                          ? 'TEMU Express (12 500 F/kg)'
+                          : request.alibabaTransitMode === 'fret_maritime'
+                            ? 'Voie maritime (10 500 F/kg)'
+                            : 'Voie aérienne (10 000 F/kg)'
+                        : request.alibabaTransitMode === 'express_avion'
+                          ? 'Fret Aérien'
+                          : request.alibabaTransitMode === 'alibaba_express'
+                            ? 'Alibaba Express'
+                            : 'Fret Maritime'}
                     </Badge>
                   )}
                 <Badge tone="neutral">{SHEIN_STATUS_LABEL[request.status]}</Badge>

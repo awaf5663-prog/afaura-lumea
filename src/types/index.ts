@@ -305,9 +305,9 @@ export interface SheinRequest {
    * il y en a trois depuis que TEMU est arrivé, et le mot ne doit pas
    * recommencer à en nommer deux.
    */
-  platform?: 'shein' | 'alibaba' | 'temu' | '1688' | 'mixed';
-  /** Mode d'acheminement Alibaba : 'express_avion' (8 500 F/kg) ou 'alibaba_express' (13 000 F/kg). */
-  alibabaTransitMode?: 'express_avion' | 'alibaba_express' | 'fret_maritime';
+  platform?: 'shein' | 'alibaba' | 'temu' | '1688' | 'amazon' | 'mixed';
+  /** Mode d'acheminement Alibaba / TEMU. */
+  alibabaTransitMode?: 'express_avion' | 'alibaba_express' | 'fret_maritime' | 'temu_express';
   /** Total estimé en devises d'origine (USD par ex). */
   currencyAmount?: number | null;
   /** Taux de conversion USD appliqué. */

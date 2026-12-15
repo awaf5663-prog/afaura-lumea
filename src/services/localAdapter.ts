@@ -355,13 +355,47 @@ export const localAdapter: DataSource = {
 
     // Le groupage est choisi avant le devis : une promotion peut être réservée
     // à un groupage précis, et la cliente n'a pas son mot à dire là-dessus.
-    const quote = computeQuote(cleanItems, draft.deliveryOptionId, settings.pricing, settings.promotions, {
+    const effectivePricing =
+      draft.platform === 'amazon'
+        ? {
+            ...settings.pricing,
+            conversionRates: { ...settings.pricing.conversionRates, EUR: 700 },
+          }
+        : settings.pricing;
+
+    const rawQuote = computeQuote(cleanItems, draft.deliveryOptionId, effectivePricing, settings.promotions, {
       kind: 'shein',
       isStudent: draft.isStudent,
       groupingId: target?.id ?? null,
       deliveryOptionId: draft.deliveryOptionId,
       code: draft.promoCode,
     });
+
+    const fixedFee =
+      draft.platform === 'temu' || draft.platform === 'amazon'
+        ? 1500
+        : draft.platform === 'alibaba' || draft.platform === '1688'
+          ? 1000
+          : null;
+
+    const quote =
+      fixedFee === null
+        ? rawQuote
+        : {
+            ...rawQuote,
+            serviceFee: fixedFee,
+            total: Math.max(
+              0,
+              (rawQuote.itemsSubtotal ?? 0) +
+                fixedFee +
+                (rawQuote.deliveryFee ?? 0) -
+                (rawQuote.discount ?? 0),
+            ),
+            isPartial:
+              draft.platform === 'amazon' ||
+              rawQuote.itemsSubtotal === null ||
+              rawQuote.deliveryFee === null,
+          };
 
     const now = new Date().toISOString();
     const request: SheinRequest = {

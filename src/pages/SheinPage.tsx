@@ -8,6 +8,8 @@ import {
   MessageCircle,
   Package,
   Plane,
+  Ship,
+  ShoppingBag,
   Sparkles,
   Truck,
   Zap,
@@ -16,6 +18,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { WhatsAppCommunityCard } from '@/src/components/brand/WhatsAppCommunityCard';
 import { GroupingCapacity } from '@/src/components/shein/GroupingCapacity';
 import { PromotionNotice } from '@/src/components/shein/PromotionNotice';
+import { QuoteSimulator } from '@/src/components/shein/QuoteSimulator';
 import { Button } from '@/src/components/ui/Button';
 import {
   PLATEFORMES,
@@ -24,7 +27,7 @@ import {
   type TransitOptionId,
 } from '@/src/config/plateformes';
 import { DEFAULT_PRICING } from '@/src/config/pricing';
-import { DELIVERY_ZONES, SERVICES_ET, SERVICES_OU } from '@/src/config/site';
+import { AMAZON_EUR_RATE, DELIVERY_ZONES, SERVICES_ET, SERVICES_OU } from '@/src/config/site';
 import { useGroupings } from '@/src/hooks/useGroupings';
 import { useSettings, useWhatsapp } from '@/src/hooks/useSettings';
 import { IMAGE_SERVICES, useSiteImage } from '@/src/hooks/useSiteImage';
@@ -44,6 +47,8 @@ function iconeService(id: PlateformeId) {
       return Package;
     case '1688':
       return Building2;
+    case 'amazon':
+      return ShoppingBag;
   }
 }
 
@@ -58,27 +63,40 @@ export function SheinPage() {
   const [selectedId, setSelectedId] = useState<PlateformeId>(() => getPlateforme(paramService).id);
   const [transitMode, setTransitMode] = useState<TransitOptionId>('express_avion');
 
+  const handleSelectService = (id: PlateformeId) => {
+    setSelectedId(id);
+    const info = getPlateforme(id);
+    if (info.modes && info.modes.length > 0) {
+      const stillValid = info.modes.some((m) => m.id === transitMode);
+      if (!stillValid) setTransitMode(info.modes[0].id);
+    }
+  };
+
   useEffect(() => {
     if (paramService) {
-      setSelectedId(getPlateforme(paramService).id);
+      const info = getPlateforme(paramService);
+      setSelectedId(info.id);
+      if (info.modes && info.modes.length > 0 && !info.modes.some((m) => m.id === transitMode)) {
+        setTransitMode(info.modes[0].id);
+      }
     }
-  }, [paramService]);
+  }, [paramService, transitMode]);
 
   const activeService = useMemo(() => getPlateforme(selectedId), [selectedId]);
   const pricing = settings?.pricing ?? DEFAULT_PRICING;
   const usdRate = pricing.conversionRates?.USD || DEFAULT_PRICING.conversionRates.USD || 575;
   const allRubrics = pricing.serviceRubrics ?? [];
 
-  /* Rubriques actives pour le service sélectionné (en excluant les anciennes rubriques maritimes). */
+  /* Rubriques actives pour le service sélectionné (la voie maritime reste disponible uniquement pour TEMU). */
   const serviceRubrics = useMemo<ServiceRubric[]>(
     () =>
-      allRubrics.filter(
-        (r) =>
-          r.active &&
-          r.service === activeService.serviceKey &&
-          !r.id.includes('maritime') &&
-          !r.label.toLowerCase().includes('maritime'),
-      ),
+      allRubrics.filter((r) => {
+        if (!r.active || r.service !== activeService.serviceKey) return false;
+        if (activeService.serviceKey !== 'TEMU') {
+          return !r.id.includes('maritime') && !r.label.toLowerCase().includes('maritime');
+        }
+        return true;
+      }),
     [allRubrics, activeService.serviceKey],
   );
 
@@ -91,7 +109,12 @@ export function SheinPage() {
     if (!activeMode) return null;
     const byId = serviceRubrics.find((r) => r.id === activeMode.rubricId);
     if (byId) return byId;
-    const keyword = activeMode.id === 'alibaba_express' ? 'express' : 'avion';
+    const keyword =
+      activeMode.id === 'alibaba_express' || activeMode.id === 'temu_express'
+        ? 'express'
+        : activeMode.id === 'fret_maritime'
+          ? 'maritime'
+          : 'avion';
     return serviceRubrics.find((r) => r.label.toLowerCase().includes(keyword)) ?? null;
   }, [activeMode, serviceRubrics]);
 
@@ -252,8 +275,8 @@ export function SheinPage() {
           </p>
         </div>
 
-        {/* 4 Cartes de sélection avec logos officiels & icônes */}
-        <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {/* 5 Cartes de sélection avec logos officiels & icônes */}
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {PLATEFORMES.map((p) => {
             const Icone = iconeService(p.id);
             const selected = activeService.id === p.id;
@@ -261,7 +284,7 @@ export function SheinPage() {
               <button
                 key={p.id}
                 type="button"
-                onClick={() => setSelectedId(p.id)}
+                onClick={() => handleSelectService(p.id)}
                 aria-pressed={selected}
                 className={cn(
                   'press group flex cursor-pointer items-center gap-3 rounded-[20px] border p-3.5 text-left transition-all sm:p-4',
@@ -431,15 +454,21 @@ export function SheinPage() {
               </div>
             </div>
           ) : activeService.modes && activeMode ? (
-            /* ── ALIBABA : Fret Aérien (8 500 F/kg + 1 000 F) vs Alibaba Express (13 000 F/kg + 1 000 F) ── */
+            /* ── ALIBABA (Aérien / Express) & TEMU (Voie aérienne / Voie maritime / Express) ── */
             <div className="mt-6">
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7E1E3C]">
-                Choisissez votre mode d’acheminement Alibaba
+                Choisissez votre mode d’acheminement {activeService.nom}
               </p>
 
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div
+                className={cn(
+                  'mt-3 grid gap-3',
+                  activeService.modes.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2',
+                )}
+              >
                 {activeService.modes.map((mode) => {
-                  const ModeIcon = mode.icon === 'zap' ? Zap : Plane;
+                  const ModeIcon =
+                    mode.icon === 'zap' ? Zap : mode.icon === 'ship' ? Ship : Plane;
                   const isModeSelected = activeMode.id === mode.id;
                   const modeRubric = serviceRubrics.find((r) => r.id === mode.rubricId);
                   const modeKilo = modeRubric?.perKilo ?? mode.perKiloDefaut;
@@ -486,7 +515,11 @@ export function SheinPage() {
                     {activeModeRubric?.label || `${activeService.nom} — ${activeMode.label}`}
                   </h4>
                   <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold tabular-nums text-[#581127]">
-                    <span>Délai : {activeModeRubric?.delay.trim() || activeMode.delaiDefaut}</span>
+                    <span>
+                      {activeService.id === 'temu'
+                        ? 'Date d’arrivée : communiquée après validation'
+                        : `Délai : ${activeModeRubric?.delay.trim() || activeMode.delaiDefaut}`}
+                    </span>
                     {activePerKilo !== null && (
                       <>
                         <span aria-hidden>·</span>
@@ -499,7 +532,7 @@ export function SheinPage() {
                       <>
                         <span aria-hidden>·</span>
                         <span className="rounded-lg bg-white px-2.5 py-1 shadow-2xs">
-                          + {formatFcfa(activeFlatFee)} frais fixes
+                          + {formatFcfa(activeFlatFee)} {activeService.id === 'temu' ? 'frais de validation' : 'frais fixes'}
                         </span>
                       </>
                     )}
@@ -516,12 +549,67 @@ export function SheinPage() {
                 </ul>
 
                 <p className="mt-3 text-[12px] text-[#6E4956]">
-                  Les frais de service de <strong className="font-semibold text-[#581127]">{formatFcfa(activeFlatFee ?? 1000)}</strong> sont fixes quel que soit le poids de votre commande. Le montant total (articles + transport au poids + livraison) est confirmé en FCFA avant tout paiement.
+                  {activeService.id === 'temu' ? (
+                    <>
+                      Frais de validation fixes :{' '}
+                      <strong className="font-semibold text-[#581127]">
+                        {formatFcfa(activeFlatFee ?? 1500)}
+                      </strong>
+                      . La date d’arrivée de votre colis sera communiquée après validation de votre commande.
+                    </>
+                  ) : (
+                    <>
+                      Les frais de service de{' '}
+                      <strong className="font-semibold text-[#581127]">
+                        {formatFcfa(activeFlatFee ?? 1000)}
+                      </strong>{' '}
+                      sont fixes quel que soit le poids de votre commande. Le montant total (articles + transport au poids + livraison) est confirmé en FCFA avant tout paiement.
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+          ) : activeService.id === 'amazon' ? (
+            /* ── AMAZON : Frais de validation 1 500 F, 1 € = 700 F, délai & import/livraison sur devis ── */
+            <div className="mt-6">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7E1E3C]">
+                Tarifs &amp; validation Amazon
+              </p>
+
+              <div className="mt-3 rounded-2xl border border-[#F4C7D3]/75 bg-[#FAF3F4]/70 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#581127] text-white">
+                      <ShoppingBag className="size-5" />
+                    </span>
+                    <div>
+                      <h4 className="font-serif text-[20px] font-medium text-[#2D0D18]">
+                        {singleServiceRubric?.label || 'Amazon — Validation de panier'}
+                      </h4>
+                      <p className="text-[12.5px] text-[#6E4956]">
+                        {singleServiceRubric?.delay.trim() || activeService.delaiDefaut}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold tabular-nums text-[#581127]">
+                    <span className="rounded-lg bg-white px-3 py-1.5 shadow-2xs">
+                      1 € = {AMAZON_EUR_RATE} FCFA
+                    </span>
+                    <span className="rounded-lg bg-white px-3 py-1.5 shadow-2xs">
+                      + {formatFcfa(activeFlatFee ?? 1500)} frais de validation
+                    </span>
+                  </div>
+                </div>
+
+                <p className="mt-3 text-[13px] leading-relaxed text-[#4A2030]">
+                  Le tarif Euro Amazon est simplifié à <strong className="font-semibold text-[#581127]">1 € = {AMAZON_EUR_RATE} FCFA</strong> avec{' '}
+                  <strong className="font-semibold text-[#581127]">1 500 FCFA de frais de validation</strong>. Parce que les frais d’importation et de livraison Amazon augmentent avec le montant total de votre panier, le montant final complet est chiffré et confirmé dès validation de votre commande.
                 </p>
               </div>
             </div>
           ) : (
-            /* ── TEMU (9 000 F/kg + 1 000 F) & 1688.com (8 500 F/kg + 1 000 F, sans Express ni Maritime) ── */
+            /* ── 1688.com (8 500 F/kg + 1 000 F, sans Express ni Maritime) ── */
             <div className="mt-6">
               <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7E1E3C]">
                 Tarifs &amp; délais {activeService.nom}
@@ -531,16 +619,11 @@ export function SheinPage() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#581127] text-white">
-                      {activeService.id === '1688' ? (
-                        <Plane className="size-5" />
-                      ) : (
-                        <Package className="size-5" />
-                      )}
+                      <Plane className="size-5" />
                     </span>
                     <div>
                       <h4 className="font-serif text-[20px] font-medium text-[#2D0D18]">
-                        {singleServiceRubric?.label ||
-                          (activeService.id === '1688' ? '1688.com — Fret Aérien' : 'TEMU — Groupage Standard')}
+                        {singleServiceRubric?.label || '1688.com — Fret Aérien'}
                       </h4>
                       <p className="text-[12.5px] text-[#6E4956]">
                         Délai estimé : {singleServiceRubric?.delay.trim() || activeService.delaiDefaut}
@@ -563,9 +646,7 @@ export function SheinPage() {
                 </div>
 
                 <p className="mt-3 text-[13px] leading-relaxed text-[#4A2030]">
-                  {activeService.id === '1688'
-                    ? 'Sur 1688.com, les expéditions se font uniquement par Fret Aérien au tarif de 8 500 FCFA / kg avec 1 000 FCFA de frais fixes (aucune option Express ni Maritime). Aucun transitaire externe n’est nécessaire.'
-                    : 'Sur TEMU, le transport est facturé à 9 000 FCFA / kg avec 1 000 FCFA de frais de service fixes, quel que soit le poids du colis.'}
+                  Sur 1688.com, les expéditions se font uniquement par Fret Aérien au tarif de 8 500 FCFA / kg avec 1 000 FCFA de frais fixes (aucune option Express ni Maritime). Aucun transitaire externe n’est nécessaire.
                 </p>
               </div>
             </div>
@@ -659,6 +740,15 @@ export function SheinPage() {
             </Link>
           </div>
         </div>
+
+        {/* ── 3b. Simulation de devis interactive ── */}
+        <QuoteSimulator
+          pricing={pricing}
+          selectedPlatform={activeService.id}
+          selectedTransitMode={transitMode}
+          onSelectPlatform={handleSelectService}
+          onSelectTransitMode={setTransitMode}
+        />
       </section>
 
       {/* ── 4. Communauté Privée WhatsApp ── */}

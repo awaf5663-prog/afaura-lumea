@@ -115,15 +115,15 @@ export const SITE_URL: string = reglage(
  *  L'ordre est celui de l'ancienneté dans la boutique : il décide de
  *  l'affichage partout.
  */
-export const SERVICES: readonly string[] = ['SHEIN', 'ALIBABA', 'TEMU', '1688'];
+export const SERVICES: readonly string[] = ['SHEIN', 'ALIBABA', 'TEMU', '1688', 'AMAZON'];
 
-/** « SHEIN, ALIBABA & TEMU » — pour un titre ou une phrase. */
+/** « SHEIN, ALIBABA, TEMU, 1688 & AMAZON » — pour un titre ou une phrase. */
 export const SERVICES_ET: string =
   SERVICES.length < 2
     ? (SERVICES[0] ?? '')
     : `${SERVICES.slice(0, -1).join(', ')} & ${SERVICES[SERVICES.length - 1]}`;
 
-/** « SHEIN, ALIBABA ou TEMU » — quand la cliente n'en choisit qu'un. */
+/** « SHEIN, ALIBABA, TEMU, 1688 ou AMAZON » — quand la cliente n'en choisit qu'un. */
 export const SERVICES_OU: string =
   SERVICES.length < 2
     ? (SERVICES[0] ?? '')
@@ -149,6 +149,9 @@ export const WHATSAPP_GROUP_BADGE: string = "Groupe VIP & Grossistes";
 
 /** Taux de conversion USD -> FCFA par défaut pour les estimations de paniers. */
 export const SHEIN_USD_RATE: number = 575;
+
+/** Taux de conversion EUR -> FCFA appliqué pour Amazon (arrondi sans virgule). */
+export const AMAZON_EUR_RATE: number = 700;
 
 export const BRAND = {
   name: "Afaura Luméa",

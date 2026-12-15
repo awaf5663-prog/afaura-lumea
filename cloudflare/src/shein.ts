@@ -49,6 +49,19 @@ export async function createSheinRequest(
   const tarification = lireJson<Record<string, unknown>>(reglages!.pricing, {});
   const offres = lireJson<Offre[]>(reglages!.promotions, []);
 
+  const plateformeRaw = texte(corps.platform, 20);
+  const plateforme = ['shein', 'alibaba', 'temu', '1688', 'amazon', 'mixed'].includes(plateformeRaw)
+    ? plateformeRaw
+    : 'shein';
+  const transitRaw = texte(corps.alibaba_transit_mode, 30);
+  const transit =
+    transitRaw === 'express_avion' ||
+    transitRaw === 'alibaba_express' ||
+    transitRaw === 'fret_maritime' ||
+    transitRaw === 'temu_express'
+      ? transitRaw
+      : null;
+
   // ── Les articles ─────────────────────────────────────────────────────
   const taux = lireJson<Record<string, unknown>>(
     JSON.stringify(tarification.conversionRates ?? {}), {});
@@ -64,7 +77,7 @@ export async function createSheinRequest(
       continue;
     }
     const devise = texte(a.price_currency, 10) || 'XOF';
-    const t = taux[devise];
+    const t = plateforme === 'amazon' && devise === 'EUR' ? 700 : taux[devise];
     if (typeof t !== 'number' || !Number.isFinite(t)) {
       sousTotalConnu = false;
       continue;
@@ -72,10 +85,14 @@ export async function createSheinRequest(
     sousTotal += Number(a.price_amount) * t * q;
   }
 
-  // ── Frais de traitement ──────────────────────────────────────────────
+  // ── Frais de traitement / validation ─────────────────────────────────
   let frais: number | null = null;
   const strategie = typeof tarification.strategy === 'string' ? tarification.strategy : 'item_tiers';
-  if (strategie === 'value_percent') {
+  if (plateforme === 'temu' || plateforme === 'amazon') {
+    frais = 1500;
+  } else if (plateforme === 'alibaba' || plateforme === '1688') {
+    frais = 1000;
+  } else if (strategie === 'value_percent') {
     const vp = (tarification.valuePercent && typeof tarification.valuePercent === 'object'
       ? tarification.valuePercent
       : {}) as Record<string, unknown>;
@@ -168,7 +185,7 @@ export async function createSheinRequest(
     discount: remise,
     promotionLabel: libelleOffre,
     total: Math.max(0, (sousTotalConnu ? Math.round(sousTotal) : 0) + (frais ?? 0) + (livraison ?? 0) - remise),
-    isPartial: !(sousTotalConnu && frais !== null && livraison !== null),
+    isPartial: plateforme === 'amazon' || !(sousTotalConnu && frais !== null && livraison !== null),
     strategy: strategie,
     computedAt: maintenant(),
   };
@@ -176,15 +193,6 @@ export async function createSheinRequest(
   const id = identifiant();
   const numero = await prochainNumero(env.DB, 'shein', 'SHEIN');
   const quand = maintenant();
-  const plateformeRaw = texte(corps.platform, 20);
-  const plateforme = ['shein', 'alibaba', 'temu', '1688', 'mixed'].includes(plateformeRaw) ? plateformeRaw : 'shein';
-  const transitRaw = texte(corps.alibaba_transit_mode, 30);
-  const transit =
-    transitRaw === 'express_avion' ||
-    transitRaw === 'alibaba_express' ||
-    transitRaw === 'fret_maritime'
-      ? transitRaw
-      : null;
   const montantDevise =
     typeof corps.currency_amount === 'number' && Number.isFinite(corps.currency_amount)
       ? corps.currency_amount

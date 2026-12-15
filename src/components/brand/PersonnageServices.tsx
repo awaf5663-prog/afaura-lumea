@@ -4,9 +4,9 @@ import { Cutout3DImage } from '@/src/components/brand/Cutout3DImage';
 import { cn } from '@/src/lib/cn';
 
 const MESSAGES_SERVICES = [
-  'Choisissez sur SHEIN, Alibaba, TEMU ou 1688 !',
+  'Choisissez sur SHEIN, Alibaba, TEMU, 1688 ou Amazon !',
   'Zéro carte bancaire, zéro transitaire à chercher ✨',
-  'Envoyez vos liens : devis complet en FCFA avant paiement.',
+  'Simulez votre panier ou envoyez vos liens en FCFA.',
 ];
 
 function peutAnimer(): boolean {

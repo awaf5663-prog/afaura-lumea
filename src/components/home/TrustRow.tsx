@@ -1,10 +1,12 @@
 import { Sparkles, Truck, MessageCircle } from 'lucide-react';
+import { VerifiedTrustBanner } from '@/src/components/brand/VerifiedBadge';
 import { Reveal } from '@/src/components/ui/Reveal';
 
 export function TrustRow() {
   return (
     <section className="container-page mt-12 sm:mt-16">
       <Reveal>
+        <VerifiedTrustBanner className="mb-5" />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="card-3d-soft p-5 text-center flex flex-col items-center bg-white border border-[#F4C7D3]/60 rounded-3xl shadow-xs">
             <div className="w-12 h-12 rounded-2xl bg-[#7E1E3C] text-white flex items-center justify-center mb-3 shadow-md">

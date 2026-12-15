@@ -16,6 +16,7 @@ import { Gallery } from '@/src/components/product/Gallery';
 import { ProductCard } from '@/src/components/product/ProductCard';
 import { VariantPicker } from '@/src/components/product/VariantPicker';
 import { WholesalePricingCard } from '@/src/components/product/WholesalePricingCard';
+import { VerifiedTrustBanner } from '@/src/components/brand/VerifiedBadge';
 import { Button } from '@/src/components/ui/Button';
 import { EmptyState } from '@/src/components/ui/EmptyState';
 import { Input, Label } from '@/src/components/ui/Field';
@@ -486,6 +487,8 @@ export function ProductPage({ slug }: { slug: string }) {
 
             <WholesalePricingCard product={product} selectedOptions={options} />
           </div>
+
+          <VerifiedTrustBanner compact className="mt-5" />
 
           {/* Description éditoriale claire */}
           <p className="mt-6 text-[14.5px] leading-relaxed text-[#541225]/90">

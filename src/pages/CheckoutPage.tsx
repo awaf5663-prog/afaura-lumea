@@ -4,6 +4,7 @@ import { ConfirmerEnvoi, type LigneRecap } from '@/src/components/order/Confirme
 import { RappelMesures } from '@/src/components/guide/GuideMesures';
 import { PromoCodeField } from '@/src/components/order/PromoCodeField';
 import { PromotionNotice } from '@/src/components/shein/PromotionNotice';
+import { VerifiedTrustBanner } from '@/src/components/brand/VerifiedBadge';
 import { Button } from '@/src/components/ui/Button';
 import { ErrorText, FormRow, Input, Label, Textarea } from '@/src/components/ui/Field';
 import { PAYMENT_METHODS } from '@/src/config/site';
@@ -620,6 +621,8 @@ export function CheckoutPage() {
                 </dd>
               </div>
             </dl>
+
+            <VerifiedTrustBanner compact className="mt-4" />
 
             {submitError && (
               <div className="mt-4 rounded-[--radius-sm] bg-[#f6e9e9] px-4 py-3 text-[12.5px] text-[#8a2f2f]">

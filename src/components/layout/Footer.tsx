@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import logoLivre from '@/src/assets/brand/logo-afaura.webp';
 import atelierNoel3D from '@/src/assets/images/afaura_atelier_noel_1797194425554.jpg';
+import { BlueVerifiedMark } from '@/src/components/brand/VerifiedBadge';
 import { PinterestIcon } from '@/src/components/ui/PinterestIcon';
 import {
   BRAND,
@@ -103,14 +104,17 @@ export function Footer() {
               className="h-12 w-auto object-contain sm:h-14"
             />
             <div>
-              <p className="font-serif text-lg font-bold tracking-[0.14em] text-[#581127]">
-                AFAURA
+              <p className="inline-flex items-center gap-1.5 font-serif text-lg font-bold tracking-[0.14em] text-[#581127]">
+                <span>AFAURA</span>
+                <BlueVerifiedMark className="size-4.5" />
               </p>
-              <p className="flex items-center gap-1.5 text-xs text-[#8A6470]">
+              <p className="flex flex-wrap items-center gap-1.5 text-xs text-[#8A6470]">
                 <MapPin className="size-3.5 shrink-0 text-[#7E1E3C]" />
                 <span>{BRAND.city}</span>
                 <span aria-hidden="true">·</span>
                 <span className="font-medium text-[#581127]">Beyond Shopping</span>
+                <span aria-hidden="true">·</span>
+                <span className="font-semibold text-[#1D4ED8]">Boutique vérifiée &amp; protégée</span>
               </p>
             </div>
           </div>

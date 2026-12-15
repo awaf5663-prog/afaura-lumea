@@ -2,6 +2,7 @@ import { Heart, Lock, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import symbole from '@/src/assets/brand/logo-afaura.webp';
 import { NoeudFleur } from '@/src/components/brand/NoeudFleur';
+import { BlueVerifiedMark } from '@/src/components/brand/VerifiedBadge';
 import { IMAGE_LOGO, useSiteImage } from '@/src/hooks/useSiteImage';
 import { AnnouncementTicker } from '@/src/components/layout/AnnouncementTicker';
 import { BRAND } from '@/src/config/site';
@@ -110,8 +111,9 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
                 className="size-8 sm:size-9 shrink-0 object-contain drop-shadow-sm transition-transform duration-300 group-hover:scale-105"
               />
               <span className="flex min-w-0 flex-col items-start text-left">
-                <span className="text-xl sm:text-2xl font-serif tracking-[0.14em] 2xl:tracking-[0.16em] text-[#581127] font-bold leading-none">
-                  AFAURA
+                <span className="inline-flex items-center gap-1.5 text-xl sm:text-2xl font-serif tracking-[0.14em] 2xl:tracking-[0.16em] text-[#581127] font-bold leading-none">
+                  <span>AFAURA</span>
+                  <BlueVerifiedMark className="size-4 sm:size-[18px]" />
                 </span>
                 <span className="mt-0.5 max-w-full whitespace-nowrap text-[8.5px] sm:text-[9px] font-sans font-medium uppercase tracking-[0.18em] 2xl:tracking-[0.25em] text-[#8A6470]">
                   Espace Catalogue

@@ -162,7 +162,7 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
     recadre: 'scale-[1.06]',
     resume:
       'Accessoires tendance, rangements, gadgets du quotidien et déco TEMU acheminés selon votre choix : Standard Voie aérienne (10 000 F/kg), Voie maritime (10 500 F/kg) ou Express (12 500 F/kg), + 1 500 FCFA de frais de validation.',
-    delaiDefaut: 'La date d’arrivée de votre colis sera communiquée après validation de votre commande.',
+    delaiDefaut: '5 à 9 jours (10 jours max)',
     flatFeeDefaut: 1500,
     modes: [
       {
@@ -171,14 +171,14 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
         label: 'Standard — Voie aérienne',
         badge: '10 000 FCFA / kg · + 1 500 F validation',
         icon: 'plane',
-        delaiDefaut: 'Date communiquée après validation',
+        delaiDefaut: '5 à 9 jours (10 jours max)',
         perKiloDefaut: 10000,
         flatFeeDefaut: 1500,
         idealPour: 'Commandes classiques par avion au tarif standard.',
         details: [
           'Voie aérienne facturée à 10 000 FCFA par kilogramme.',
           'Frais de validation : 1 500 FCFA fixes par commande.',
-          'La date d’arrivée de votre colis vous est communiquée après validation de votre commande.',
+          'Délai de livraison : 5 à 9 jours (10 jours maximum) après validation de votre commande.',
         ],
       },
       {
@@ -187,14 +187,14 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
         label: 'Standard — Voie maritime',
         badge: '10 500 FCFA / kg · + 1 500 F validation',
         icon: 'ship',
-        delaiDefaut: 'Date communiquée après validation',
+        delaiDefaut: '5 à 9 jours (10 jours max)',
         perKiloDefaut: 10500,
         flatFeeDefaut: 1500,
         idealPour: 'Articles volumineux ou commandes regroupées par bateau.',
         details: [
           'Voie maritime facturée à 10 500 FCFA par kilogramme.',
           'Frais de validation : 1 500 FCFA fixes par commande.',
-          'La date d’arrivée de votre colis vous est communiquée après validation de votre commande.',
+          'Délai de livraison : 5 à 9 jours (10 jours maximum) après validation de votre commande.',
         ],
       },
       {
@@ -203,14 +203,14 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
         label: 'TEMU Express',
         badge: '12 500 FCFA / kg · + 1 500 F validation',
         icon: 'zap',
-        delaiDefaut: 'Date communiquée après validation',
+        delaiDefaut: '5 à 9 jours (10 jours max)',
         perKiloDefaut: 12500,
         flatFeeDefaut: 1500,
         idealPour: 'Traitement prioritaire et expédition Express.',
         details: [
           'Option Express facturée à 12 500 FCFA par kilogramme.',
           'Frais de validation : 1 500 FCFA fixes par commande.',
-          'La date d’arrivée de votre colis vous est communiquée après validation de votre commande.',
+          'Délai de livraison : 5 à 9 jours (10 jours maximum) après validation de votre commande.',
         ],
       },
     ],
@@ -228,14 +228,14 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
         texte: 'Partagez les liens, couleurs, tailles et quantités dans notre formulaire dédié.',
       },
       {
-        titre: 'Validation & date d’arrivée',
-        texte: 'Frais de validation à 1 500 F confirmés en FCFA ; la date d’arrivée vous est communiquée juste après validation.',
+        titre: 'Validation & délai de livraison',
+        texte: 'Frais de validation à 1 500 F confirmés en FCFA ; livraison sous 5 à 9 jours (10 jours maximum).',
       },
     ],
     infosRequises: [
       'Le lien partagé depuis TEMU (ou capture d’écran claire de l’article)',
       'Le mode souhaité : Voie aérienne (10 000 F/kg), Voie maritime (10 500 F/kg) ou Express (12 500 F/kg)',
-      'La couleur, la taille, la quantité et le prix affiché (+ 1 500 F de frais de validation)',
+      'La couleur, la taille, la quantité et le prix affiché (+ 1 500 F de frais de validation · délai 5 à 9 jours, 10 jours max)',
     ],
   },
   {
@@ -288,8 +288,8 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
     logo: `${BASE}assets/logo-amazon.svg`,
     recadre: 'scale-[1.02]',
     resume:
-      'Service officiel de validation pour vos paniers Amazon (électronique, soins, maison, livres, cadeaux) : taux simplifié 1 € = 700 FCFA et frais de validation fixes de 1 500 FCFA.',
-    delaiDefaut: 'Le délai sera communiqué après validation de votre commande.',
+      'Service officiel de validation pour vos paniers Amazon (électronique, soins, maison, livres, cadeaux) : taux simplifié 1 € = 700 FCFA, frais de validation fixes de 1 500 FCFA et livraison en 1 semaine maximum.',
+    delaiDefaut: '1 semaine maximum',
     flatFeeDefaut: 1500,
     eurRate: 700,
     dynamicFeesNotice:
@@ -308,14 +308,14 @@ export const PLATEFORMES: readonly PlateformeInfo[] = [
         texte: 'Parce que les frais d’importation et de livraison augmentent selon la valeur du panier, notre équipe vous établit le devis exact.',
       },
       {
-        titre: 'Validation & délai communiqué',
-        texte: 'Frais de validation : 1 500 FCFA. Le délai précis vous est communiqué dès la validation de votre commande.',
+        titre: 'Validation & livraison rapide',
+        texte: 'Frais de validation : 1 500 FCFA. Délai de réception : 1 semaine maximum dès la validation de votre commande.',
       },
     ],
     infosRequises: [
       'Le lien Amazon de chaque article (ou une capture d’écran claire du panier)',
       'La quantité, le modèle exact et le prix affiché en € (taux appliqué : 1 € = 700 FCFA)',
-      'Frais de validation AFAURA : 1 500 FCFA (délai communiqué après validation de votre commande)',
+      'Frais de validation AFAURA : 1 500 FCFA · Délai de livraison : 1 semaine maximum',
     ],
   },
 ] as const;

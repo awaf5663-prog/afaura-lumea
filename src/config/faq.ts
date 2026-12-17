@@ -94,7 +94,7 @@ export const FAQ_PAR_DEFAUT: FaqQuestion[] = [
   {
     id: 'faq-12',
     question: 'Combien de temps prend le groupage ?',
-    answer: 'Pour SHEIN, comptez environ 15 jours (2 semaines). Pour ALIBABA et 1688.com, le Fret Aérien standard (8 500 FCFA/kg) prend 15 à 20 jours ouvrés, et Alibaba Express (13 000 FCFA/kg) prend 7 à 12 jours ouvrés. Pour TEMU (Voie aérienne 10 000 F/kg, Voie maritime 10 500 F/kg ou Express 12 500 F/kg) et Amazon (1 € = 700 F, frais de validation 1 500 F), le délai ou la date d’arrivée vous est communiqué dès la validation de votre commande.',
+    answer: 'Pour SHEIN, comptez environ 15 jours (2 semaines). Pour ALIBABA et 1688.com, le Fret Aérien standard (8 500 FCFA/kg) prend 15 à 20 jours ouvrés, et Alibaba Express (13 000 FCFA/kg) prend 7 à 12 jours ouvrés. Pour TEMU (Voie aérienne 10 000 F/kg, Voie maritime 10 500 F/kg ou Express 12 500 F/kg), comptez 5 à 9 jours (10 jours maximum). Pour Amazon (1 € = 700 F, frais de validation 1 500 F), comptez 1 semaine maximum.',
     active: true,
     category: 'Livraison & Délais',
   },

@@ -130,12 +130,12 @@ export function buildSheinMessage(request: SheinRequest): string {
           ? 'Voie maritime (10 500 FCFA/kg + 1 500 FCFA de frais de validation)'
           : 'Standard — Voie aérienne (10 000 FCFA/kg + 1 500 FCFA de frais de validation)';
     lines.push(`Acheminement TEMU : ${modeTemu}`);
-    lines.push(`Date d’arrivée : communiquée après validation de la commande`);
+    lines.push(`Délai estimé : 5 à 9 jours (10 jours maximum)`);
   }
 
   if (isAmazon) {
     lines.push(`Frais de validation Amazon : 1 500 FCFA (taux appliqué : 1 € = 700 FCFA)`);
-    lines.push(`Délai : communiqué après validation de la commande`);
+    lines.push(`Délai estimé : 1 semaine maximum`);
   }
 
   if (request.currencyAmount && request.currencyAmount > 0) {

@@ -395,9 +395,9 @@ export function SheinRequestPage() {
                     : resolvedTransitMode === 'fret_maritime'
                       ? 'Voie maritime (10 500 FCFA/kg + 1 500 FCFA validation)'
                       : 'Voie aérienne (10 000 FCFA/kg + 1 500 FCFA validation)'
-                } · Date d’arrivée communiquée après validation`
+                } · Délai : 5 à 9 jours (10 jours max)`
               : platform === 'amazon'
-                ? `Amazon : Frais de validation 1 500 FCFA (1 € = ${AMAZON_EUR_RATE} FCFA) · Délai communiqué après validation`
+                ? `Amazon : Frais de validation 1 500 FCFA (1 € = ${AMAZON_EUR_RATE} FCFA) · Délai : 1 semaine maximum`
                 : '',
         hasGlobalAmount
           ? `Panier déclaré : ${parsedGlobalAmount} ${globalCurLabel} (~${Math.round(
@@ -723,7 +723,11 @@ export function SheinRequestPage() {
                   </button>
                 </div>
                 <p className="mt-2.5 text-[12px] text-[#6E4956]">
-                  La date d’arrivée de votre colis sera communiquée après validation de votre commande.
+                  Délai d’arrivée TEMU :{' '}
+                  <strong className="font-semibold text-[#581127]">
+                    5 à 9 jours (10 jours maximum)
+                  </strong>{' '}
+                  après validation de votre commande.
                 </p>
               </div>
             )}
@@ -736,7 +740,10 @@ export function SheinRequestPage() {
                     Amazon — Frais de validation : 1 500 FCFA · Taux Euro : 1 € = {AMAZON_EUR_RATE} FCFA
                   </p>
                   <p className="mt-0.5 text-[#6E4956]">
-                    Le délai sera communiqué après validation de votre commande. Les frais d’importation et de livraison évoluent selon le montant total du panier et vous sont confirmés sur votre devis avant paiement.
+                    Délai d’arrivée :{' '}
+                    <strong className="font-semibold text-[#581127]">1 semaine maximum</strong>. Les
+                    frais d’importation et de livraison évoluent selon le montant total du panier et
+                    vous sont confirmés sur votre devis avant paiement.
                   </p>
                 </div>
               </div>

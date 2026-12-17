@@ -516,9 +516,7 @@ export function SheinPage() {
                   </h4>
                   <div className="flex flex-wrap items-center gap-2 text-[13px] font-bold tabular-nums text-[#581127]">
                     <span>
-                      {activeService.id === 'temu'
-                        ? 'Date d’arrivée : communiquée après validation'
-                        : `Délai : ${activeModeRubric?.delay.trim() || activeMode.delaiDefaut}`}
+                      Délai : {activeModeRubric?.delay.trim() || activeMode.delaiDefaut}
                     </span>
                     {activePerKilo !== null && (
                       <>
@@ -555,7 +553,11 @@ export function SheinPage() {
                       <strong className="font-semibold text-[#581127]">
                         {formatFcfa(activeFlatFee ?? 1500)}
                       </strong>
-                      . La date d’arrivée de votre colis sera communiquée après validation de votre commande.
+                      . Délai d’arrivée :{' '}
+                      <strong className="font-semibold text-[#581127]">
+                        5 à 9 jours (10 jours maximum)
+                      </strong>{' '}
+                      après validation de votre commande.
                     </>
                   ) : (
                     <>
@@ -587,7 +589,7 @@ export function SheinPage() {
                         {singleServiceRubric?.label || 'Amazon — Validation de panier'}
                       </h4>
                       <p className="text-[12.5px] text-[#6E4956]">
-                        {singleServiceRubric?.delay.trim() || activeService.delaiDefaut}
+                        Délai : {singleServiceRubric?.delay.trim() || activeService.delaiDefaut}
                       </p>
                     </div>
                   </div>
@@ -604,7 +606,8 @@ export function SheinPage() {
 
                 <p className="mt-3 text-[13px] leading-relaxed text-[#4A2030]">
                   Le tarif Euro Amazon est simplifié à <strong className="font-semibold text-[#581127]">1 € = {AMAZON_EUR_RATE} FCFA</strong> avec{' '}
-                  <strong className="font-semibold text-[#581127]">1 500 FCFA de frais de validation</strong>. Parce que les frais d’importation et de livraison Amazon augmentent avec le montant total de votre panier, le montant final complet est chiffré et confirmé dès validation de votre commande.
+                  <strong className="font-semibold text-[#581127]">1 500 FCFA de frais de validation</strong> et un délai de livraison de{' '}
+                  <strong className="font-semibold text-[#581127]">1 semaine maximum</strong>. Parce que les frais d’importation et de livraison Amazon augmentent avec le montant total de votre panier, le montant final complet est chiffré et confirmé dès validation de votre commande.
                 </p>
               </div>
             </div>

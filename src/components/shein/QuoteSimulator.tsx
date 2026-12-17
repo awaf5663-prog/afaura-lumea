@@ -486,8 +486,8 @@ export function QuoteSimulator({
                 </div>
                 <div className="flex items-start justify-between gap-2 border-t border-[#F4C7D3]/50 pt-2">
                   <dt className="text-[#6E4956]">Délai</dt>
-                  <dd className="text-right font-medium text-[#2D0D18]">
-                    Communiqué après validation de votre commande
+                  <dd className="text-right font-bold text-[#581127]">
+                    {singleRubric?.delay.trim() || service.delaiDefaut}
                   </dd>
                 </div>
                 {basketFcfa !== null && (
@@ -597,7 +597,13 @@ export function QuoteSimulator({
               {platformId === 'temu' && (
                 <p className="mt-3 flex items-start gap-2 rounded-xl bg-white/90 px-3 py-2 text-[11.5px] text-[#4A2030]">
                   <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-[#7E1E3C]" />
-                  <span>La date d’arrivée de votre colis sera communiquée après validation de votre commande.</span>
+                  <span>
+                    Délai d’arrivée TEMU :{' '}
+                    <strong className="font-semibold text-[#581127]">
+                      {activeModeRubric?.delay.trim() || '5 à 9 jours (10 jours max)'}
+                    </strong>{' '}
+                    après validation de votre commande.
+                  </span>
                 </p>
               )}
             </div>

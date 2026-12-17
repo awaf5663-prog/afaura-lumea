@@ -55,7 +55,18 @@ function migrateServiceRubrics(
     next.push(...amazonDefaults);
   }
 
-  return next;
+  return next.map((r) => {
+    const delayLower = (r.delay ?? '').trim().toLowerCase();
+    const isLegacyPlaceholder = delayLower.startsWith('communiqué après validation');
+    if (!isLegacyPlaceholder) return r;
+    if (r.service === 'TEMU') {
+      return { ...r, delay: '5 à 9 jours (10 jours max)' };
+    }
+    if (r.service === 'AMAZON') {
+      return { ...r, delay: '1 semaine maximum' };
+    }
+    return r;
+  });
 }
 
 export function normalizePricing(raw: unknown): PricingConfig {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import coureur3D from '@/src/assets/images/afaura_coureur_3d_1797194422839.jpg';
 import { Cutout3DImage } from '@/src/components/brand/Cutout3DImage';
 import { cn } from '@/src/lib/cn';
@@ -12,47 +12,27 @@ function peutAnimer(): boolean {
 }
 
 /**
- * Personnage 3D réaliste (rendu studio) qui salue de la main avec un vrai colis AFAURA,
- * suit en douceur le défilement de la page sur téléphone, tablette et ordinateur,
- * puis se retire discrètement et revient au fil de la visite.
+ * Personnage 3D réaliste (rendu studio) dédié à la page Suivi (/suivi) :
+ * salue de la main avec un vrai colis AFAURA, reste affiché sur la page Suivi
+ * et accompagne en douceur le défilement sur téléphone, tablette et ordinateur.
  */
 export function PersonnageCoureur() {
   const [actif] = useState(() => peutAnimer());
   const [visible, setVisible] = useState(false);
   const [topPct, setTopPct] = useState(38);
   const [enMouvement, setEnMouvement] = useState(true);
-  const lastScrollTrigger = useRef(0);
 
   useEffect(() => {
     if (!actif) return;
 
-    let timerInit: number | undefined;
-    let timerCalme: number | undefined;
-    let timerHide: number | undefined;
-    let timerAgain: number | undefined;
+    const timerInit = window.setTimeout(() => {
+      setEnMouvement(true);
+      setVisible(true);
+    }, 250);
 
-    const lancerCycle = (delai = 0) => {
-      window.clearTimeout(timerInit);
-      window.clearTimeout(timerCalme);
-      window.clearTimeout(timerHide);
-      window.clearTimeout(timerAgain);
-
-      timerInit = window.setTimeout(() => {
-        setEnMouvement(true);
-        setVisible(true);
-        timerCalme = window.setTimeout(() => {
-          setEnMouvement(false);
-        }, 2800);
-        timerHide = window.setTimeout(() => {
-          setVisible(false);
-          timerAgain = window.setTimeout(() => {
-            lancerCycle(0);
-          }, 9500);
-        }, 5800);
-      }, delai);
-    };
-
-    lancerCycle(3400);
+    const timerCalme = window.setTimeout(() => {
+      setEnMouvement(false);
+    }, 3200);
 
     let rafId = 0;
     let scrollPauseTimer: number | undefined;
@@ -68,12 +48,7 @@ export function PersonnageCoureur() {
         setEnMouvement(true);
 
         window.clearTimeout(scrollPauseTimer);
-        scrollPauseTimer = window.setTimeout(() => setEnMouvement(false), 900);
-
-        if (Math.abs(y - lastScrollTrigger.current) > 380) {
-          lastScrollTrigger.current = y;
-          lancerCycle(120);
-        }
+        scrollPauseTimer = window.setTimeout(() => setEnMouvement(false), 1100);
       });
     };
 
@@ -81,8 +56,6 @@ export function PersonnageCoureur() {
     return () => {
       window.clearTimeout(timerInit);
       window.clearTimeout(timerCalme);
-      window.clearTimeout(timerHide);
-      window.clearTimeout(timerAgain);
       window.clearTimeout(scrollPauseTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);

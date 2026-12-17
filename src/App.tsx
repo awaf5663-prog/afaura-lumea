@@ -164,12 +164,12 @@ function Shell() {
       {/* Le rideau d'entrée se pose par-dessus la page, qui se charge dessous. */}
       {!isAdmin && <EcranEntree />}
       {/* Pétales sur tout le site ; sapin de Noël uniquement à l'accueil ;
-          conseillères 3D dédiées pour le catalogue, les services et le suivi global. */}
+          conseillères 3D dédiées pour le catalogue, les services et la page Suivi uniquement. */}
       {!isAdmin && <PetalesRoses />}
       {path === "/" && <CompagnonNoel />}
       {(path === "/boutique" || path.startsWith("/produit/")) && <PersonnageCatalogue />}
       {(path === "/shein" || path === "/shein/demande") && <PersonnageServices />}
-      {!isAdmin && !pageDeMontants && <PersonnageCoureur />}
+      {path === "/suivi" && <PersonnageCoureur />}
 
       {nouvelleVersion && (
         <div className="animate-fade sticky top-0 z-[90] flex flex-wrap items-center justify-center gap-3 bg-ink px-4 py-2.5 text-center text-[12.5px] text-ivory">

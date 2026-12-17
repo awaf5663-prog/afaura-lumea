@@ -21,7 +21,7 @@ import { db } from '@/src/services';
  */
 const PREFIXE = 'lumea.son.cache.';
 
-function lireCache(cle: string): string | null {
+export function lireCacheSon(cle: string): string | null {
   try {
     return localStorage.getItem(PREFIXE + cle);
   } catch {
@@ -62,7 +62,7 @@ export function demanderSon(cle: string): Promise<string | null> {
  * le serveur répond.
  */
 export function useSiteSon(cle: string): string | null {
-  const [son, setSon] = useState<string | null>(() => lireCache(cle));
+  const [son, setSon] = useState<string | null>(() => lireCacheSon(cle));
 
   useEffect(() => {
     if (son) {

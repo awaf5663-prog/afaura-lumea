@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/src/lib/cn';
-import { SON_BIENVENUE, couperLeSon, demanderSon, sonCoupe } from '@/src/hooks/useSiteSon';
+import {
+  SON_BIENVENUE,
+  couperLeSon,
+  demanderSon,
+  lireCacheSon,
+  sonCoupe,
+} from '@/src/hooks/useSiteSon';
 
 /** Le nom s'écrit une fois par visite, pas à chaque page ouverte. */
 const CLE = 'lumea.entree.v1';
@@ -15,40 +21,20 @@ const REPOS = 340;
 const SORTIE = 420;
 
 /**
- * Combien de temps le rideau accepte d'attendre la voix.
- *
- * Il dure 880 ms ; la voix, elle, vient du serveur. Sur une bonne
- * connexion elle arrive avant la fin du mot ; sur une mauvaise, non — et
- * dans ce cas le rideau se lève SANS elle plutôt que de faire patienter
- * une cliente devant un écran rose. Mieux vaut pas de voix qu'un site
- * qui s'ouvre lentement.
+ * Combien de temps le rideau accepte d'attendre la voix avant de se lever.
+ * La voix continue de se charger en arrière-plan si le réseau est plus lent,
+ * pour ne jamais retarder l'affichage de la boutique.
  */
 const ATTENTE_VOIX = 900;
 
 /**
- * Combien de temps le rideau accepte de RETENIR la boutique.
- *
- * La première version attendait la fin de la voix, avec un plafond à six
- * secondes. L'enregistrement de la boutique en fait presque huit : il
- * aurait donc été coupé net, et surtout la cliente serait restée huit
- * secondes devant un écran rose avant de voir un seul article. Un
- * catalogue qu'on fait attendre se referme.
- *
- * Le rideau se lève donc à 2,6 s au plus tard, et LA VOIX CONTINUE
- * par-dessus la boutique — c'est d'ailleurs ce qui se passe dans une
- * vraie boutique : on entre, et l'accueil finit sa phrase pendant qu'on
- * regarde. Tant qu'elle parle, le bouton « Couper le son » reste
- * affiché.
+ * Combien de temps le rideau accepte de RETENIR la boutique au maximum.
  */
 const RIDEAU_MAX = 2600;
 
 /**
- * Combien de temps l'invitation « Appuyez pour entrer » reste offerte,
- * quand le navigateur a refusé de parler tout seul.
- *
- * Assez pour être vue et touchée, assez peu pour ne pas retenir celle
- * qui ne veut pas de son. Sans voix déposée, cette invitation n'existe
- * pas et le rideau garde sa seconde et demie.
+ * Combien de temps le rideau propose l'invitation avant de s'effacer
+ * automatiquement sur la boutique.
  */
 const INVITE_MAX = 2400;
 
@@ -59,7 +45,6 @@ const INVITE_MAX = 2400;
 const VOIX_MAX = 30000;
 
 function dejaVu(): boolean {
-  // Téléphone réglé sur « animations réduites » : on entre directement.
   try {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
   } catch {
@@ -68,8 +53,6 @@ function dejaVu(): boolean {
   try {
     return sessionStorage.getItem(CLE) === '1';
   } catch {
-    // Stockage bloqué (navigation privée) : on ne montre rien plutôt que de
-    // rejouer l'animation à chaque page.
     return true;
   }
 }
@@ -78,81 +61,24 @@ function noter(): void {
   try {
     sessionStorage.setItem(CLE, '1');
   } catch {
-    /* rien à faire : l'écran ne se montrera simplement pas deux fois de suite */
+    /* rien à faire */
   }
 }
 
-/**
- * ─────────────────────────────────────────────────────────────
- *  ÉCRAN D'ENTRÉE
- * ─────────────────────────────────────────────────────────────
- *  Le nom de la boutique s'écrit, une voix accueille, puis la boutique
- *  apparaît.
- *
- *  C'est un rideau posé PAR-DESSUS le site, pas une étape avant lui :
- *  la page se charge derrière pendant que le nom s'écrit. L'écran ne
- *  retarde donc aucun affichage, et il se retire tout seul — ou dès
- *  qu'on le touche.
- *
- *  Il ne se montre qu'une fois par visite, jamais dans l'espace
- *  boutique, et jamais quand le téléphone est réglé sur « animations
- *  réduites ».
- *
- *  ───────────────────────────────────────────────────────────
- *  LA VOIX — ce qu'on peut promettre, et ce qu'on ne peut pas
- *  ───────────────────────────────────────────────────────────
- *  Elle ne se joue QUE si trois conditions sont réunies :
- *
- *    1. la boutique en a déposé une (Administration → Accueil) ;
- *    2. la visiteuse ne l'a pas coupée — ce choix est retenu ;
- *    3. le navigateur l'autorise.
- *
- *  LE POINT 3 N'EST PAS DE NOTRE RESSORT. Chrome, Safari et les
- *  navigateurs des téléphones refusent qu'un site se mette à parler
- *  tout seul tant que la visiteuse n'a rien touché. C'est une règle
- *  d'Apple et de Google, pas un défaut d'ici, et aucune astuce
- *  honnête ne la contourne. En pratique : la voix passe souvent sur
- *  ordinateur et aux visites suivantes, rarement à la toute première
- *  ouverture sur iPhone.
- *
- *  QUAND LE NAVIGATEUR REFUSE, LE RIDEAU PROPOSE D'APPUYER. Un doigt
- *  sur l'écran est précisément le geste qui manque : une fois qu'il a
- *  eu lieu, le son est autorisé, et le même fichier part sans
- *  discussion. L'invitation attend 2,4 s, pas davantage — qui ne la
- *  voit pas entre dans la boutique en silence, comme avant.
- *
- *  Ce qu'on ne fait PAS : démarrer la voix trois écrans plus loin,
- *  quand la cliente lit tranquillement, sous prétexte qu'elle vient de
- *  toucher quelque chose. Une voix qui surgit d'une page de catalogue
- *  n'est pas un accueil, c'est une surprise désagréable.
- *
- *  LE BOUTON « COUPER LE SON » EST UN VRAI BOUTON. Le reste du rideau
- *  est décoratif et masqué aux lecteurs d'écran — le nom du site est
- *  déjà annoncé par l'en-tête. Celui-là, non : une voix qu'on ne peut
- *  pas faire taire n'a rien à faire sur un site.
- */
 export function EcranEntree() {
   const [etat, setEtat] = useState<'ecrit' | 'sort' | 'fini'>(() =>
     dejaVu() ? 'fini' : 'ecrit',
   );
-  /* Le bouton ne s'affiche que si une voix est effectivement en train de
-     parler : proposer de couper un silence n'aurait aucun sens. */
   const [parle, setParle] = useState(false);
-  /* Le navigateur a refusé de parler tout seul : on propose le geste
-     qui l'autoriserait. */
   const [invite, setInvite] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
+  const enAttenteDeGeste = useRef(false);
+  const aDejaJoue = useRef(false);
+  const retirerEcouteursRef = useRef<() => void>(() => {});
 
-  /*
-   * DEUX GESTES, ET NON PLUS UN SEUL.
-   *
-   * Ils étaient confondus : toucher l'écran coupait la voix. Avec un
-   * accueil de huit secondes ce n'est plus tenable — une cliente pressée
-   * d'entrer perdrait la phrase, et la boutique aurait enregistré sa
-   * voix pour rien. Entrer et faire taire sont maintenant deux choses
-   * distinctes, et la seconde a son bouton.
-   */
   const arreterLaVoix = useRef(() => {
+    enAttenteDeGeste.current = false;
+    retirerEcouteursRef.current();
     const a = audio.current;
     if (a) {
       a.pause();
@@ -162,8 +88,6 @@ export function EcranEntree() {
     setParle(false);
   });
 
-  /* Rempli par l'effet ci-dessous ; déclaré ici pour que le rendu puisse
-     s'y référer sans dépendre de l'ordre des déclarations. */
   const leverLeRideau = useRef(() => {});
 
   useEffect(() => {
@@ -175,16 +99,6 @@ export function EcranEntree() {
     const ecrit = NOM.length * PAS + REPOS;
     const depart = Date.now();
 
-    /**
-     * Le rideau s'en va : fondu, puis retrait. La voix, elle, continue.
-     *
-     * JAMAIS AVANT QUE LE NOM SOIT ÉCRIT. La voix peut répondre en zéro
-     * milliseconde — elle est souvent déjà dans le navigateur — et un
-     * refus du navigateur, lui, est instantané. Sans ce garde-fou, le
-     * rideau se levait à 886 ms sur un iPhone, c'est-à-dire en plein
-     * milieu de « Afaura » : la boutique perdait son entrée pour avoir
-     * voulu y ajouter une voix.
-     */
     const lever = () => {
       if (!vivant) return;
       const reste = ecrit - (Date.now() - depart);
@@ -197,66 +111,122 @@ export function EcranEntree() {
     };
     leverLeRideau.current = lever;
 
-    if (sonCoupe()) {
-      /* Son coupé : exactement le comportement d'avant la voix. */
-      minuteurs.push(window.setTimeout(lever, ecrit));
-    } else {
-      /* On demande la voix tout de suite — elle est souvent déjà dans le
-         navigateur, gardée de la visite précédente — et on laisse au mot
-         le temps de s'écrire pendant ce temps-là. */
-      const voix = demanderSon(SON_BIENVENUE);
-      const limite = new Promise<null>((resoudre) =>
-        minuteurs.push(window.setTimeout(() => resoudre(null), ecrit + ATTENTE_VOIX)),
+    const retirerEcouteurs = () => {
+      window.removeEventListener('touchend', surPremierGeste, true);
+      window.removeEventListener('click', surPremierGeste, true);
+      window.removeEventListener('keydown', surPremierGeste, true);
+    };
+    retirerEcouteursRef.current = retirerEcouteurs;
+
+    const demarrerAudio = (a: HTMLAudioElement) => {
+      if (!vivant || aDejaJoue.current || sonCoupe()) return;
+      aDejaJoue.current = true;
+      enAttenteDeGeste.current = false;
+      retirerEcouteurs();
+      setInvite(false);
+      setParle(true);
+      minuteurs.push(window.setTimeout(() => arreterLaVoix.current(), VOIX_MAX));
+      minuteurs.push(window.setTimeout(lever, Math.max(0, RIDEAU_MAX - (Date.now() - depart))));
+    };
+
+    function surPremierGeste(evenement?: Event) {
+      if (!vivant || !enAttenteDeGeste.current || aDejaJoue.current || sonCoupe()) {
+        retirerEcouteurs();
+        return;
+      }
+      const cible = evenement?.target as Element | null;
+      if (cible?.closest?.('[data-couper-voix]')) return;
+
+      const a = audio.current;
+      if (!a) return;
+
+      /* Appel synchrone dans le geste utilisateur (indispensable sur Safari iOS et Chrome Mobile). */
+      enAttenteDeGeste.current = false;
+      retirerEcouteurs();
+      setInvite(false);
+      a.play().then(
+        () => {
+          demarrerAudio(a);
+        },
+        () => {
+          /* Toujours bloqué : on laisse sans forcer davantage. */
+          audio.current = null;
+        },
+      );
+    }
+
+    const preparerEtJouer = async (source: string) => {
+      if (!vivant || aDejaJoue.current || sonCoupe()) return;
+      const a = new Audio(source);
+      a.preload = 'auto';
+      a.setAttribute('playsinline', '');
+      a.volume = 1;
+      audio.current = a;
+
+      a.addEventListener(
+        'ended',
+        () => {
+          arreterLaVoix.current();
+          lever();
+        },
+        { once: true },
       );
 
-      void Promise.race([voix, limite]).then(async (source) => {
-        if (!vivant) return;
-        if (!source) {
-          lever();
-          return;
-        }
-
-        const a = new Audio(source);
-        a.preload = 'auto';
-        audio.current = a;
-        try {
-          await a.play();
-        } catch {
-          /*
-           * Le navigateur refuse de parler sans geste de la visiteuse.
-           * On GARDE l'élément audio — c'est lui qu'un toucher pourra
-           * démarrer — et on laisse le rideau proposer le geste.
-           */
-          if (!vivant) return;
-          setInvite(true);
-          minuteurs.push(
-            window.setTimeout(lever, Math.max(0, INVITE_MAX - (Date.now() - depart))),
-          );
-          return;
-        }
+      try {
+        await a.play();
         if (!vivant) {
           a.pause();
           return;
         }
-        setParle(true);
-        a.addEventListener(
-          'ended',
-          () => {
-            arreterLaVoix.current();
-            lever();
-          },
-          { once: true },
+        demarrerAudio(a);
+      } catch {
+        /*
+         * Safari iOS et Chrome Mobile bloquent le son automatique sans toucher
+         * d'écran (contrairement au navigateur intégré d'Instagram).
+         * On conserve l'élément prêt et on le lance automatiquement au tout
+         * premier contact sur l'écran (rideau ou page d'accueil).
+         */
+        if (!vivant || sonCoupe()) return;
+        enAttenteDeGeste.current = true;
+        setInvite(true);
+        window.addEventListener('touchend', surPremierGeste, { capture: true, passive: true });
+        window.addEventListener('click', surPremierGeste, { capture: true, passive: true });
+        window.addEventListener('keydown', surPremierGeste, { capture: true, passive: true });
+        minuteurs.push(
+          window.setTimeout(lever, Math.max(0, INVITE_MAX - (Date.now() - depart))),
         );
-        /* Le rideau part à l'heure dite, que la voix ait fini ou non. */
-        minuteurs.push(window.setTimeout(lever, Math.max(0, RIDEAU_MAX - (Date.now() - depart))));
-        /* Et un fichier qui ne finirait jamais ne laisse pas le bouton
-           à l'écran pour l'éternité. */
-        minuteurs.push(window.setTimeout(() => arreterLaVoix.current(), VOIX_MAX));
-      });
+      }
+    };
+
+    if (sonCoupe()) {
+      minuteurs.push(window.setTimeout(lever, ecrit));
+    } else {
+      const enCache = lireCacheSon(SON_BIENVENUE);
+      if (enCache) {
+        /* Déjà en cache : lecture immédiate à 0 ms tout en actualisant silencieusement en arrière-plan. */
+        void demanderSon(SON_BIENVENUE);
+        void preparerEtJouer(enCache);
+      } else {
+        /* Pas encore en cache : on n'attend pas plus de ATTENTE_VOIX pour lever le rideau,
+           mais on laisse le chargement finir afin de lancer la voix dès qu'elle arrive. */
+        const delaiSecurite = window.setTimeout(lever, ecrit + ATTENTE_VOIX);
+        minuteurs.push(delaiSecurite);
+
+        void demanderSon(SON_BIENVENUE).then((source) => {
+          window.clearTimeout(delaiSecurite);
+          if (!vivant) return;
+          if (!source) {
+            lever();
+            return;
+          }
+          void preparerEtJouer(source);
+        });
+      }
     }
 
     return () => {
       vivant = false;
+      retirerEcouteurs();
       minuteurs.forEach(window.clearTimeout);
       const a = audio.current;
       if (a) {
@@ -268,22 +238,18 @@ export function EcranEntree() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /*
-   * ENTRER — et, si la voix attendait ce geste, la démarrer.
-   *
-   * `play()` est appelé DIRECTEMENT dans le gestionnaire du toucher, et
-   * non après une attente : c'est la condition qu'Apple et Google
-   * posent. Démarrée depuis une promesse résolue plus tard, la lecture
-   * serait refusée une seconde fois.
-   */
   const entrer = () => {
     const a = audio.current;
-    if (invite && a) {
+    if (enAttenteDeGeste.current && a && !aDejaJoue.current && !sonCoupe()) {
+      enAttenteDeGeste.current = false;
+      retirerEcouteursRef.current();
       setInvite(false);
       a.play().then(
-        () => setParle(true),
         () => {
-          /* Refusée même après le geste : on n'insiste pas. */
+          aDejaJoue.current = true;
+          setParle(true);
+        },
+        () => {
           audio.current = null;
         },
       );
@@ -296,6 +262,7 @@ export function EcranEntree() {
   const boutonCouper = (classe: string) => (
     <button
       type="button"
+      data-couper-voix="1"
       onClick={(evenement) => {
         /* Sans cela, le clic traverserait jusqu'au rideau, qui se
            lèverait : couper le son fermerait l'écran d'entrée. */
